@@ -115,8 +115,13 @@
     if (!s) return null;
     if (/مفيش|لا يوجد|ممنوع|بدون|غير/.test(s)) return null;
     var n = num(v);
-    if (n == null || n <= 0 || n > 100) return null;
-    return n;
+    if (n == null || n <= 0) return null;
+    var unit = 'pct';
+    if (/[%٪]/.test(s)) unit = 'pct';
+    else if (/جنيه|\begp\b|\ble\b/.test(s) || /(^|[\s\d])ج([\s]|$)/.test(s)) unit = 'egp';
+    else if (n > 100) unit = 'egp';
+    if (unit === 'pct' && n > 100) return null;
+    return { value: n, unit: unit };
   }
 
   function yesNo(v) {
@@ -208,30 +213,17 @@
     return hours;
   }
 
-
-  /* لينك درايف العادي → لينك صورة يتعرض مباشرة */
-  function imgUrl(v) {
-    var s = String(v == null ? '' : v).trim();
-    if (!s) return '';
-    var pats = [
-      /drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,})/,
-      /drive\.google\.com\/open\?id=([A-Za-z0-9_-]{10,})/,
-      /drive\.google\.com\/uc\?[^\s]*id=([A-Za-z0-9_-]{10,})/,
-      /docs\.google\.com\/uc\?[^\s]*id=([A-Za-z0-9_-]{10,})/,
-      /[?&]id=([A-Za-z0-9_-]{20,})/
-    ];
-    for (var i = 0; i < pats.length; i++) {
-      var m = s.match(pats[i]);
-      if (m) return 'https://lh3.googleusercontent.com/d/' + m[1];
-    }
-    return s;
-  }
-
   function discountFields(o, price) {
-    var pct = parseDiscount(pick(o, ['الخمس', 'الخصم', 'نسبة الخصم']));
-    var after = num(pick(o, ['بعد الخمس', 'السعر بعد الخصم', 'بعد الخصم']));
-    if (pct && !after && price) after = Math.round(price * (1 - pct / 100));
-    return { discount: pct || null, priceAfter: pct && after ? after : null };
+    var d = parseDiscount(pick(o, ['الخصم', 'الخمس', 'نسبة الخصم']));
+    var after = num(pick(o, ['بعد الخصم', 'بعد الخمس', 'السعر بعد الخصم']));
+    if (d && !after && price) {
+      after = d.unit === 'egp' ? Math.max(0, price - d.value) : Math.round(price * (1 - d.value / 100));
+    }
+    return {
+      discount: d ? d.value : null,
+      discountUnit: d ? d.unit : null,
+      priceAfter: d && after ? after : null
+    };
   }
 
   function mapClinic(o, idx) {
@@ -255,11 +247,12 @@
       price: price,
       priceLabel: 'الكشف',
       discount: d.discount,
+      discountUnit: d.discountUnit,
       priceAfter: d.priceAfter,
       manualClosed: manualClosed(pick(o, ['فاتح؟', 'فاتح', 'فاتحة؟'])),
       revisitFree: yesNo(pick(o, ['الاعادة مجانا', 'الاعاده مجانا', 'الاعادة'])),
       homeVisit: yesNo(pick(o, ['بيزور البيت', 'زيارة البيت'])),
-      photo: imgUrl(pick(o, ['صورة (لينك)', 'صورة', 'لينك الصورة', 'الصورة'])),
+      photo: pick(o, ['صورة (لينك)', 'صورة', 'لينك الصورة']),
       icon: 'stetho',
       mapLink: pick(o, ['لينك الخريطة', 'الخريطة']),
       lat: null,
@@ -283,9 +276,10 @@
       whatsapp: normWa(pick(o, ['رقم واتساب', 'واتساب']), phone),
       delivery24: yesNo(pick(o, ['فيها توصيل', 'توصيل ٢٤ ساعة', 'توصيل'])),
       discount: d.discount,
+      discountUnit: d.discountUnit,
       priceAfter: null,
       manualClosed: manualClosed(pick(o, ['فاتحة؟', 'فاتح؟', 'فاتحة', 'فاتح'])),
-      photo: imgUrl(pick(o, ['صورة (لينك)', 'صورة', 'لينك الصورة', 'الصورة'])),
+      photo: pick(o, ['صورة (لينك)', 'صورة', 'لينك الصورة', 'الصورة']),
       icon: 'pill',
       lat: null,
       lng: null,
@@ -312,11 +306,12 @@
       price: price,
       priceLabel: 'التحليل',
       discount: d.discount,
+      discountUnit: d.discountUnit,
       priceAfter: d.priceAfter,
       manualClosed: manualClosed(pick(o, ['فاتح؟', 'فاتح', 'فاتحة؟'])),
       resultTime: pick(o, ['مدة النتيجة', 'النتيجة']) || '',
       tests: [],
-      photo: imgUrl(pick(o, ['صورة (لينك)', 'صورة', 'لينك الصورة', 'الصورة'])),
+      photo: pick(o, ['صورة (لينك)', 'صورة', 'لينك الصورة', 'الصورة']),
       icon: 'flask',
       lat: null,
       lng: null,
@@ -395,7 +390,6 @@
       parseDays: parseDays,
       parseClock: parseClock,
       parseDiscount: parseDiscount,
-      imgUrl: imgUrl,
       mapClinic: mapClinic,
       mapLab: mapLab,
       mapPharmacy: mapPharmacy

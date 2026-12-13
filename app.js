@@ -196,6 +196,12 @@
     );
   }
 
+  function discTag(p) {
+    return p.discountUnit === 'egp'
+      ? 'خصم ' + ar(p.discount) + ' ج'
+      : 'خصم ' + ar(p.discount) + '٪';
+  }
+
   function priceBlock(p) {
     if (!p.price) return '';
     var label = p.priceLabel || 'السعر';
@@ -204,10 +210,10 @@
     }
     return (
       '<div class="price-box">' +
-      '<span class="pb-tag">خمس ' + ar(p.discount) + '٪</span>' +
+      '<span class="pb-tag">' + discTag(p) + '</span>' +
       '<b class="pb-new">' + ar(p.priceAfter) + ' جنيه</b>' +
       '<s class="pb-old">' + ar(p.price) + ' جنيه</s>' +
-      '<span class="pb-lbl">' + label + ' بعد الخمس</span>' +
+      '<span class="pb-lbl">' + label + ' بعد الخصم</span>' +
       '</div>'
     );
   }
@@ -498,7 +504,7 @@
         'سعر الكشف',
         p.discount && p.priceAfter ? ar(p.priceAfter) + ' جنيه' : ar(p.price) + ' جنيه',
         p.discount && p.priceAfter
-          ? 'خمس ' + ar(p.discount) + '٪ — قبل الخمس ' + ar(p.price) + ' جنيه'
+          ? discTag(p) + ' — قبل الخصم ' + ar(p.price) + ' جنيه'
           : ''
       ]);
       info.push([ic('repeat'), 'الإعادة', p.revisitFree ? 'مجانًا' : 'بسعر الكشف', p.revisitFree ? 'لمدة أسبوع من أول زيارة' : '']);
@@ -514,7 +520,7 @@
           'سعر التحليل',
           p.discount && p.priceAfter ? ar(p.priceAfter) + ' جنيه' : ar(p.price) + ' جنيه',
           p.discount && p.priceAfter
-            ? 'خمس ' + ar(p.discount) + '٪ — قبل الخمس ' + ar(p.price) + ' جنيه'
+            ? discTag(p) + ' — قبل الخصم ' + ar(p.price) + ' جنيه'
             : ''
         ]);
       }
