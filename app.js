@@ -175,9 +175,10 @@
     );
   }
   function subtitle(p) {
-    if (p.type === 'clinic') return p.specialty + ' · ' + p.area;
-    if (p.type === 'pharmacy') return 'صيدلية · ' + p.area;
-    return (p.kinds || []).join(' و') + ' · ' + p.area;
+    var tail = p.area ? ' · ' + p.area : '';
+    if (p.type === 'clinic') return (p.specialty || 'عيادة') + tail;
+    if (p.type === 'pharmacy') return 'صيدلية' + tail;
+    return (p.kinds || []).join(' و') + tail;
   }
   function avatarTag(p) {
     return (
