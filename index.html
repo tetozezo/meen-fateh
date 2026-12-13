@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>مين فاتح؟ — صحة دمياط</title>
+    <meta name="description" content="دليل العيادات والصيدليات والمعامل في دمياط. تعرف في ثانية مين الدكتور والصيدلية الفاتحين دلوقتي." />
+    <meta name="theme-color" content="#16a34a" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icon-192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="مين فاتح؟" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar" id="topbar"></header>
+    <main class="app" id="app"></main>
+    <nav class="tabbar" id="tabbar">
+      <a class="tab" data-view="home" href="#/"><span class="tab-ico" data-icon="home"></span>الرئيسية</a>
+      <a class="tab" data-view="search" href="#/search"><span class="tab-ico" data-icon="search"></span>بحث</a>
+      <a class="tab" data-view="emergency" href="#/emergency"><span class="tab-ico" data-icon="ambulance"></span>طوارئ</a>
+      <a class="tab" data-view="account" href="#/account"><span class="tab-ico" data-icon="user"></span>حسابي</a>
+    </nav>
+    <div id="modalRoot"></div>
+    <script src="hours.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
