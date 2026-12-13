@@ -243,7 +243,10 @@
       .join('');
   }
   function callLink(p) {
-    return 'tel:' + p.phone;
+    var n = p.whatsapp || p.phone || '';
+    n = String(n).replace(/[^0-9+]/g, '');
+    if (n.indexOf('0') === 0) n = '20' + n.slice(1);
+    return 'tel:+' + n.replace(/^\+/, '');
   }
   function waLink(p, text) {
     return 'https://wa.me/' + p.whatsapp + '?text=' + encodeURIComponent(text);

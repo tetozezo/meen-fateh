@@ -96,8 +96,10 @@
     return s;
   }
   function normWa(v, fallback) {
-    var s = normPhone(v);
-    if (!s) return normPhone(fallback);
+    var s = normPhone(v) || normPhone(fallback);
+    if (!s) return '';
+    s = s.replace(/^\+/, '');
+    if (s.indexOf('00') === 0) s = s.slice(2);
     if (s.indexOf('0') === 0) s = '20' + s.slice(1);
     return s;
   }
