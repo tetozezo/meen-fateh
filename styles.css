@@ -1107,3 +1107,5 @@ svg {
   color: var(--green-dark);
   font-weight: 700;
 }
+
+.pb-lbl{flex-basis:100%;font-size:13px;color:#64748b;margin-top:2px}
