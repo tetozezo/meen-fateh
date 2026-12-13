@@ -269,6 +269,7 @@
       discount: d.discount,
       discountUnit: d.discountUnit,
       priceAfter: d.priceAfter,
+      status: norm(pick(o, ['الحالة', 'حالة', 'status'])),
       manualClosed: manualClosed(pick(o, ['فاتح؟', 'فاتح', 'فاتحة؟'])),
       revisitFree: yesNo(pick(o, ['الاعادة مجانا', 'الاعاده مجانا', 'الاعادة'])),
       homeVisit: yesNo(pick(o, ['بيزور البيت', 'زيارة البيت'])),
@@ -298,6 +299,7 @@
       discount: d.discount,
       discountUnit: d.discountUnit,
       priceAfter: null,
+      status: norm(pick(o, ['الحالة', 'حالة', 'status'])),
       manualClosed: manualClosed(pick(o, ['فاتحة؟', 'فاتح؟', 'فاتحة', 'فاتح'])),
       photo: imgUrl(pick(o, ['صورة (لينك)', 'صورة', 'لينك الصورة', 'الصورة'])),
       icon: 'pill',
@@ -328,6 +330,7 @@
       discount: d.discount,
       discountUnit: d.discountUnit,
       priceAfter: d.priceAfter,
+      status: norm(pick(o, ['الحالة', 'حالة', 'status'])),
       manualClosed: manualClosed(pick(o, ['فاتح؟', 'فاتح', 'فاتحة؟'])),
       resultTime: pick(o, ['مدة النتيجة', 'النتيجة']) || '',
       tests: [],
@@ -397,6 +400,11 @@
       (labs || []).forEach(function (o, i) {
         var p = mapLab(o, i + 1);
         if (p) places.push(p);
+      });
+      places = places.filter(function (p) {
+        var st = p.status || '';
+        if (!st) return true;
+        return st.indexOf('موافق') >= 0 || st.indexOf('approved') >= 0;
       });
       return { places: places };
     });
