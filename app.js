@@ -213,7 +213,7 @@
       '<span class="pb-tag">' + discTag(p) + '</span>' +
       '<b class="pb-new">' + ar(p.priceAfter) + ' جنيه</b>' +
       '<s class="pb-old">' + ar(p.price) + ' جنيه</s>' +
-      '<span class="pb-lbl">' + label + ' بعد الخصم</span>' +
+      '<span class="pb-lbl">الخصم بعد ' + label + '</span>' +
       '</div>'
     );
   }
