@@ -208,6 +208,25 @@
     return hours;
   }
 
+
+  /* لينك درايف العادي → لينك صورة يتعرض مباشرة */
+  function imgUrl(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (!s) return '';
+    var pats = [
+      /drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,})/,
+      /drive\.google\.com\/open\?id=([A-Za-z0-9_-]{10,})/,
+      /drive\.google\.com\/uc\?[^\s]*id=([A-Za-z0-9_-]{10,})/,
+      /docs\.google\.com\/uc\?[^\s]*id=([A-Za-z0-9_-]{10,})/,
+      /[?&]id=([A-Za-z0-9_-]{20,})/
+    ];
+    for (var i = 0; i < pats.length; i++) {
+      var m = s.match(pats[i]);
+      if (m) return 'https://lh3.googleusercontent.com/d/' + m[1];
+    }
+    return s;
+  }
+
   function discountFields(o, price) {
     var pct = parseDiscount(pick(o, ['الخمس', 'الخصم', 'نسبة الخصم']));
     var after = num(pick(o, ['بعد الخمس', 'السعر بعد الخصم', 'بعد الخصم']));
@@ -240,7 +259,7 @@
       manualClosed: manualClosed(pick(o, ['فاتح؟', 'فاتح', 'فاتحة؟'])),
       revisitFree: yesNo(pick(o, ['الاعادة مجانا', 'الاعاده مجانا', 'الاعادة'])),
       homeVisit: yesNo(pick(o, ['بيزور البيت', 'زيارة البيت'])),
-      photo: pick(o, ['صورة (لينك)', 'صورة', 'لينك الصورة']),
+      photo: imgUrl(pick(o, ['صورة (لينك)', 'صورة', 'لينك الصورة', 'الصورة'])),
       icon: 'stetho',
       mapLink: pick(o, ['لينك الخريطة', 'الخريطة']),
       lat: null,
@@ -266,7 +285,7 @@
       discount: d.discount,
       priceAfter: null,
       manualClosed: manualClosed(pick(o, ['فاتحة؟', 'فاتح؟', 'فاتحة', 'فاتح'])),
-      photo: pick(o, ['صورة (لينك)', 'صورة', 'لينك الصورة', 'الصورة']),
+      photo: imgUrl(pick(o, ['صورة (لينك)', 'صورة', 'لينك الصورة', 'الصورة'])),
       icon: 'pill',
       lat: null,
       lng: null,
@@ -297,7 +316,7 @@
       manualClosed: manualClosed(pick(o, ['فاتح؟', 'فاتح', 'فاتحة؟'])),
       resultTime: pick(o, ['مدة النتيجة', 'النتيجة']) || '',
       tests: [],
-      photo: pick(o, ['صورة (لينك)', 'صورة', 'لينك الصورة', 'الصورة']),
+      photo: imgUrl(pick(o, ['صورة (لينك)', 'صورة', 'لينك الصورة', 'الصورة'])),
       icon: 'flask',
       lat: null,
       lng: null,
@@ -376,6 +395,7 @@
       parseDays: parseDays,
       parseClock: parseClock,
       parseDiscount: parseDiscount,
+      imgUrl: imgUrl,
       mapClinic: mapClinic,
       mapLab: mapLab,
       mapPharmacy: mapPharmacy
