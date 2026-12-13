@@ -1031,11 +1031,29 @@
         rec.photo ? 'الصورة: ' + rec.photo : '',
         rec.notes ? 'ملاحظات: ' + rec.notes : ''
       ].filter(Boolean);
-      var wa = 'https://wa.me/201069266865?text=' + encodeURIComponent(lines.join('\n'));
-      window.open(wa, '_blank');
+      var payload = {
+        _subject: 'طلب إضافة مكان — مين فاتح؟',
+        _template: 'table',
+        'النوع': TYPES[rec.type] ? TYPES[rec.type].label : rec.type,
+        'الاسم': rec.name,
+        'التخصص': rec.spec,
+        'العنوان': rec.addr,
+        'الموبايل': rec.phone,
+        'يفتح': rec.open,
+        'يقفل': rec.close,
+        'السعر': rec.price,
+        'الخصم': rec.disc,
+        'الصورة': rec.photo,
+        'ملاحظات': rec.notes
+      };
+      fetch('https://formsubmit.co/ajax/saadmahmmed009@gmail.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload)
+      }).catch(function () {});
       openModal(
         '<h3 class="sheet-h">تم الإرسال</h3>' +
-        '<p class="sheet-p">وصلنا طلبك وهنراجعه وننشره في التطبيق. لو واتساب مفتحش، ابعتلنا على 01069266865.</p>' +
+        '<p class="sheet-p">وصلنا طلبك وهنراجعه قبل ما ينشر في التطبيق. لو محتاج تعدّل حاجة كلمنا على 01069266865.</p>' +
         '<button class="btn btn-primary" data-act="close-modal">تمام</button>'
       );
       toast('تم الحفظ على جهازك، شكرًا');
