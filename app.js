@@ -1076,9 +1076,15 @@
         sent = false;
       }
       openModal(
-        '<h3 class="sheet-h">تم الإرسال</h3>' +
-        '<p class="sheet-p">وصلنا طلبك وهنراجعه قبل ما ينشر في التطبيق. لو محتاج تعدّل حاجة كلمنا على 01069266865.</p>' +
-        '<button class="btn btn-primary" data-act="close-modal">تمام</button>'
+        (sent
+          ? '<h3 class="sheet-h">تم الإرسال</h3>' +
+            '<p class="sheet-p">وصلنا طلبك وهنراجعه قبل ما ينشر في التطبيق. لو محتاج تعدّل حاجة كلمنا على 01069266865.</p>'
+          : '<h3 class="sheet-h">مقدرناش نبعت</h3>' +
+            '<p class="sheet-p">يمكن النت فصل. جرّب تاني، أو ابعتلنا نفس البيانات على واتساب.</p>') +
+        (sent
+          ? '<button class="btn btn-primary" data-act="close-modal">تمام</button>'
+          : '<a class="btn btn-primary" href="' + wa + '" target="_blank" rel="noopener">إرسال على واتساب</a>' +
+            '<button class="btn btn-outline gray" data-act="close-modal" style="margin-top:8px">إغلاق</button>')
       );
       toast('تم الحفظ على جهازك، شكرًا');
       if (location.hash === '#/account') route();
