@@ -1056,10 +1056,31 @@
     return window.SheetData
       .load()
       .then(function (res) {
-        if (res && res.places && res.places.length) {
-          state.places = res.places;
+        if (!res || !res.places) return;
+        /* الشيت بيكسب في القسم اللي فيه بيانات، والباقي بيفضل تجريبي */
+        var types = ['clinic', 'pharmacy', 'lab'];
+        var demo = state.places.slice();
+        var merged = [];
+        var usedSheet = false;
+        types.forEach(function (t) {
+          var fromSheet = res.places.filter(function (p) {
+            return p.type === t;
+          });
+          if (fromSheet.length) {
+            merged = merged.concat(fromSheet);
+            usedSheet = true;
+          } else {
+            merged = merged.concat(
+              demo.filter(function (p) {
+                return p.type === t;
+              })
+            );
+          }
+        });
+        if (usedSheet) {
+          state.places = merged;
           state.source = 'sheet';
-          store('mf-sheet', res);
+          store('mf-sheet', { places: merged });
           route();
         }
       })

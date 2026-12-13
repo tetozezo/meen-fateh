@@ -104,6 +104,22 @@
     return /^(ايوه|نعم|اه|true|1|yes|متاح|فيه)/.test(s);
   }
 
+  /* 01012345678 اللي جوجل بياكل الصفر بتاعه */
+  function normPhone(v) {
+    var s = arDigits(v).replace(/[^\d+]/g, '');
+    if (!s) return '';
+    if (s.indexOf('+20') === 0) s = '0' + s.slice(3);
+    else if (s.indexOf('0020') === 0) s = '0' + s.slice(4);
+    if (s.length === 10 && s.charAt(0) === '1') s = '0' + s;
+    return s;
+  }
+  function normWa(v, fallback) {
+    var s = normPhone(v);
+    if (!s) return normPhone(fallback);
+    if (s.indexOf('0') === 0) s = '20' + s.slice(1);
+    return s;
+  }
+
   function num(v) {
     var s = arDigits(v).replace(/[^\d.]/g, '');
     if (!s) return null;
@@ -188,8 +204,8 @@
     }
     var rating = num(pick(o, ['تقييم']));
     var reviews = num(pick(o, ['عدد التقييمات', 'التقييمات']));
-    var phone = arDigits(pick(o, ['موبايل', 'تليفون', 'رقم'])).replace(/\s/g, '');
-    var wa = arDigits(pick(o, ['واتساب'])).replace(/\s/g, '');
+    var phone = normPhone(pick(o, ['موبايل', 'تليفون', 'رقم']));
+    var wa = normWa(pick(o, ['واتساب']), phone);
     return {
       id: 'sheet-clinic-' + idx,
       type: 'clinic',
@@ -200,7 +216,7 @@
       area: pick(o, ['المنطقة', 'منطقة']) || '',
       address: pick(o, ['العنوان']) || '',
       phone: phone,
-      whatsapp: wa || phone,
+      whatsapp: wa,
       price: num(pick(o, ['سعر الكشف', 'الكشف'])) || 0,
       revisitFree: yesNo(pick(o, ['الاعادة مجانا', 'الاعاده مجانا', 'الاعادة'])),
       homeVisit: yesNo(pick(o, ['بيزور البيت', 'زيارة البيت'])),
@@ -230,7 +246,7 @@
         hours[d] = [[clockText(from), clockText(to)]];
       });
     }
-    var phone = arDigits(pick(o, ['موبايل', 'تليفون', 'رقم'])).replace(/\s/g, '');
+    var phone = normPhone(pick(o, ['موبايل', 'تليفون', 'رقم']));
     return {
       id: 'sheet-pharm-' + idx,
       type: 'pharmacy',
@@ -238,7 +254,7 @@
       area: pick(o, ['المنطقة', 'منطقة']) || '',
       address: pick(o, ['العنوان']) || '',
       phone: phone,
-      whatsapp: arDigits(pick(o, ['واتساب'])).replace(/\s/g, '') || phone,
+      whatsapp: normWa(pick(o, ['واتساب']), phone),
       delivery24: yesNo(pick(o, ['توصيل ٢٤ ساعة', 'توصيل 24 ساعة', 'توصيل'])),
       photo: '',
       icon: 'pill',
@@ -264,7 +280,7 @@
       });
     }
     var kind = pick(o, ['النوع (تحاليل/أشعة)', 'النوع', 'نوع']);
-    var phone = arDigits(pick(o, ['موبايل', 'تليفون', 'رقم'])).replace(/\s/g, '');
+    var phone = normPhone(pick(o, ['موبايل', 'تليفون', 'رقم']));
     return {
       id: 'sheet-lab-' + idx,
       type: 'lab',
@@ -273,7 +289,7 @@
       area: pick(o, ['المنطقة', 'منطقة']) || '',
       address: pick(o, ['العنوان']) || '',
       phone: phone,
-      whatsapp: arDigits(pick(o, ['واتساب'])).replace(/\s/g, '') || phone,
+      whatsapp: normWa(pick(o, ['واتساب']), phone),
       resultTime: pick(o, ['مدة النتيجة', 'النتيجة']) || '',
       tests: [],
       priceNote: pick(o, ['سعر التحاليل', 'الاسعار']) || '',
@@ -300,7 +316,10 @@
 
   function csvUrl(gid) {
     return (
-      'https://docs.google.com/spreadsheets/d/' + SHEET.id + '/gviz/tq?tqx=out:csv&gid=' + gid
+      'https://docs.google.com/spreadsheets/d/' +
+      SHEET.id +
+      '/gviz/tq?tqx=out:csv&headers=1&gid=' +
+      gid
     );
   }
 
