@@ -1046,11 +1046,8 @@
         'الصورة': rec.photo,
         'ملاحظات': rec.notes
       };
-      fetch('https://formsubmit.co/ajax/saadmahmmed009@gmail.com', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload)
-      }).catch(function () {});
+      var wa = 'https://wa.me/201069266865?text=' + encodeURIComponent(lines.join('\n'));
+      window.open(wa, '_blank');
       openModal(
         '<h3 class="sheet-h">تم الإرسال</h3>' +
         '<p class="sheet-p">وصلنا طلبك وهنراجعه قبل ما ينشر في التطبيق. لو محتاج تعدّل حاجة كلمنا على 01069266865.</p>' +
