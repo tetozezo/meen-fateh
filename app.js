@@ -82,8 +82,8 @@
   var installEvent = null;
 
   function ar(v) {
-    return String(v).replace(/[0-9]/g, function (d) {
-      return AR[+d];
+    return String(v).replace(/[\u0660-\u0669]/g, function (d) {
+      return String(d.charCodeAt(0) - 0x0660);
     });
   }
   function esc(s) {
@@ -513,8 +513,8 @@
           ? discTag(p) + ' — قبل الخصم ' + ar(p.price) + ' جنيه'
           : ''
       ]);
-      info.push([ic('repeat'), 'الإعادة', p.revisitFree ? 'مجانًا' : 'بسعر الكشف', p.revisitFree ? 'لمدة أسبوع من أول زيارة' : '']);
-      info.push([ic('house'), 'زيارة البيت', p.homeVisit ? 'أيوه' : 'لأ', p.homeVisit ? 'بيزور البيت' : 'الكشف في العيادة']);
+      info.push([ic('repeat'), 'الإعادة', p.revisitFree ? 'مجانًا' : (p.price ? ar(p.discount && p.priceAfter ? p.priceAfter : p.price) + ' جنيه' : 'مش متاح'), p.revisitFree ? 'لمدة أسبوع من أول زيارة' : (p.discount && p.priceAfter ? 'بدل ' + ar(p.price) + ' جنيه' : '')]);
+      info.push([ic('house'), 'زيارة البيت', p.homeVisit ? 'أيوه' : 'لأ', p.homeVisit ? 'بيزور البيت' : '']);
       if (p.emergency) info.push([ic('alert'), 'طوارئ', 'أيوه', 'بيستقبل حالات طوارئ']);
     } else if (p.type === 'pharmacy') {
       info.push([ic('truck'), 'التوصيل', p.delivery24 ? '٢٤ ساعة' : 'في مواعيد العمل', p.delivery24 ? 'بيوصل في أي وقت' : '']);
@@ -533,8 +533,8 @@
       info.push([ic('clock'), 'مدة النتيجة', p.resultTime || '—', '']);
       info.push([ic('house'), 'سحب من البيت', p.homeVisit ? 'متاح' : 'لأ', '']);
     }
-    info.push([ic('pin'), 'العنوان', p.address, p.area]);
-    info.push([ic('phone'), 'التليفون', ar(p.phone.replace(/(\d{4})(\d{3})(\d{4})/, '$1 $2 $3')), '']);
+    info.push([ic('pin'), 'العنوان', p.address || 'العنوان مش متاح', p.address ? p.area : '']);
+    info.push([ic('phone'), 'التليفون', p.phone || 'الرقم مش متاح', '']);
 
     var tests = '';
     if (p.type === 'lab' && p.tests && p.tests.length) {
