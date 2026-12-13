@@ -10,10 +10,10 @@
   var DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
   var DAY_MATCH = [
     ['sat', ['السبت', 'سبت']],
-    ['sun', ['الاحد', 'احد', 'الأحد']],
+    ['sun', ['الاحد', 'احد']],
     ['mon', ['الاتنين', 'الاثنين', 'اتنين', 'اثنين']],
     ['tue', ['التلات', 'الثلاثاء', 'تلات', 'ثلاثاء']],
-    ['wed', ['الاربع', 'الأربعاء', 'اربع', 'أربع']],
+    ['wed', ['الاربع', 'الاربعاء', 'اربع']],
     ['thu', ['الخميس', 'خميس']],
     ['fri', ['الجمعة', 'جمعه', 'جمعة']]
   ];
@@ -29,13 +29,17 @@
   }
 
   function arDigits(s) {
-    var map = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9', '٫': '.', '،': ',' };
+    var map = {
+      '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+      '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+      '٫': '.', '،': ','
+    };
     return String(s == null ? '' : s).replace(/[٠-٩٫،]/g, function (c) {
       return map[c] || c;
     });
   }
 
-  /* "٤ م" / "16:00" / "4:30 مساءً" → دقايق من نص الليل (0..1440) */
+  /* "٤ م" / "16:00" / "4:30 مساءً" → دقايق من نص الليل */
   function parseClock(v) {
     var s = arDigits(v).trim();
     if (!s) return null;
@@ -51,8 +55,8 @@
       mi = 0;
     }
     if (isNaN(h) || h > 24 || mi > 59) return null;
-    var pm = /(^|[^ا-ي])(م|مساء|مساءا|pm)/i.test(s) || /مساء/.test(s);
-    var am = /(^|[^ا-ي])(ص|صباح|صباحا|am)/i.test(s) || /صباح/.test(s);
+    var pm = /مساء|(^|[^ا-ي])م([^ا-ي]|$)/.test(s) || /pm/i.test(s);
+    var am = /صباح|(^|[^ا-ي])ص([^ا-ي]|$)/.test(s) || /am/i.test(s);
     if (pm && h < 12) h += 12;
     if (am && h === 12) h = 0;
     if (h === 24 && mi === 0) return 1440;
@@ -67,10 +71,9 @@
     return ('0' + h).slice(-2) + ':' + ('0' + m).slice(-2);
   }
 
-  /* "كل يوم" / "السبت، الاتنين" / "السبت - الخميس" → مفاتيح الأيام */
   function parseDays(v) {
     var s = norm(v);
-    if (!s || /كل يوم|يوميا|كل الايام|طوال الاسبوع|7 ايام|اسبوع/.test(s)) return DAY_KEYS.slice();
+    if (!s || /كل يوم|يوميا|كل الايام|طوال الاسبوع|اسبوع/.test(s)) return DAY_KEYS.slice();
     var found = [];
     DAY_MATCH.forEach(function (pair) {
       for (var i = 0; i < pair[1].length; i++) {
@@ -81,30 +84,9 @@
       }
     });
     if (!found.length) return DAY_KEYS.slice();
-    /* مدى: "السبت - الخميس" */
-    if (/[-–—]|الي|لـ/.test(s) && found.length === 2) {
-      var a = DAY_KEYS.indexOf(found[0]);
-      var b = DAY_KEYS.indexOf(found[1]);
-      if (a > -1 && b > -1) {
-        var out = [];
-        for (var k = a; ; k = (k + 1) % 7) {
-          out.push(DAY_KEYS[k]);
-          if (k === b) break;
-          if (out.length > 7) break;
-        }
-        return out;
-      }
-    }
     return found;
   }
 
-  function yesNo(v) {
-    var s = norm(v);
-    if (!s) return false;
-    return /^(ايوه|نعم|اه|true|1|yes|متاح|فيه)/.test(s);
-  }
-
-  /* 01012345678 اللي جوجل بياكل الصفر بتاعه */
   function normPhone(v) {
     var s = arDigits(v).replace(/[^\d+]/g, '');
     if (!s) return '';
@@ -125,6 +107,30 @@
     if (!s) return null;
     var n = parseFloat(s);
     return isNaN(n) ? null : n;
+  }
+
+  /* "١٠٪" / "10%" / "١٠" / "خصم ١٠" → 10، و"مفيش خميس" → null */
+  function parseDiscount(v) {
+    var s = norm(v);
+    if (!s) return null;
+    if (/مفيش|لا يوجد|ممنوع|بدون|غير/.test(s)) return null;
+    var n = num(v);
+    if (n == null || n <= 0 || n > 100) return null;
+    return n;
+  }
+
+  function yesNo(v) {
+    var s = norm(v);
+    if (!s) return false;
+    if (/^(لا|لأ|مش|بدون|غير)/.test(s)) return false;
+    return /^(ايوه|نعم|اه|true|1|yes|متاح|فيه|فيها|فى)/.test(s) || /توصيل/.test(s);
+  }
+
+  /* "قافل" في عمود فاتح؟ = إيقاف يدوي مؤقت */
+  function manualClosed(v) {
+    var s = norm(v);
+    if (!s) return false;
+    return /^(قافل|مقفول|مقفل|closed|لا)/.test(s);
   }
 
   function parseCSV(text) {
@@ -184,15 +190,12 @@
     return '';
   }
 
-  var SKIP = /صف تجريبي|امسحه|امسحه|مسح/;
+  var SKIP = /صف تجريبي|امسحه|مسح|^ملاحظه|^note|^تعليق/;
 
-  function mapClinic(o, idx) {
-    var name = pick(o, ['الاسم', 'اسم الدكتور', 'الدكتور']);
-    if (!name || SKIP.test(norm(name))) return null;
-    var spec = pick(o, ['التخصص', 'تخصص']);
+  function hoursFrom(o) {
+    var from = parseClock(pick(o, ['يفتح', 'بتفتح', 'بيفتح', 'من الساعة', 'من الساعه', 'من']));
+    var to = parseClock(pick(o, ['يقفل', 'بتقفل', 'بيقفل', 'الى الساعة', 'الي الساعة', 'الى', 'الي']));
     var days = parseDays(pick(o, ['ايام العمل', 'الايام', 'ايام']));
-    var from = parseClock(pick(o, ['من الساعة', 'من', 'من الساعه']));
-    var to = parseClock(pick(o, ['الى الساعة', 'الي الساعة', 'الى', 'الي']));
     var hours = {};
     DAY_KEYS.forEach(function (d) {
       hours[d] = [];
@@ -202,10 +205,23 @@
         hours[d] = [[clockText(from), clockText(to)]];
       });
     }
-    var rating = num(pick(o, ['تقييم']));
-    var reviews = num(pick(o, ['عدد التقييمات', 'التقييمات']));
-    var phone = normPhone(pick(o, ['موبايل', 'تليفون', 'رقم']));
-    var wa = normWa(pick(o, ['واتساب']), phone);
+    return hours;
+  }
+
+  function discountFields(o, price) {
+    var pct = parseDiscount(pick(o, ['الخمس', 'الخصم', 'نسبة الخصم']));
+    var after = num(pick(o, ['بعد الخمس', 'السعر بعد الخصم', 'بعد الخصم']));
+    if (pct && !after && price) after = Math.round(price * (1 - pct / 100));
+    return { discount: pct || null, priceAfter: pct && after ? after : null };
+  }
+
+  function mapClinic(o, idx) {
+    var name = pick(o, ['الاسم', 'اسم الدكتور', 'الدكتور']);
+    if (!name || SKIP.test(norm(name))) return null;
+    var spec = pick(o, ['التخصص', 'تخصص']);
+    var price = num(pick(o, ['سعر الكشف', 'الكشف'])) || 0;
+    var d = discountFields(o, price);
+    var phone = normPhone(pick(o, ['رقم الحجز', 'موبايل', 'تليفون', 'رقم']));
     return {
       id: 'sheet-clinic-' + idx,
       type: 'clinic',
@@ -216,37 +232,28 @@
       area: pick(o, ['المنطقة', 'منطقة']) || '',
       address: pick(o, ['العنوان']) || '',
       phone: phone,
-      whatsapp: wa,
-      price: num(pick(o, ['سعر الكشف', 'الكشف'])) || 0,
+      whatsapp: normWa(pick(o, ['واتساب', 'رقم واتساب']), phone),
+      price: price,
+      priceLabel: 'الكشف',
+      discount: d.discount,
+      priceAfter: d.priceAfter,
+      manualClosed: manualClosed(pick(o, ['فاتح؟', 'فاتح', 'فاتحة؟'])),
       revisitFree: yesNo(pick(o, ['الاعادة مجانا', 'الاعاده مجانا', 'الاعادة'])),
       homeVisit: yesNo(pick(o, ['بيزور البيت', 'زيارة البيت'])),
       photo: pick(o, ['صورة (لينك)', 'صورة', 'لينك الصورة']),
       icon: 'stetho',
-      rating: rating && rating > 0 ? rating : null,
-      reviews: reviews && reviews > 0 ? reviews : null,
       mapLink: pick(o, ['لينك الخريطة', 'الخريطة']),
       lat: null,
       lng: null,
-      hours: hours
+      hours: hoursFrom(o)
     };
   }
 
   function mapPharmacy(o, idx) {
     var name = pick(o, ['الاسم', 'اسم الصيدلية']);
     if (!name || SKIP.test(norm(name))) return null;
-    var days = parseDays(pick(o, ['ايام العمل', 'الايام', 'ايام']));
-    var from = parseClock(pick(o, ['من الساعة', 'من', 'من الساعه']));
-    var to = parseClock(pick(o, ['الى الساعة', 'الي الساعة', 'الى', 'الي']));
-    var hours = {};
-    DAY_KEYS.forEach(function (d) {
-      hours[d] = [];
-    });
-    if (from != null && to != null) {
-      days.forEach(function (d) {
-        hours[d] = [[clockText(from), clockText(to)]];
-      });
-    }
-    var phone = normPhone(pick(o, ['موبايل', 'تليفون', 'رقم']));
+    var phone = normPhone(pick(o, ['رقم واتساب', 'واتساب', 'موبايل', 'تليفون', 'رقم']));
+    var d = discountFields(o, null);
     return {
       id: 'sheet-pharm-' + idx,
       type: 'pharmacy',
@@ -254,50 +261,47 @@
       area: pick(o, ['المنطقة', 'منطقة']) || '',
       address: pick(o, ['العنوان']) || '',
       phone: phone,
-      whatsapp: normWa(pick(o, ['واتساب']), phone),
-      delivery24: yesNo(pick(o, ['توصيل ٢٤ ساعة', 'توصيل 24 ساعة', 'توصيل'])),
+      whatsapp: normWa(pick(o, ['رقم واتساب', 'واتساب']), phone),
+      delivery24: yesNo(pick(o, ['فيها توصيل', 'توصيل ٢٤ ساعة', 'توصيل'])),
+      discount: d.discount,
+      priceAfter: null,
+      manualClosed: manualClosed(pick(o, ['فاتحة؟', 'فاتح؟', 'فاتحة', 'فاتح'])),
       photo: '',
       icon: 'pill',
       lat: null,
       lng: null,
-      hours: hours
+      hours: hoursFrom(o)
     };
   }
 
   function mapLab(o, idx) {
     var name = pick(o, ['الاسم', 'اسم المعمل']);
     if (!name || SKIP.test(norm(name))) return null;
-    var days = parseDays(pick(o, ['ايام العمل', 'الايام', 'ايام']));
-    var from = parseClock(pick(o, ['من الساعة', 'من', 'من الساعه']));
-    var to = parseClock(pick(o, ['الى الساعة', 'الي الساعة', 'الى', 'الي']));
-    var hours = {};
-    DAY_KEYS.forEach(function (d) {
-      hours[d] = [];
-    });
-    if (from != null && to != null) {
-      days.forEach(function (d) {
-        hours[d] = [[clockText(from), clockText(to)]];
-      });
-    }
     var kind = pick(o, ['النوع (تحاليل/أشعة)', 'النوع', 'نوع']);
-    var phone = normPhone(pick(o, ['موبايل', 'تليفون', 'رقم']));
+    var price = num(pick(o, ['سعر التحليل', 'سعر التحاليل', 'الاسعار'])) || 0;
+    var d = discountFields(o, price);
+    var phone = normPhone(pick(o, ['رقم', 'موبايل', 'تليفون', 'رقم الحجز']));
     return {
       id: 'sheet-lab-' + idx,
       type: 'lab',
       name: name,
-      kinds: /و/.test(kind) ? ['تحاليل', 'أشعة'] : [/اشعة|أشعة/.test(kind) ? 'أشعة' : 'تحاليل'],
+      kinds: /و/.test(kind) ? ['تحاليل', 'أشعة'] : [/اشعة/.test(norm(kind)) ? 'أشعة' : 'تحاليل'],
       area: pick(o, ['المنطقة', 'منطقة']) || '',
       address: pick(o, ['العنوان']) || '',
       phone: phone,
-      whatsapp: normWa(pick(o, ['واتساب']), phone),
+      whatsapp: normWa(pick(o, ['واتساب', 'رقم واتساب']), phone),
+      price: price,
+      priceLabel: 'التحليل',
+      discount: d.discount,
+      priceAfter: d.priceAfter,
+      manualClosed: manualClosed(pick(o, ['فاتح؟', 'فاتح', 'فاتحة؟'])),
       resultTime: pick(o, ['مدة النتيجة', 'النتيجة']) || '',
       tests: [],
-      priceNote: pick(o, ['سعر التحاليل', 'الاسعار']) || '',
       photo: '',
       icon: 'flask',
       lat: null,
       lng: null,
-      hours: hours
+      hours: hoursFrom(o)
     };
   }
 
@@ -316,10 +320,7 @@
 
   function csvUrl(gid) {
     return (
-      'https://docs.google.com/spreadsheets/d/' +
-      SHEET.id +
-      '/gviz/tq?tqx=out:csv&headers=1&gid=' +
-      gid
+      'https://docs.google.com/spreadsheets/d/' + SHEET.id + '/gviz/tq?tqx=out:csv&headers=1&gid=' + gid
     );
   }
 
@@ -334,7 +335,6 @@
       });
   }
 
-  /* بيرجع {places:[...]} أو null لو القراءة فشلت */
   function load() {
     return Promise.all([
       fetchTab(SHEET.gids.clinic).catch(function () {
@@ -368,5 +368,17 @@
     });
   }
 
-  root.SheetData = { load: load, SHEET: SHEET, _parse: { parseCSV: parseCSV, parseDays: parseDays, parseClock: parseClock, mapClinic: mapClinic } };
+  root.SheetData = {
+    load: load,
+    SHEET: SHEET,
+    _parse: {
+      parseCSV: parseCSV,
+      parseDays: parseDays,
+      parseClock: parseClock,
+      parseDiscount: parseDiscount,
+      mapClinic: mapClinic,
+      mapLab: mapLab,
+      mapPharmacy: mapPharmacy
+    }
+  };
 })(typeof window !== 'undefined' ? window : this);

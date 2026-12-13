@@ -1050,3 +1050,60 @@ svg {
   font-weight: 700;
   color: #b45309;
 }
+
+/* ---------- الخمس / السعر ---------- */
+
+.price-one {
+  margin-top: 8px;
+  font-size: 17px;
+}
+
+.price-one b {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.price-box {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: #ecfdf5;
+  border: 1.5px solid #a7f3d0;
+  border-radius: 14px;
+  padding: 9px 12px;
+}
+
+.pb-tag {
+  background: var(--green);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.pb-new {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--green-dark);
+}
+
+.pb-old {
+  color: #94a3b8;
+  font-size: 15px;
+}
+
+.pb-lbl {
+  font-size: 13px;
+  color: #047857;
+  font-weight: 700;
+}
+
+.fact-green {
+  background: var(--green-soft);
+  border-color: #bbf7d0;
+  color: var(--green-dark);
+  font-weight: 700;
+}

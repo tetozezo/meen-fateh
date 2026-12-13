@@ -145,9 +145,13 @@
   }
 
   function statusOf(p) {
+    if (p.manualClosed) {
+      return { open: false, nextStart: null, today: H.cairoNow().day, fullDay: false, manual: true };
+    }
     return H.getStatus(p);
   }
   function statusText(p, st) {
+    if (st.manual) return 'قافل — إيقاف مؤقت';
     if (st.open) {
       if (st.fullDay) return 'فاتح ٢٤ ساعة';
       return 'فاتح الآن — بيقفل ' + fmtTime(st.end);
@@ -191,22 +195,42 @@
     );
   }
 
+  function priceBlock(p) {
+    if (!p.price) return '';
+    var label = p.priceLabel || 'السعر';
+    if (!p.discount || !p.priceAfter) {
+      return '<div class="price-one"><b>' + ar(p.price) + ' جنيه</b> <span class="muted small">' + label + '</span></div>';
+    }
+    return (
+      '<div class="price-box">' +
+      '<span class="pb-tag">خمس ' + ar(p.discount) + '٪</span>' +
+      '<b class="pb-new">' + ar(p.priceAfter) + ' جنيه</b>' +
+      '<s class="pb-old">' + ar(p.price) + ' جنيه</s>' +
+      '<span class="pb-lbl">' + label + ' بعد الخمس</span>' +
+      '</div>'
+    );
+  }
+
   function facts(p) {
     var out = [];
     if (p.type === 'clinic') {
-      out.push('الكشف ' + ar(p.price) + ' جنيه');
+      if (p.price && !p.discount) out.push('الكشف ' + ar(p.price) + ' جنيه');
       if (p.revisitFree) out.push('الإعادة مجانًا');
       if (p.homeVisit) out.push('بيزور البيت');
       if (p.emergency) out.push('طوارئ');
     } else if (p.type === 'pharmacy') {
-      out.push(p.delivery24 ? 'توصيل ٢٤ ساعة' : 'توصيل في مواعيد العمل');
+      if (p.delivery24) out.push('__GREEN__فيها توصيل');
     } else {
+      if (p.price && !p.discount) out.push('التحليل ' + ar(p.price) + ' جنيه');
       if (p.resultTime) out.push(p.resultTime);
       if (p.homeVisit) out.push('سحب عينات من البيت');
     }
     return out
       .filter(Boolean)
       .map(function (f) {
+        if (f.indexOf('__GREEN__') === 0) {
+          return '<span class="fact fact-green">' + esc(f.replace('__GREEN__', '')) + '</span>';
+        }
         return '<span class="fact">' + esc(f) + '</span>';
       })
       .join('');
@@ -256,6 +280,7 @@
       '</a>' +
       '<div class="place-status">' + badge(p) + '</div>' +
       '<div class="facts">' + facts(p) + '</div>' +
+      priceBlock(p) +
       '<div class="actions">' + actions + '</div>' +
       '</article>'
     );
@@ -467,7 +492,14 @@
 
     var info = [];
     if (p.type === 'clinic') {
-      info.push([ic('money'), 'سعر الكشف', ar(p.price) + ' جنيه', '']);
+      info.push([
+        ic('money'),
+        'سعر الكشف',
+        p.discount && p.priceAfter ? ar(p.priceAfter) + ' جنيه' : ar(p.price) + ' جنيه',
+        p.discount && p.priceAfter
+          ? 'خمس ' + ar(p.discount) + '٪ — قبل الخمس ' + ar(p.price) + ' جنيه'
+          : ''
+      ]);
       info.push([ic('repeat'), 'الإعادة', p.revisitFree ? 'مجانًا' : 'بسعر الكشف', p.revisitFree ? 'لمدة أسبوع من أول زيارة' : '']);
       info.push([ic('house'), 'زيارة البيت', p.homeVisit ? 'أيوه' : 'لأ', p.homeVisit ? 'بيزور البيت' : 'الكشف في العيادة']);
       if (p.emergency) info.push([ic('alert'), 'طوارئ', 'أيوه', 'بيستقبل حالات طوارئ']);
@@ -475,6 +507,16 @@
       info.push([ic('truck'), 'التوصيل', p.delivery24 ? '٢٤ ساعة' : 'في مواعيد العمل', p.delivery24 ? 'بيوصل في أي وقت' : '']);
     } else {
       info.push([ic('flask'), 'نوع المعمل', (p.kinds || []).join(' و'), '']);
+      if (p.price) {
+        info.push([
+          ic('money'),
+          'سعر التحليل',
+          p.discount && p.priceAfter ? ar(p.priceAfter) + ' جنيه' : ar(p.price) + ' جنيه',
+          p.discount && p.priceAfter
+            ? 'خمس ' + ar(p.discount) + '٪ — قبل الخمس ' + ar(p.price) + ' جنيه'
+            : ''
+        ]);
+      }
       info.push([ic('clock'), 'مدة النتيجة', p.resultTime || '—', '']);
       info.push([ic('house'), 'سحب من البيت', p.homeVisit ? 'متاح' : 'لأ', '']);
     }
