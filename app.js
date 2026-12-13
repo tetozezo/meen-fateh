@@ -806,12 +806,19 @@
       })
       .join('');
     openModal(
-      '<h3 class="sheet-h">أضف مكان</h3><p class="sheet-p">بيتحفظ على جهازك دلوقتي، وهنبعت للإدارة أول ما الربط يخلص.</p>' +
-      '<div class="field"><label>اسم المكان أو الدكتور</label><input id="apName" type="text" placeholder="مثال: د. أحمد — عيادة أطفال"></div>' +
+      '<h3 class="sheet-h">أضف مكانك</h3><p class="sheet-p">املا البيانات وهنبعتلك للإدارة للمراجعة قبل ما تظهر في التطبيق.</p>' +
       '<div class="field"><label>النوع</label><select id="apType">' + opts + '</select></div>' +
-      '<div class="field"><label>المنطقة</label><input id="apArea" type="text" placeholder="مثال: وسط دمياط"></div>' +
-      '<div class="field"><label>التليفون</label><input id="apPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>' +
-      '<div class="actions"><button class="btn btn-primary" data-act="add-save">حفظ</button>' +
+      '<div class="field"><label>اسم المكان أو الدكتور</label><input id="apName" type="text" placeholder="مثال: د. أحمد — عيادة أطفال"></div>' +
+      '<div class="field"><label>التخصص / النوع</label><input id="apSpec" type="text" placeholder="باطنة / تحاليل"></div>' +
+      '<div class="field"><label>العنوان</label><input id="apAddr" type="text" placeholder="شارع الجيش، دمياط"></div>' +
+      '<div class="field"><label>الموبايل / واتساب</label><input id="apPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>' +
+      '<div class="field"><label>يفتح</label><input id="apOpen" type="time" value="09:00"></div>' +
+      '<div class="field"><label>يقفل</label><input id="apClose" type="time" value="23:00"></div>' +
+      '<div class="field"><label>سعر الكشف / التحليل</label><input id="apPrice" type="number" inputmode="numeric" placeholder="250"></div>' +
+      '<div class="field"><label>الخصم (30 ج أو 10%)</label><input id="apDisc" type="text" placeholder="30 ج"></div>' +
+      '<div class="field"><label>لينك صورة (اختياري)</label><input id="apPhoto" type="text" placeholder="https://drive.google.com/..."></div>' +
+      '<div class="field"><label>ملاحظات</label><input id="apNotes" type="text" placeholder="الخميس إجازة"></div>' +
+      '<div class="actions"><button class="btn btn-primary" data-act="add-save">إرسال للمراجعة</button>' +
       '<button class="btn btn-outline gray" data-act="close-modal">إلغاء</button></div>'
     );
   }
@@ -990,16 +997,47 @@
         toast('اكتب اسم المكان الأول');
         return;
       }
-      var adds = store('mf-adds') || [];
-      adds.push({
+      function val(id) {
+        return (($('#' + id) || {}).value || '').trim();
+      }
+      var rec = {
         name: name,
         type: ($('#apType') || {}).value,
-        area: ($('#apArea') || {}).value,
-        phone: ($('#apPhone') || {}).value,
+        spec: val('apSpec'),
+        addr: val('apAddr'),
+        phone: val('apPhone'),
+        open: val('apOpen'),
+        close: val('apClose'),
+        price: val('apPrice'),
+        disc: val('apDisc'),
+        photo: val('apPhoto'),
+        notes: val('apNotes'),
         at: new Date().toISOString()
-      });
+      };
+      var adds = store('mf-adds') || [];
+      adds.push(rec);
       store('mf-adds', adds);
-      closeModal();
+      var lines = [
+        'طلب إضافة مكان — مين فاتح؟',
+        'النوع: ' + (TYPES[rec.type] ? TYPES[rec.type].label : rec.type),
+        'الاسم: ' + rec.name,
+        rec.spec ? 'التخصص: ' + rec.spec : '',
+        rec.addr ? 'العنوان: ' + rec.addr : '',
+        rec.phone ? 'الموبايل: ' + rec.phone : '',
+        rec.open ? 'يفتح: ' + rec.open : '',
+        rec.close ? 'يقفل: ' + rec.close : '',
+        rec.price ? 'السعر: ' + rec.price : '',
+        rec.disc ? 'الخصم: ' + rec.disc : '',
+        rec.photo ? 'الصورة: ' + rec.photo : '',
+        rec.notes ? 'ملاحظات: ' + rec.notes : ''
+      ].filter(Boolean);
+      var wa = 'https://wa.me/201069266865?text=' + encodeURIComponent(lines.join('\n'));
+      window.open(wa, '_blank');
+      openModal(
+        '<h3 class="sheet-h">تم الإرسال</h3>' +
+        '<p class="sheet-p">وصلنا طلبك وهنراجعه وننشره في التطبيق. لو واتساب مفتحش، ابعتلنا على 01069266865.</p>' +
+        '<button class="btn btn-primary" data-act="close-modal">تمام</button>'
+      );
       toast('تم الحفظ على جهازك، شكرًا');
       if (location.hash === '#/account') route();
       return;
