@@ -1,11 +1,12 @@
 /* مين فاتح؟ — service worker */
-var CACHE = 'meen-fateh-v1';
+var CACHE = 'meen-fateh-v2';
 var ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './hours.js',
+  './sheet.js',
   './data.json',
   './manifest.json',
   './icon-192.png',

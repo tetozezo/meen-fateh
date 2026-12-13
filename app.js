@@ -1,4 +1,4 @@
-/* مين فاتح؟ — صحة دمياط */
+/* مين فاتح؟ — دمياط */
 (function () {
   'use strict';
 
@@ -175,6 +175,22 @@
     if (p.type === 'pharmacy') return 'صيدلية · ' + p.area;
     return (p.kinds || []).join(' و') + ' · ' + p.area;
   }
+  function avatarTag(p) {
+    return (
+      '<span class="avatar">' + ic(p.icon) +
+      (p.photo ? '<img class="avatar-img" src="' + esc(p.photo) + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
+      '</span>'
+    );
+  }
+  function ratingLine(p) {
+    if (!p.rating) return '';
+    return (
+      '<span class="place-rate">★ ' + ar(p.rating.toFixed(1)) +
+      (p.reviews ? ' <span class="muted">· ' + ar(p.reviews) + ' تقييم</span>' : '') +
+      '</span>'
+    );
+  }
+
   function facts(p) {
     var out = [];
     if (p.type === 'clinic') {
@@ -202,7 +218,9 @@
     return 'https://wa.me/' + p.whatsapp + '?text=' + encodeURIComponent(text);
   }
   function mapLink(p) {
-    return 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng;
+    if (p.mapLink) return p.mapLink;
+    if (p.lat && p.lng) return 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng;
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.name + ' دمياط');
   }
   function bookMsg(p) {
     return 'السلام عليكم، عايز أحجز دور عند ' + p.name + ' — من تطبيق مين فاتح؟';
@@ -228,10 +246,11 @@
     return (
       '<article class="card place">' +
       '<a class="place-top" href="#/place/' + p.id + '">' +
-      '<span class="avatar">' + ic(p.icon) + '</span>' +
+      avatarTag(p) +
       '<span class="place-id">' +
       '<span class="place-name">' + esc(p.name) + '</span>' +
       '<span class="place-sub">' + esc(subtitle(p)) + '</span>' +
+      ratingLine(p) +
       '</span>' +
       '<span class="chev">‹</span>' +
       '</a>' +
@@ -321,7 +340,7 @@
       (openNow.length
         ? '<h2 class="sec">فاتحين دلوقتي في دمياط <a href="#/open">عرض الكل</a></h2><div class="list">' + nowCards + '</div>'
         : '') +
-      '<p class="demo">نسخة تجريبية — كل الأسماء والأرقام في التطبيق وهمية للتجربة.</p>' +
+      '<p class="demo">نسخة تجريبية — البيانات مش حقيقية</p>' +
       '</div>'
     );
   }
@@ -474,17 +493,33 @@
         '</ul></div>';
     }
 
-    var reviews = myRating
-      ? '<div class="card"><p style="margin:0 0 4px">تقييمك</p><div style="color:#f59e0b;font-size:22px">' +
-        '★'.repeat(myRating) +
-        '<span style="color:#d1d5db">' + '★'.repeat(5 - myRating) + '</span></div>' +
-        '<p class="muted small" style="margin:4px 0 0">تقييمك محفوظ على جهازك. تقييمات الناس هتظهر لما يبقى فيه تقييمات حقيقية.</p></div>'
-      : '<div class="card" style="text-align:center"><p class="muted" style="margin:0">لسه مفيش تقييمات</p>' +
+    var reviews;
+    if (p.rating) {
+      var full = Math.round(p.rating);
+      reviews =
+        '<div class="card"><div class="rating-big" style="color:#f59e0b;font-size:24px">' +
+        '★'.repeat(full) + '<span style="color:#d1d5db">' + '★'.repeat(5 - full) + '</span>' +
+        ' <span style="color:#111827;font-size:18px;font-weight:800">' + ar(p.rating.toFixed(1)) + '</span></div>' +
+        '<p class="muted small" style="margin:4px 0 0">' + ar(p.reviews || 0) + ' تقييم</p>' +
+        (myRating ? '<p class="muted small" style="margin:6px 0 0">تقييمك: ' + '★'.repeat(myRating) + '</p>' : '') +
+        '</div>';
+    } else if (myRating) {
+      reviews =
+        '<div class="card"><p style="margin:0 0 4px">تقييمك</p><div style="color:#f59e0b;font-size:22px">' +
+        '★'.repeat(myRating) + '<span style="color:#d1d5db">' + '★'.repeat(5 - myRating) + '</span></div>' +
+        '<p class="muted small" style="margin:4px 0 0">تقييمك محفوظ على جهازك.</p></div>';
+    } else {
+      reviews =
+        '<div class="card" style="text-align:center"><p class="muted" style="margin:0">لسه مفيش تقييمات</p>' +
         '<p class="muted small" style="margin:2px 0 0">كن أول واحد يقيّم بعد ما تزوره.</p></div>';
+    }
 
     return (
-      '<div class="photo"><span>' + ic(p.icon) + '</span><small>' +
-      (p.type === 'clinic' ? 'صورة تجريبية — مش صورة دكتور حقيقي' : 'صورة تجريبية') + '</small></div>' +
+      '<div class="photo">' +
+      (p.photo
+        ? '<img class="photo-img" src="' + esc(p.photo) + '" alt="" onerror="this.remove()">'
+        : '<span>' + ic(p.icon) + '</span>') +
+      '</div>' +
       '<h2 class="place-title">' + esc(p.name) + '</h2>' +
       '<p class="place-sub" style="margin:0 2px 4px">' + esc(subtitle(p)) + '</p>' +
       (p.type === 'clinic'
@@ -529,7 +564,7 @@
       return state.places
         .filter(filter)
         .map(function (p) {
-          return { p: p, d: H.distanceKm(center, { lat: p.lat, lng: p.lng }) };
+          return { p: p, d: H.distanceKm(center, { lat: p.lat, lng: p.lng }) || 9999 };
         })
         .sort(function (a, b) {
           return a.d - b.d;
@@ -547,9 +582,9 @@
       return (
         '<article class="card place">' +
         '<a class="place-top" href="#/place/' + p.id + '">' +
-        '<span class="avatar">' + ic(p.icon) + '</span>' +
+        avatarTag(p) +
         '<span class="place-id"><span class="place-name">' + esc(p.name) + '</span>' +
-        '<span class="place-sub">' + esc(subtitle(p)) + ' · ' + ar(item.d.toFixed(1)) + ' كم</span></span>' +
+        '<span class="place-sub">' + esc(subtitle(p)) + (item.d < 900 ? ' · ' + ar(item.d.toFixed(1)) + ' كم' : '') + '</span></span>' +
         '<span class="chev">‹</span></a>' +
         '<div class="place-status">' + badge(p) + '</div>' +
         '<div class="actions"><a class="btn btn-danger" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>' +
@@ -788,7 +823,7 @@
 
     if (hash.indexOf('#/place/') === 0) {
       app.innerHTML = viewPlace(hash.slice('#/place/'.length));
-      setTopbar('page', 'مين فاتح؟ — صحة دمياط', '#/');
+      setTopbar('page', 'مين فاتح؟', '#/');
       view = '';
     } else if (hash === '#/clinics') {
       app.innerHTML = viewList('clinic');
@@ -1002,12 +1037,42 @@
         applyData(json);
         store('mf-data', json);
         route();
-        askLocation();
+        return trySheet();
       })
       .catch(function () {
         var cached = store('mf-data');
         if (cached && cached.places) applyData(cached);
         route();
+        return trySheet();
+      });
+  }
+
+  /* بيانات الشيت لو متاحة، وإلا آخر نسخة محفوظة، وإلا data.json */
+  function trySheet() {
+    if (!window.SheetData || !window.SheetData.load) {
+      askLocation();
+      return Promise.resolve();
+    }
+    return window.SheetData
+      .load()
+      .then(function (res) {
+        if (res && res.places && res.places.length) {
+          state.places = res.places;
+          state.source = 'sheet';
+          store('mf-sheet', res);
+          route();
+        }
+      })
+      .catch(function () {})
+      .then(function () {
+        if (!state.places.length) {
+          var cached = store('mf-sheet');
+          if (cached && cached.places && cached.places.length) {
+            state.places = cached.places;
+            state.source = 'sheet';
+            route();
+          }
+        }
         askLocation();
       });
   }
