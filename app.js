@@ -972,7 +972,7 @@
 
   /* ---------- الأحداث ---------- */
 
-  function onClick(e) {
+  async function onClick(e) {
     var el = e.target.closest('[data-act]');
     if (!el) return;
     var act = el.getAttribute('data-act');
@@ -1047,7 +1047,34 @@
         'ملاحظات': rec.notes
       };
       var wa = 'https://wa.me/201069266865?text=' + encodeURIComponent(lines.join('\n'));
-      window.open(wa, '_blank');
+      var body = {
+        access_key: '23e49f2e-da15-415f-aedb-3ebad14fe65f',
+        subject: 'طلب إضافة مكان — مين فاتح؟',
+        from_name: 'مين فاتح؟',
+        'النوع': TYPES[rec.type] ? TYPES[rec.type].label : rec.type,
+        'الاسم': rec.name,
+        'التخصص': rec.spec,
+        'العنوان': rec.addr,
+        'الموبايل': rec.phone,
+        'يفتح': rec.open,
+        'يقفل': rec.close,
+        'السعر': rec.price,
+        'الخصم': rec.disc,
+        'الصورة': rec.photo,
+        'ملاحظات': rec.notes
+      };
+      var sent = false;
+      try {
+        var resp = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(body)
+        });
+        var data = await resp.json();
+        sent = !!(data && data.success);
+      } catch (e) {
+        sent = false;
+      }
       openModal(
         '<h3 class="sheet-h">تم الإرسال</h3>' +
         '<p class="sheet-p">وصلنا طلبك وهنراجعه قبل ما ينشر في التطبيق. لو محتاج تعدّل حاجة كلمنا على 01069266865.</p>' +
