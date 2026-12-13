@@ -1,0 +1,1065 @@
+/* مين فاتح؟ — صحة دمياط */
+(function () {
+  'use strict';
+
+  var H = window.Hours;
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  var TYPES = {
+    clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
+    pharmacy: { label: 'صيدليات', one: 'صيدلية', icon: 'pill', route: '#/pharmacies' },
+    lab: { label: 'معامل', one: 'معمل', icon: 'flask', route: '#/labs' }
+  };
+
+  var ICONS = {
+    home: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/>',
+    ambulance:
+      '<rect x="2.5" y="7.5" width="19" height="12.5" rx="3"/><path d="M8.5 11v5M6 13.5h5"/><path d="M14.5 11.5h4M14.5 15h4"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c0-3.6 3.4-5.5 7.5-5.5s7.5 1.9 7.5 5.5"/>',
+    bell: '<path d="M18 16.5v-5a6 6 0 1 0-12 0v5l-2 3h16z"/><path d="M9.5 21.5h5"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/>',
+    phone:
+      '<path d="M6.5 3.5h3l1.8 4.4-2.3 1.5a12.5 12.5 0 0 0 6.1 6.1l1.5-2.3 4.4 1.8v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/>',
+    whatsapp:
+      '<path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 15.7-4.4z"/><path d="M8.8 8.7c.2-.5.5-.5.8-.5h.6c.2 0 .4 0 .6.5l.7 1.6c.1.3 0 .5-.1.7l-.5.6c-.1.2-.2.3 0 .6a7 7 0 0 0 3.2 2.8c.3.1.4 0 .6-.1l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.2.4.4a2 2 0 0 1-1.4 1.9c-.7.2-1.6.3-3.4-.5a11 11 0 0 1-4.6-4.5c-.6-1.1-.7-2-.5-2.7z"/>',
+    pin: '<path d="M12 21.5s7-6.6 7-11.5a7 7 0 1 0-14 0c0 4.9 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.6"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.5 2"/>',
+    calendar: '<rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3.5v4M16 3.5v4M3.5 10.5h17"/>',
+    star: '<path d="M12 4l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.8-5.1 2.8 1-5.7-4.1-4 5.7-.8z"/>',
+    flag: '<path d="M6 21V4.5c4-2 7 2 11 0V14c-4 2-7-2-11 0"/>',
+    plus: '<path d="M12 5.5v13M5.5 12h13"/>',
+    folder:
+      '<path d="M3.5 8a2 2 0 0 1 2-2h3.8l2 2.2h7.2a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2z"/>',
+    money: '<rect x="2.5" y="6.5" width="19" height="11" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/>',
+    repeat:
+      '<path d="M17 3.5 20.5 7 17 10.5"/><path d="M20.5 7H7a3.5 3.5 0 0 0-3.5 3.5"/><path d="M7 20.5 3.5 17 7 13.5"/><path d="M3.5 17H17a3.5 3.5 0 0 0 3.5-3.5"/>',
+    house: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+    alert: '<path d="M12 3.5 21 20H3z"/><path d="M12 9.5v5M12 17h.01"/>',
+    lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+    box: '<path d="M12 3 21 7.5v9L12 21 3 16.5v-9z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+    offline: '<path d="M5.5 17h10.5a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.4 7.7"/><path d="M3.5 3.5l17 17"/>',
+    note: '<path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14.5 3.5V8H19M9 12.5h7M9 16.5h5"/>',
+    download: '<path d="M12 4v11M7.5 11l4.5 4.5L16.5 11"/><path d="M4.5 20h15"/>',
+    truck:
+      '<path d="M2.5 7h10.5v10H2.5z"/><path d="M13 11h4l3.5 3.5V17H13z"/><circle cx="6.5" cy="18.5" r="1.7"/><circle cx="17" cy="18.5" r="1.7"/>',
+    stetho:
+      '<path d="M7 3v6a3.5 3.5 0 0 0 7 0V3"/><path d="M10.5 12.5v2.5a3.5 3.5 0 0 0 3.5 3.5h.5"/><circle cx="17.5" cy="18.5" r="2.5"/>',
+    baby: '<circle cx="12" cy="8.5" r="4.2"/><path d="M5.5 21c0-3.7 2.9-6 6.5-6s6.5 2.3 6.5 6"/>',
+    bone:
+      '<g transform="rotate(-45 12 12)"><rect x="6" y="9.5" width="12" height="5" rx="2.5"/><circle cx="6" cy="9.5" r="2.2"/><circle cx="6" cy="14.5" r="2.2"/><circle cx="18" cy="9.5" r="2.2"/><circle cx="18" cy="14.5" r="2.2"/></g>',
+    tooth:
+      '<path d="M12 5c-2.3-1.6-6-1-6 2.4 0 2 .7 3.4 1.2 6.1.4 2.2.6 5.1 1.9 5.1 1.2 0 1.2-2.4 1.7-4.3.3-1.3.6-2 1.2-2s.9.7 1.2 2c.5 1.9.5 4.3 1.7 4.3 1.3 0 1.5-2.9 1.9-5.1.5-2.7 1.2-4.1 1.2-6.1C18 4 14.3 3.4 12 5z"/>',
+    female: '<circle cx="12" cy="6.5" r="3.5"/><path d="M12 10v10M8.5 15h7"/>',
+    drop: '<path d="M12 3.5s6 6.7 6 10.5a6 6 0 0 1-12 0c0-3.8 6-10.5 6-10.5z"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-9.6A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 3C19.5 15.4 12 20 12 20z"/>',
+    eye: '<path d="M2.5 12S6 6.2 12 6.2 21.5 12 21.5 12 18 17.8 12 17.8 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    pill: '<g transform="rotate(-45 12 12)"><rect x="4.5" y="8.5" width="15" height="7" rx="3.5"/><path d="M12 8.5v7"/></g>',
+    flask:
+      '<path d="M9.5 3.5h5M10.5 3.5v5.2L5.8 18a2.4 2.4 0 0 0 2.1 3.5h8.2a2.4 2.4 0 0 0 2.1-3.5l-4.7-9.3V3.5"/><path d="M7.6 14.5h8.8"/>',
+    scan: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 12h17M12 3.5v17"/>'
+  };
+  function ic(name) {
+    return (
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      (ICONS[name] || '') +
+      '</svg>'
+    );
+  }
+
+  var state = {
+    places: [],
+    specs: [],
+    center: null,
+    query: '',
+    spec: null,
+    onlyOpen: false,
+    loc: null,
+    locNote: '',
+    loaded: false,
+    updated: '',
+    version: ''
+  };
+  var installEvent = null;
+
+  function ar(v) {
+    return String(v).replace(/[0-9]/g, function (d) {
+      return AR[+d];
+    });
+  }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  function $(sel, root) {
+    return (root || document).querySelector(sel);
+  }
+  function store(key, val) {
+    try {
+      if (val === undefined) return JSON.parse(localStorage.getItem(key) || 'null');
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {
+      return null;
+    }
+  }
+  function findPlace(id) {
+    return state.places.filter(function (p) {
+      return p.id === id;
+    })[0];
+  }
+
+  /* ---------- الوقت ---------- */
+
+  function fmtTime(absMin) {
+    var m = ((absMin % 1440) + 1440) % 1440;
+    var h = Math.floor(m / 60);
+    var mm = m % 60;
+    var suffix = h < 12 ? 'ص' : 'م';
+    var h12 = h % 12 || 12;
+    return ar(h12) + (mm ? ':' + ar(('0' + mm).slice(-2)) : '') + ' ' + suffix;
+  }
+  function fmtTimeLong(absMin) {
+    var m = ((absMin % 1440) + 1440) % 1440;
+    var h = Math.floor(m / 60);
+    var mm = m % 60;
+    var suffix = h < 12 ? 'صباحًا' : 'مساءً';
+    var h12 = h % 12 || 12;
+    return ar(h12) + (mm ? ':' + ar(('0' + mm).slice(-2)) : '') + ' ' + suffix;
+  }
+  function durText(mins) {
+    if (mins == null) return '';
+    var h = Math.floor(mins / 60);
+    var m = mins % 60;
+    var parts = [];
+    if (h) parts.push(h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h <= 10 ? ar(h) + ' ساعات' : ar(h) + ' ساعة');
+    if (m) parts.push(m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتين' : m <= 10 ? ar(m) + ' دقايق' : ar(m) + ' دقيقة');
+    return parts.join(' و ');
+  }
+  function greeting() {
+    var h = Math.floor(H.cairoNow().minutes / 60);
+    if (h < 12) return 'صباح الخير';
+    if (h < 17) return 'نهارك سعيد';
+    return 'مساء الخير';
+  }
+
+  function statusOf(p) {
+    return H.getStatus(p);
+  }
+  function statusText(p, st) {
+    if (st.open) {
+      if (st.fullDay) return 'فاتح ٢٤ ساعة';
+      return 'فاتح الآن — بيقفل ' + fmtTime(st.end);
+    }
+    if (st.nextStart == null) return 'قافل';
+    var diff = Math.floor(st.nextStart / 1440) - st.today;
+    var when = '';
+    if (diff === 1) when = 'بكرة ';
+    else if (diff > 1 && diff < 7) when = H.DAY_NAMES[H.DAY_KEYS[(st.today + diff) % 7]] + ' ';
+    else if (diff >= 7) when = 'الأسبوع الجاي ';
+    return 'قافل — بيفتح ' + when + fmtTime(st.nextStart);
+  }
+  function badge(p) {
+    var st = statusOf(p);
+    return (
+      '<span class="badge ' +
+      (st.open ? 'is-open' : 'is-closed') +
+      '"><span class="dot"></span>' +
+      statusText(p, st) +
+      '</span>'
+    );
+  }
+  function subtitle(p) {
+    if (p.type === 'clinic') return p.specialty + ' · ' + p.area;
+    if (p.type === 'pharmacy') return 'صيدلية · ' + p.area;
+    return (p.kinds || []).join(' و') + ' · ' + p.area;
+  }
+  function facts(p) {
+    var out = [];
+    if (p.type === 'clinic') {
+      out.push('الكشف ' + ar(p.price) + ' جنيه');
+      if (p.revisitFree) out.push('الإعادة مجانًا');
+      if (p.homeVisit) out.push('بيزور البيت');
+      if (p.emergency) out.push('طوارئ');
+    } else if (p.type === 'pharmacy') {
+      out.push(p.delivery24 ? 'توصيل ٢٤ ساعة' : 'توصيل في مواعيد العمل');
+    } else {
+      if (p.resultTime) out.push(p.resultTime);
+      if (p.homeVisit) out.push('سحب عينات من البيت');
+    }
+    return out
+      .filter(Boolean)
+      .map(function (f) {
+        return '<span class="fact">' + esc(f) + '</span>';
+      })
+      .join('');
+  }
+  function callLink(p) {
+    return 'tel:' + p.phone;
+  }
+  function waLink(p, text) {
+    return 'https://wa.me/' + p.whatsapp + '?text=' + encodeURIComponent(text);
+  }
+  function mapLink(p) {
+    return 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng;
+  }
+  function bookMsg(p) {
+    return 'السلام عليكم، عايز أحجز دور عند ' + p.name + ' — من تطبيق مين فاتح؟';
+  }
+
+  /* ---------- كروت ---------- */
+
+  function placeCard(p) {
+    var actions = '';
+    if (p.type === 'clinic') {
+      actions =
+        '<button class="btn btn-primary" data-act="book" data-id="' + p.id + '">' + ic('calendar') + ' احجز دورك</button>' +
+        '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>';
+    } else if (p.type === 'pharmacy') {
+      actions =
+        '<a class="btn btn-primary" href="' + waLink(p, 'السلام عليكم، عايز أستفسر عن دوا — من تطبيق مين فاتح؟') + '">' + ic('whatsapp') + ' واتساب</a>' +
+        '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>';
+    } else {
+      actions =
+        '<a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>' +
+        '<a class="btn btn-outline" href="' + waLink(p, 'السلام عليكم، عايز أعرف عن التحاليل — من تطبيق مين فاتح؟') + '">' + ic('whatsapp') + ' واتساب</a>';
+    }
+    return (
+      '<article class="card place">' +
+      '<a class="place-top" href="#/place/' + p.id + '">' +
+      '<span class="avatar">' + ic(p.icon) + '</span>' +
+      '<span class="place-id">' +
+      '<span class="place-name">' + esc(p.name) + '</span>' +
+      '<span class="place-sub">' + esc(subtitle(p)) + '</span>' +
+      '</span>' +
+      '<span class="chev">‹</span>' +
+      '</a>' +
+      '<div class="place-status">' + badge(p) + '</div>' +
+      '<div class="facts">' + facts(p) + '</div>' +
+      '<div class="actions">' + actions + '</div>' +
+      '</article>'
+    );
+  }
+
+  /* ---------- الرئيسية ---------- */
+
+  function viewHome() {
+    var counts = { clinic: 0, pharmacy: 0, lab: 0 };
+    var opens = { clinic: 0, pharmacy: 0, lab: 0 };
+    state.places.forEach(function (p) {
+      counts[p.type]++;
+      if (statusOf(p).open) opens[p.type]++;
+    });
+
+    var emgOpen = state.places.filter(function (p) {
+      return p.type === 'clinic' && p.emergency && statusOf(p).open;
+    }).length;
+
+    var cats = Object.keys(TYPES)
+      .map(function (t) {
+        var live = opens[t] > 0;
+        var sub = live
+          ? ar(opens[t]) + ' ' + (t === 'clinic' ? 'دكاترة متاحين' : t === 'pharmacy' ? 'صيدليات فاتحة' : 'معامل فاتحة') + ' الآن'
+          : counts[t]
+            ? 'مفيش حاجة فاتحة دلوقتي'
+            : 'لا يوجد مسجلين بعد';
+        return (
+          '<a class="cat' + (live ? ' live' : '') + '" href="' + TYPES[t].route + '">' +
+          '<span class="cat-ico">' + ic(TYPES[t].icon) + '</span>' +
+          '<span class="cat-txt"><b>' + TYPES[t].label + ' - ' + ar(counts[t]) + ' ' + TYPES[t].one + '</b>' +
+          '<small>' + sub + '</small></span>' +
+          '<span class="chev">‹</span></a>'
+        );
+      })
+      .join('');
+
+    var specs = state.specs
+      .map(function (s) {
+        var n = state.places.filter(function (p) {
+          return p.spec === s.key;
+        }).length;
+        return (
+          '<a class="spec" href="#/spec/' + s.key + '">' +
+          '<span class="spec-ico">' + ic(s.icon) + '</span><span>' + esc(s.label) + '</span>' +
+          (n ? '' : '') +
+          '</a>'
+        );
+      })
+      .join('');
+
+    var openNow = state.places
+      .filter(function (p) {
+        return statusOf(p).open;
+      })
+      .slice(0, 3);
+
+    var nowCards = openNow.map(placeCard).join('');
+
+    return (
+      '<div class="searchbox">' +
+      '<input id="q" type="search" inputmode="search" autocomplete="off" placeholder="دور على دكتور، صيدلية، معمل في دمياط..." value="' + esc(state.query) + '">' +
+      (micSupported() ? '<button class="mic" id="mic" aria-label="بحث بالصوت">' + ic('mic') + '</button>' : '<span class="mic" aria-hidden="true">' + ic('mic') + '</span>') +
+      '</div>' +
+      '<div id="searchOut"></div>' +
+      '<div id="homeBody">' +
+      '<a class="emg" href="#/emergency">' +
+      '<span class="emg-ico">' + ic('ambulance') + '</span>' +
+      '<span class="emg-txt">دكتور طوارئ دلوقتي — ' +
+      (emgOpen ? ar(emgOpen) + ' دكاترة فاتحين' : 'مفيش دكتور طوارئ فاتح') +
+      '</span></a>' +
+      '<h2 class="sec">الأقسام</h2>' +
+      '<div class="cats">' + cats + '</div>' +
+      '<div class="card" style="margin-top:12px;text-align:center">' +
+      '<div class="ico-lg">' + ic('folder') + '</div>' +
+      '<b style="font-size:19px">لسه مفيش بيانات كفاية</b>' +
+      '<p class="muted small" style="margin:2px 0 10px">البيانات الحالية تجريبية. سجّل مكانك أو دكتورك عشان يظهر للناس.</p>' +
+      '<button class="btn btn-primary" data-act="add-place">' + ic('plus') + ' أضف مكان</button>' +
+      '</div>' +
+      '<h2 class="sec">تخصصات طبية</h2>' +
+      '<div class="specs">' + specs + '</div>' +
+      (openNow.length
+        ? '<h2 class="sec">فاتحين دلوقتي في دمياط <a href="#/open">عرض الكل</a></h2><div class="list">' + nowCards + '</div>'
+        : '') +
+      '<p class="demo">نسخة تجريبية — كل الأسماء والأرقام في التطبيق وهمية للتجربة.</p>' +
+      '</div>'
+    );
+  }
+
+  /* ---------- القوائم ---------- */
+
+  function viewList(type) {
+    var info = TYPES[type];
+    var all = state.places.filter(function (p) {
+      return p.type === type;
+    });
+    var openN = all.filter(function (p) {
+      return statusOf(p).open;
+    }).length;
+    var list = all.filter(function (p) {
+      return !state.onlyOpen || statusOf(p).open;
+    });
+    return (
+      '<p class="page-sub">' + ar(all.length) + ' ' + info.one + ' · ' + ar(openN) + ' فاتحين دلوقتي</p>' +
+      '<div class="chips"><button class="chip' + (state.onlyOpen ? ' on' : '') + '" data-act="toggle-open">فاتح دلوقتي بس</button></div>' +
+      '<div class="list">' + list.map(placeCard).join('') + '</div>' +
+      (list.length ? '' : '<p class="empty">مفيش حاجة فاتحة دلوقتي في القسم ده.</p>')
+    );
+  }
+
+  function viewSpec(key) {
+    var s = state.specs.filter(function (x) {
+      return x.key === key;
+    })[0];
+    var list = state.places.filter(function (p) {
+      return p.spec === key;
+    });
+    var openN = list.filter(function (p) {
+      return statusOf(p).open;
+    }).length;
+    return (
+      '<p class="page-sub">' + ar(list.length) + ' دكتور · ' + ar(openN) + ' فاتحين دلوقتي</p>' +
+      '<div class="list">' + list.map(placeCard).join('') + '</div>' +
+      (list.length ? '' : '<p class="empty">مفيش دكاترة مسجلين في التخصص ده لسه.</p>')
+    );
+  }
+
+  function viewOpen() {
+    var list = state.places.filter(function (p) {
+      return statusOf(p).open;
+    });
+    return (
+      '<p class="page-sub">' + ar(list.length) + ' مكان فاتح حالًا</p>' +
+      '<div class="list">' + list.map(placeCard).join('') + '</div>' +
+      (list.length ? '' : '<p class="empty">مفيش حاجة فاتحة دلوقتي.</p>')
+    );
+  }
+
+  /* ---------- صفحة المكان ---------- */
+
+  function hoursRows(p) {
+    var groups = [];
+    var index = {};
+    H.DAY_KEYS.forEach(function (k) {
+      var sessions = (p.hours && p.hours[k]) || [];
+      var key = JSON.stringify(sessions);
+      if (!index[key]) {
+        index[key] = { sessions: sessions, days: [] };
+        groups.push(index[key]);
+      }
+      index[key].days.push(k);
+    });
+    var todayKey = H.DAY_KEYS[H.cairoNow().day];
+    var openGroups = groups.filter(function (g) {
+      return g.sessions.length;
+    });
+    var closedGroup = groups.filter(function (g) {
+      return !g.sessions.length;
+    })[0];
+
+    function fmt(sess) {
+      var a = H.parseHM(sess[0]);
+      var b = H.parseHM(sess[1]);
+      if (a === 0 && (b === 1440 || b === 0)) return '٢٤ ساعة';
+      return fmtTimeLong(a) + ' — ' + fmtTimeLong(b);
+    }
+    function names(days) {
+      return days.length === 7
+        ? 'كل يوم'
+        : days
+            .map(function (k) {
+              return H.DAY_NAMES[k];
+            })
+            .join(' و');
+    }
+
+    var rows = [];
+    openGroups.forEach(function (g) {
+      var isToday = g.days.indexOf(todayKey) > -1;
+      rows.push(
+        '<tr class="' + (isToday ? 'today' : '') + '"><th>' + names(g.days) + '</th><td>' +
+        g.sessions.map(fmt).join('، ') + '</td></tr>'
+      );
+    });
+    if (closedGroup) {
+      var label =
+        openGroups.length === 1 && closedGroup.days.length > 2 ? 'باقي الأيام' : names(closedGroup.days);
+      rows.push('<tr><th class="off">' + label + '</th><td class="off">قافل</td></tr>');
+    }
+    return rows.join('');
+  }
+
+  function viewPlace(id) {
+    var p = findPlace(id);
+    if (!p) return '<p class="empty">المكان ده مش موجود.</p>';
+    var st = statusOf(p);
+    var ratings = store('mf-ratings') || {};
+    var myRating = ratings[p.id] || 0;
+
+    var bar = st.open
+      ? '<div class="status-bar">' + ic('clock') + ' فاتح الآن — ' +
+        (st.fullDay ? 'شغال ٢٤ ساعة' : 'بيقفل ' + fmtTimeLong(st.end)) +
+        (st.fullDay ? '' : ' — بيقفل بعد ' + durText(st.end - (H.cairoNow().day * 1440 + H.cairoNow().minutes))) +
+        '</div>'
+      : '<div class="status-bar closed">' + ic('lock') + ' قافل دلوقتي — ' +
+        (st.nextStart != null ? 'بيفتح ' + fmtTimeLong(st.nextStart) : 'مفيش مواعيد') +
+        (st.nextStart != null ? ' — بيفتح بعد ' + durText(st.nextStart - (H.cairoNow().day * 1440 + H.cairoNow().minutes)) : '') +
+        '</div>';
+
+    var info = [];
+    if (p.type === 'clinic') {
+      info.push([ic('money'), 'سعر الكشف', ar(p.price) + ' جنيه', '']);
+      info.push([ic('repeat'), 'الإعادة', p.revisitFree ? 'مجانًا' : 'بسعر الكشف', p.revisitFree ? 'لمدة أسبوع من أول زيارة' : '']);
+      info.push([ic('house'), 'زيارة البيت', p.homeVisit ? 'أيوه' : 'لأ', p.homeVisit ? 'بيزور البيت' : 'الكشف في العيادة']);
+      if (p.emergency) info.push([ic('alert'), 'طوارئ', 'أيوه', 'بيستقبل حالات طوارئ']);
+    } else if (p.type === 'pharmacy') {
+      info.push([ic('truck'), 'التوصيل', p.delivery24 ? '٢٤ ساعة' : 'في مواعيد العمل', p.delivery24 ? 'بيوصل في أي وقت' : '']);
+    } else {
+      info.push([ic('flask'), 'نوع المعمل', (p.kinds || []).join(' و'), '']);
+      info.push([ic('clock'), 'مدة النتيجة', p.resultTime || '—', '']);
+      info.push([ic('house'), 'سحب من البيت', p.homeVisit ? 'متاح' : 'لأ', '']);
+    }
+    info.push([ic('pin'), 'العنوان', p.address, p.area]);
+    info.push([ic('phone'), 'التليفون', ar(p.phone.replace(/(\d{4})(\d{3})(\d{4})/, '$1 $2 $3')), '']);
+
+    var tests = '';
+    if (p.type === 'lab' && p.tests && p.tests.length) {
+      tests =
+        '<h3 class="card-h">أسعار التحاليل الأساسية</h3><div class="card"><ul class="prices">' +
+        p.tests
+          .map(function (t) {
+            return '<li><span>' + esc(t.name) + '</span><b>' + ar(t.price) + ' ج</b></li>';
+          })
+          .join('') +
+        '</ul></div>';
+    }
+
+    var reviews = myRating
+      ? '<div class="card"><p style="margin:0 0 4px">تقييمك</p><div style="color:#f59e0b;font-size:22px">' +
+        '★'.repeat(myRating) +
+        '<span style="color:#d1d5db">' + '★'.repeat(5 - myRating) + '</span></div>' +
+        '<p class="muted small" style="margin:4px 0 0">تقييمك محفوظ على جهازك. تقييمات الناس هتظهر لما يبقى فيه تقييمات حقيقية.</p></div>'
+      : '<div class="card" style="text-align:center"><p class="muted" style="margin:0">لسه مفيش تقييمات</p>' +
+        '<p class="muted small" style="margin:2px 0 0">كن أول واحد يقيّم بعد ما تزوره.</p></div>';
+
+    return (
+      '<div class="photo"><span>' + ic(p.icon) + '</span><small>' +
+      (p.type === 'clinic' ? 'صورة تجريبية — مش صورة دكتور حقيقي' : 'صورة تجريبية') + '</small></div>' +
+      '<h2 class="place-title">' + esc(p.name) + '</h2>' +
+      '<p class="place-sub" style="margin:0 2px 4px">' + esc(subtitle(p)) + '</p>' +
+      (p.type === 'clinic'
+        ? '<button class="btn btn-primary btn-block" data-act="book" data-id="' + p.id + '">' + ic('calendar') + ' احجز دورك</button>'
+        : '<a class="btn btn-primary btn-block" href="' + waLink(p, bookMsg(p)) + '">' + ic('whatsapp') + ' واتساب</a>') +
+      '<div class="actions">' +
+      '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' ' + (p.type === 'clinic' ? 'اتصل بالعيادة' : 'اتصل') + '</a>' +
+      '<a class="btn btn-outline" href="' + mapLink(p) + '" target="_blank" rel="noopener">' + ic('pin') + ' الخريطة</a>' +
+      '</div>' +
+      bar +
+      '<h3 class="card-h">معلومات</h3>' +
+      '<div class="card"><ul class="info">' +
+      info
+        .map(function (r) {
+          return (
+            '<li><span class="ic">' + r[0] + '</span><span class="v">' + esc(r[2]) +
+            (r[3] ? '<small>' + esc(r[3]) + '</small>' : '') +
+            '</span></li>'
+          );
+        })
+        .join('') +
+      '</ul></div>' +
+      '<h3 class="card-h">مواعيد الأسبوع</h3>' +
+      '<div class="card"><table class="hours"><tbody>' + hoursRows(p) + '</tbody></table>' +
+      '<p class="muted small" style="margin:10px 0 0">المواعيد بتوقيت القاهرة. «فاتح دلوقتي» بيتحسب لحظيًا من الجدول ده.</p></div>' +
+      tests +
+      '<h3 class="card-h">تقييمات</h3>' +
+      reviews +
+      '<div class="actions" style="margin-top:14px">' +
+      '<button class="btn btn-outline gray" data-act="report" data-id="' + p.id + '">' + ic('flag') + ' بلغ إن المعلومة غلط</button>' +
+      '<button class="btn btn-outline" data-act="rate" data-id="' + p.id + '">' + ic('star') + ' قيّم الدكتور ده</button>' +
+      '</div>' +
+      '<p class="demo">بيانات تجريبية للعرض — الأسماء والأرقام وهمية.</p>'
+    );
+  }
+
+  /* ---------- الطوارئ ---------- */
+
+  function viewEmergency() {
+    var center = state.loc || state.center || { lat: 31.4185, lng: 31.8135 };
+    function nearest(filter) {
+      return state.places
+        .filter(filter)
+        .map(function (p) {
+          return { p: p, d: H.distanceKm(center, { lat: p.lat, lng: p.lng }) };
+        })
+        .sort(function (a, b) {
+          return a.d - b.d;
+        });
+    }
+    var emg = nearest(function (p) {
+      return p.type === 'clinic' && p.emergency && statusOf(p).open;
+    }).slice(0, 3);
+    var pharm = nearest(function (p) {
+      return p.type === 'pharmacy' && p.delivery24 && statusOf(p).open;
+    }).slice(0, 1);
+
+    function row(item) {
+      var p = item.p;
+      return (
+        '<article class="card place">' +
+        '<a class="place-top" href="#/place/' + p.id + '">' +
+        '<span class="avatar">' + ic(p.icon) + '</span>' +
+        '<span class="place-id"><span class="place-name">' + esc(p.name) + '</span>' +
+        '<span class="place-sub">' + esc(subtitle(p)) + ' · ' + ar(item.d.toFixed(1)) + ' كم</span></span>' +
+        '<span class="chev">‹</span></a>' +
+        '<div class="place-status">' + badge(p) + '</div>' +
+        '<div class="actions"><a class="btn btn-danger" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>' +
+        '<a class="btn btn-outline" href="#/place/' + p.id + '">التفاصيل</a></div>' +
+        '</article>'
+      );
+    }
+
+    return (
+      '<div class="emg-head"><p>أقرب دكاترة طوارئ فاتحين دلوقتي</p></div>' +
+      '<a class="btn btn-danger btn-xl" href="tel:123">' + ic('ambulance') + ' الإسعاف — ١٢٣</a>' +
+      '<p class="muted small center">الترتيب ' + esc(state.locNote || 'من وسط دمياط') + '</p>' +
+      '<div class="list">' +
+      (emg.length ? emg.map(row).join('') : '<p class="empty">مفيش دكتور طوارئ فاتح دلوقتي — اتصل بالإسعاف ١٢٣.</p>') +
+      '</div>' +
+      '<h2 class="sec">أقرب صيدلية ٢٤ ساعة</h2>' +
+      '<div class="list">' + (pharm.length ? pharm.map(row).join('') : '<p class="empty">مفيش صيدلية ٢٤ ساعة فاتحة دلوقتي.</p>') + '</div>' +
+      '<p class="demo">بيانات تجريبية — المسافات تقديرية.</p>'
+    );
+  }
+
+  /* ---------- الحساب ---------- */
+
+  function viewAccount() {
+    var ratings = store('mf-ratings') || {};
+    var reports = store('mf-reports') || [];
+    var adds = store('mf-adds') || [];
+    return (
+      '<p class="page-sub">إعداداتك وبياناتك على الجهاز</p>' +
+      '<div class="card">' +
+      '<b style="font-size:19px">عندك عيادة أو صيدلية أو معمل؟</b>' +
+      '<p class="muted small" style="margin:2px 0 10px">سجّل مكانك عشان يظهر في التطبيق للناس في دمياط.</p>' +
+      '<button class="btn btn-primary" data-act="add-place">' + ic('plus') + ' أضف مكان</button>' +
+      '</div>' +
+      '<div class="card" style="margin-top:12px"><ul class="info">' +
+      '<li><span class="ic">' + ic('star') + '</span><span class="v">تقييماتك<small>' + (Object.keys(ratings).length ? ar(Object.keys(ratings).length) + ' مكان' : 'لسه مقيّمتش حاجة') + '</small></span></li>' +
+      '<li><span class="ic">' + ic('flag') + '</span><span class="v">بلاغاتك<small>' + (reports.length ? ar(reports.length) + ' بلاغ' : 'مفيش بلاغات') + '</small></span></li>' +
+      '<li><span class="ic">' + ic('note') + '</span><span class="v">أماكن أضفتها<small>' + (adds.length ? ar(adds.length) + ' مكان' : 'لسه مفيش') + '</small></span></li>' +
+      '</ul></div>' +
+      '<h2 class="sec">عن التطبيق</h2>' +
+      '<div class="card"><ul class="info">' +
+      '<li><span class="ic">' + ic('box') + '</span><span class="v">النسخة<small>تجريبية ' + ar(state.version || '1') + ' — البيانات وهمية</small></span></li>' +
+      '<li><span class="ic">' + ic('calendar') + '</span><span class="v">آخر تحديث للبيانات<small>' + esc(state.updated || '—') + '</small></span></li>' +
+      '<li><span class="ic">' + ic('offline') + '</span><span class="v">من غير إنترنت<small>التطبيق بيفتح ويشتغل بعد أول فتحة</small></span></li>' +
+      '</ul>' +
+      '<button class="btn btn-outline" data-act="install" style="margin-top:12px">' + ic('download') + ' ثبّت التطبيق على الشاشة</button>' +
+      '</div>' +
+      '<p class="demo">«مين فاتح؟» — دليلك الصحي في دمياط. تعرف في ثانية مين الدكتور والصيدلية الفاتحين دلوقتي.</p>'
+    );
+  }
+
+  /* ---------- البحث ---------- */
+
+  function norm(s) {
+    return String(s || '')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .toLowerCase();
+  }
+  function viewSearch() {
+    var q = state.query.trim();
+    var head =
+      '<div class="searchbox">' +
+      '<input id="q2" type="search" inputmode="search" autocomplete="off" placeholder="دور على دكتور، صيدلية، معمل..." value="' + esc(q) + '">' +
+      (micSupported() ? '<button class="mic" id="mic2" aria-label="بحث بالصوت">' + ic('mic') + '</button>' : '<span class="mic">' + ic('mic') + '</span>') +
+      '</div>';
+    if (!q) {
+      return (
+        head +
+        '<p class="empty">اكتب اسم دكتور أو تخصص أو منطقة.<br><span class="small">مثال: أطفال، باطنة، الأعصر</span></p>'
+      );
+    }
+    var nq = norm(q);
+    var hits = state.places.filter(function (p) {
+      var hay = norm([p.name, p.specialty, p.area, p.address, (p.kinds || []).join(' '), TYPES[p.type].label].join(' '));
+      return hay.indexOf(nq) > -1;
+    });
+    return (
+      head +
+      (hits.length
+        ? '<p class="muted small" style="margin:10px 2px">' + ar(hits.length) + ' نتيجة</p><div class="list">' + hits.map(placeCard).join('') + '</div>'
+        : '<p class="empty">مفيش نتيجة لـ«' + esc(q) + '». جرّب اسم تخصص أو منطقة.</p>')
+    );
+  }
+
+  /* ---------- مودالات ---------- */
+
+  function openModal(html) {
+    var root = $('#modalRoot');
+    root.innerHTML =
+      '<div class="overlay"><div class="sheet" role="dialog" aria-modal="true">' + html + '</div></div>';
+    var ov = root.querySelector('.overlay');
+    ov.addEventListener('click', function (e) {
+      if (e.target === ov) closeModal();
+    });
+    document.body.classList.add('no-scroll');
+  }
+  function closeModal() {
+    $('#modalRoot').innerHTML = '';
+    document.body.classList.remove('no-scroll');
+  }
+  function toast(msg) {
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () {
+      t.classList.add('out');
+      setTimeout(function () {
+        t.remove();
+      }, 300);
+    }, 2400);
+  }
+
+  function openBook(p) {
+    openModal(
+      '<h3 class="sheet-h">احجز دورك عند</h3><p class="sheet-p">' + esc(p.name) + '</p>' +
+      '<div class="actions"><a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' اتصل بالعيادة</a>' +
+      '<a class="btn btn-outline" href="' + waLink(p, bookMsg(p)) + '">' + ic('whatsapp') + ' واتساب</a></div>' +
+      '<p class="muted small center" style="margin:12px 0 0">الحجز بالتليفون أو واتساب. الحجز أونلاين جاي في النسخة الجاية.</p>' +
+      '<button class="btn btn-outline gray" data-act="close-modal" style="margin-top:10px">إلغاء</button>'
+    );
+  }
+
+  function openRate(p) {
+    var stars = [1, 2, 3, 4, 5]
+      .map(function (n) {
+        return '<button class="star" data-act="rate-set" data-n="' + n + '">★</button>';
+      })
+      .join('');
+    openModal(
+      '<h3 class="sheet-h">قيّم ' + esc(p.name) + '</h3>' +
+      '<div class="stars" id="stars">' + stars + '</div>' +
+      '<p class="muted small center" id="rateHint">دوس على النجوم</p>' +
+      '<div class="actions"><button class="btn btn-primary" data-act="rate-save" data-id="' + p.id + '" disabled>حفظ التقييم</button>' +
+      '<button class="btn btn-outline gray" data-act="close-modal">إلغاء</button></div>' +
+      '<p class="muted small center" style="margin:12px 0 0">التقييم بيتحفظ على جهازك دلوقتي — تقييمات كل الناس محتاجة سيرفر لسه.</p>'
+    );
+  }
+
+  function openReport(p) {
+    var reasons = ['المواعيد غلط', 'الرقم غلط', 'المكان قافل نهائي', 'السعر مختلف', 'حاجة تانية'];
+    openModal(
+      '<h3 class="sheet-h">بلغ إن المعلومة غلط</h3><p class="sheet-p">' + esc(p.name) + '</p>' +
+      '<div class="chips wrap" id="reasons">' +
+      reasons
+        .map(function (r) {
+          return '<button class="chip" data-act="report-pick" data-r="' + esc(r) + '">' + esc(r) + '</button>';
+        })
+        .join('') +
+      '</div>' +
+      '<textarea id="reportText" class="ta" rows="3" placeholder="اكتب التفاصيل (اختياري)"></textarea>' +
+      '<div class="actions"><button class="btn btn-primary" data-act="report-save" data-id="' + p.id + '">ابعت البلاغ</button>' +
+      '<button class="btn btn-outline gray" data-act="close-modal">إلغاء</button></div>' +
+      '<p class="muted small center" style="margin:12px 0 0">البلاغ بيتسجل على جهازك دلوقتي — الربط بلوحة الإدارة لسه.</p>'
+    );
+  }
+
+  function openAddPlace() {
+    var opts = Object.keys(TYPES)
+      .map(function (t) {
+        return '<option value="' + t + '">' + TYPES[t].label + '</option>';
+      })
+      .join('');
+    openModal(
+      '<h3 class="sheet-h">أضف مكان</h3><p class="sheet-p">بيتحفظ على جهازك دلوقتي، وهنبعت للإدارة أول ما الربط يخلص.</p>' +
+      '<div class="field"><label>اسم المكان أو الدكتور</label><input id="apName" type="text" placeholder="مثال: د. أحمد — عيادة أطفال"></div>' +
+      '<div class="field"><label>النوع</label><select id="apType">' + opts + '</select></div>' +
+      '<div class="field"><label>المنطقة</label><input id="apArea" type="text" placeholder="مثال: وسط دمياط"></div>' +
+      '<div class="field"><label>التليفون</label><input id="apPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>' +
+      '<div class="actions"><button class="btn btn-primary" data-act="add-save">حفظ</button>' +
+      '<button class="btn btn-outline gray" data-act="close-modal">إلغاء</button></div>'
+    );
+  }
+
+  function openBell() {
+    openModal(
+      '<h3 class="sheet-h">الإشعارات</h3>' +
+      '<p class="empty" style="padding:16px 0">مفيش إشعارات دلوقتي</p>' +
+      '<button class="btn btn-outline gray" data-act="close-modal">تمام</button>'
+    );
+  }
+
+  /* ---------- الراوتر ---------- */
+
+  function setTopbar(kind, title, back) {
+    var bar = $('#topbar');
+    if (kind === 'home') {
+      bar.innerHTML =
+        '<div class="hello"><h1>' + greeting() + '</h1><p class="city">' + ic('pin') + ' دمياط</p></div>' +
+        '<button class="bell" data-act="bell" aria-label="الإشعارات">' + ic('bell') + '</button>';
+    } else {
+      bar.innerHTML =
+        '<a class="back" href="' + (back || '#/') + '" aria-label="رجوع">‹</a>' +
+        '<h1 class="bar-title">' + esc(title) + '</h1><span class="bar-spacer"></span>';
+    }
+  }
+
+  function bindSearch(input) {
+    if (!input) return;
+    input.addEventListener('input', function () {
+      state.query = input.value;
+      var out = $('#searchOut');
+      if (out) {
+        if (state.query.trim()) {
+          out.innerHTML = viewSearch().replace(/^[\s\S]*?<\/div>/, '');
+          var body = $('#homeBody');
+          if (body) body.hidden = true;
+        } else {
+          out.innerHTML = '';
+          var body2 = $('#homeBody');
+          if (body2) body2.hidden = false;
+        }
+      } else if (location.hash === '#/search') {
+        var q = state.query;
+        $('#app').innerHTML = viewSearch();
+        var box = $('#q2');
+        if (box) {
+          box.value = q;
+          box.focus();
+          box.setSelectionRange(q.length, q.length);
+          bindSearch(box);
+        }
+      }
+    });
+    var mic = $('#mic') || $('#mic2');
+    if (mic && micSupported()) mic.addEventListener('click', startVoice);
+  }
+
+  function route() {
+    var hash = location.hash || '#/';
+    var app = $('#app');
+    var view = 'home';
+    state.spec = null;
+
+    if (hash.indexOf('#/place/') === 0) {
+      app.innerHTML = viewPlace(hash.slice('#/place/'.length));
+      setTopbar('page', 'مين فاتح؟ — صحة دمياط', '#/');
+      view = '';
+    } else if (hash === '#/clinics') {
+      app.innerHTML = viewList('clinic');
+      setTopbar('page', 'عيادات', '#/');
+      view = '';
+    } else if (hash === '#/pharmacies') {
+      app.innerHTML = viewList('pharmacy');
+      setTopbar('page', 'صيدليات', '#/');
+      view = '';
+    } else if (hash === '#/labs') {
+      app.innerHTML = viewList('lab');
+      setTopbar('page', 'معامل', '#/');
+      view = '';
+    } else if (hash.indexOf('#/spec/') === 0) {
+      app.innerHTML = viewSpec(hash.slice('#/spec/'.length));
+      setTopbar('page', 'تخصص', '#/clinics');
+      view = '';
+    } else if (hash === '#/open') {
+      app.innerHTML = viewOpen();
+      setTopbar('page', 'فاتحين دلوقتي', '#/');
+      view = '';
+    } else if (hash === '#/emergency') {
+      app.innerHTML = viewEmergency();
+      setTopbar('page', 'طوارئ', '#/');
+      view = 'emergency';
+    } else if (hash === '#/account') {
+      app.innerHTML = viewAccount();
+      setTopbar('page', 'حسابي', '#/');
+      view = 'account';
+    } else if (hash === '#/search') {
+      app.innerHTML = viewSearch();
+      setTopbar('page', 'بحث', '#/');
+      view = 'search';
+      var box = $('#q2');
+      if (box) {
+        box.value = state.query;
+        bindSearch(box);
+        setTimeout(function () {
+          box.focus();
+        }, 50);
+      }
+    } else {
+      app.innerHTML = viewHome();
+      setTopbar('home');
+      view = 'home';
+      bindSearch($('#q'));
+    }
+
+    document.querySelectorAll('.tab').forEach(function (t) {
+      t.classList.toggle('active', view !== '' && t.getAttribute('data-view') === view);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- الصوت ---------- */
+
+  function micSupported() {
+    return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  }
+  function startVoice() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var rec = new SR();
+    rec.lang = 'ar-EG';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    var mic = $('#mic') || $('#mic2');
+    if (mic) mic.classList.add('rec');
+    rec.onresult = function (e) {
+      var text = e.results[0][0].transcript;
+      var input = $('#q') || $('#q2');
+      if (input) {
+        input.value = text;
+        input.dispatchEvent(new Event('input'));
+      }
+    };
+    rec.onerror = function () {
+      toast('مقدرتش أسمعك، جرّب تاني');
+    };
+    rec.onend = function () {
+      if (mic) mic.classList.remove('rec');
+    };
+    rec.start();
+  }
+
+  /* ---------- الأحداث ---------- */
+
+  function onClick(e) {
+    var el = e.target.closest('[data-act]');
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    var id = el.getAttribute('data-id');
+    var p = id ? findPlace(id) : null;
+
+    if (act === 'close-modal') {
+      closeModal();
+      return;
+    }
+    if (act === 'bell') {
+      openBell();
+      return;
+    }
+    if (act === 'add-place') {
+      openAddPlace();
+      return;
+    }
+    if (act === 'add-save') {
+      var name = ($('#apName') || {}).value || '';
+      if (!name.trim()) {
+        toast('اكتب اسم المكان الأول');
+        return;
+      }
+      var adds = store('mf-adds') || [];
+      adds.push({
+        name: name,
+        type: ($('#apType') || {}).value,
+        area: ($('#apArea') || {}).value,
+        phone: ($('#apPhone') || {}).value,
+        at: new Date().toISOString()
+      });
+      store('mf-adds', adds);
+      closeModal();
+      toast('تم الحفظ على جهازك، شكرًا');
+      if (location.hash === '#/account') route();
+      return;
+    }
+    if (act === 'install') {
+      if (installEvent) {
+        installEvent.prompt();
+        installEvent.userChoice.then(function () {
+          installEvent = null;
+        });
+      } else {
+        toast('من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية»');
+      }
+      return;
+    }
+    if (act === 'book' && p) {
+      openBook(p);
+      return;
+    }
+    if (act === 'rate' && p) {
+      openRate(p);
+      return;
+    }
+    if (act === 'report' && p) {
+      openReport(p);
+      return;
+    }
+    if (act === 'toggle-open') {
+      state.onlyOpen = !state.onlyOpen;
+      route();
+      return;
+    }
+    if (act === 'rate-set') {
+      var n = +el.getAttribute('data-n');
+      openRate.current = n;
+      document.querySelectorAll('#stars .star').forEach(function (s, i) {
+        s.classList.toggle('on', i < n);
+      });
+      var hint = $('#rateHint');
+      if (hint) hint.textContent = 'تقييمك: ' + '★'.repeat(n);
+      var save = document.querySelector('[data-act="rate-save"]');
+      if (save) save.disabled = false;
+      return;
+    }
+    if (act === 'rate-save' && p) {
+      var all = store('mf-ratings') || {};
+      all[p.id] = openRate.current || 5;
+      store('mf-ratings', all);
+      closeModal();
+      toast('شكرًا! تقييمك اتسجل');
+      route();
+      return;
+    }
+    if (act === 'report-pick') {
+      el.classList.toggle('on');
+      return;
+    }
+    if (act === 'report-save' && p) {
+      var picked = Array.prototype.map.call(document.querySelectorAll('#reasons .chip.on'), function (c) {
+        return c.getAttribute('data-r');
+      });
+      var text = ($('#reportText') || {}).value || '';
+      var reports = store('mf-reports') || [];
+      reports.push({ id: p.id, reasons: picked, text: text, at: new Date().toISOString() });
+      store('mf-reports', reports);
+      closeModal();
+      toast('تم تسجيل البلاغ، شكرًا');
+      return;
+    }
+  }
+
+  /* ---------- التحميل ---------- */
+
+  function applyData(json) {
+    state.places = json.places || [];
+    state.specs = json.specialties || [];
+    state.center = json.center || { lat: 31.4185, lng: 31.8135, label: 'وسط دمياط' };
+    state.updated = json.updated || '';
+    state.version = json.version || '';
+    state.loaded = true;
+  }
+
+  function loadData() {
+    fetch('data.json', { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      })
+      .then(function (json) {
+        applyData(json);
+        store('mf-data', json);
+        route();
+        askLocation();
+      })
+      .catch(function () {
+        var cached = store('mf-data');
+        if (cached && cached.places) applyData(cached);
+        route();
+        askLocation();
+      });
+  }
+
+  function askLocation() {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        state.loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        state.locNote = 'من مكانك الحالي';
+        if (location.hash === '#/emergency') route();
+      },
+      function () {
+        state.locNote = 'من وسط دمياط';
+      },
+      { timeout: 8000, maximumAge: 300000 }
+    );
+  }
+
+  function setupInstall() {
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      installEvent = e;
+    });
+    window.addEventListener('appinstalled', function () {
+      installEvent = null;
+    });
+  }
+
+  function boot() {
+    document.querySelectorAll('[data-icon]').forEach(function (el) {
+      el.innerHTML = ic(el.getAttribute('data-icon'));
+    });
+    document.addEventListener('click', onClick);
+    window.addEventListener('hashchange', function () {
+      state.query = '';
+      state.onlyOpen = false;
+      route();
+    });
+    window.addEventListener('offline', function () {
+      toast('مفيش نت — التطبيق شغال من غير إنترنت');
+    });
+    setupInstall();
+    route();
+    loadData();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
