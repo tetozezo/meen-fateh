@@ -245,11 +245,19 @@
   function callLink(p) {
     var n = p.whatsapp || p.phone || '';
     n = String(n).replace(/[^0-9+]/g, '');
+    if (/^\d{4,6}$/.test(n)) return 'tel:' + n;
     if (n.indexOf('0') === 0) n = '20' + n.slice(1);
     return 'tel:+' + n.replace(/^\+/, '');
   }
   function waLink(p, text) {
-    return 'https://wa.me/' + p.whatsapp + '?text=' + encodeURIComponent(text);
+    var w = String(p.whatsapp || '').replace(/[^0-9]/g, '');
+    if (!/^201\d{9}$/.test(w)) return '';
+    return 'https://wa.me/' + w + '?text=' + encodeURIComponent(text);
+  }
+  function waBtn(p, text, cls, label) {
+    var l = waLink(p, text);
+    if (!l) return '';
+    return '<a class="btn ' + cls + '" href="' + l + '">' + ic('whatsapp') + ' ' + label + '</a>';
   }
   function mapLink(p) {
     if (p.mapLink) return p.mapLink;
@@ -270,12 +278,12 @@
         '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>';
     } else if (p.type === 'pharmacy') {
       actions =
-        '<a class="btn btn-primary" href="' + waLink(p, 'السلام عليكم، عايز أستفسر عن دوا — من تطبيق مين فاتح؟') + '">' + ic('whatsapp') + ' واتساب</a>' +
+        waBtn(p, 'السلام عليكم، عايز أستفسر عن دوا — من تطبيق مين فاتح؟', 'btn-primary', 'واتساب') +
         '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>';
     } else {
       actions =
         '<a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>' +
-        '<a class="btn btn-outline" href="' + waLink(p, 'السلام عليكم، عايز أعرف عن التحاليل — من تطبيق مين فاتح؟') + '">' + ic('whatsapp') + ' واتساب</a>';
+        waBtn(p, 'السلام عليكم، عايز أعرف عن التحاليل — من تطبيق مين فاتح؟', 'btn-outline', 'واتساب');
     }
     return (
       '<article class="card place">' +
@@ -366,8 +374,8 @@
       '<div class="cats">' + cats + '</div>' +
       '<div class="card" style="margin-top:12px;text-align:center">' +
       '<div class="ico-lg">' + ic('folder') + '</div>' +
-      '<b style="font-size:19px">لسه مفيش بيانات كفاية</b>' +
-      '<p class="muted small" style="margin:2px 0 10px">البيانات الحالية تجريبية. سجّل مكانك أو دكتورك عشان يظهر للناس.</p>' +
+      '<b style="font-size:19px">' + (state.source === 'sheet' ? 'ناقص مكان؟' : 'لسه مفيش بيانات كفاية') + '</b>' +
+      '<p class="muted small" style="margin:2px 0 10px">' + (state.source === 'sheet' ? 'مش لاقي مكانك أو دكتورك؟ سجّله وهنراجعه ونضيفه.' : 'البيانات الحالية تجريبية. سجّل مكانك أو دكتورك عشان يظهر للناس.') + '</p>' +
       '<button class="btn btn-primary" data-act="add-place">' + ic('plus') + ' أضف مكان</button>' +
       '</div>' +
       '<h2 class="sec">تخصصات طبية</h2>' +
@@ -375,7 +383,7 @@
       (openNow.length
         ? '<h2 class="sec">فاتحين دلوقتي في دمياط <a href="#/open">عرض الكل</a></h2><div class="list">' + nowCards + '</div>'
         : '') +
-      '<p class="demo">نسخة تجريبية — البيانات مش حقيقية</p>' +
+      (state.source === 'sheet' ? '' : '<p class="demo">نسخة تجريبية — البيانات مش حقيقية</p>') +
       '</div>'
     );
   }
@@ -579,7 +587,7 @@
       '<p class="place-sub" style="margin:0 2px 4px">' + esc(subtitle(p)) + '</p>' +
       (p.type === 'clinic'
         ? '<button class="btn btn-primary btn-block" data-act="book" data-id="' + p.id + '">' + ic('calendar') + ' احجز دورك</button>'
-        : '<a class="btn btn-primary btn-block" href="' + waLink(p, bookMsg(p)) + '">' + ic('whatsapp') + ' واتساب</a>') +
+        : waBtn(p, bookMsg(p), 'btn-primary btn-block', 'واتساب')) +
       '<div class="actions">' +
       '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' ' + (p.type === 'clinic' ? 'اتصل بالعيادة' : 'اتصل') + '</a>' +
       '<a class="btn btn-outline" href="' + mapLink(p) + '" target="_blank" rel="noopener">' + ic('pin') + ' الخريطة</a>' +
@@ -607,7 +615,7 @@
       '<button class="btn btn-outline gray" data-act="report" data-id="' + p.id + '">' + ic('flag') + ' بلغ إن المعلومة غلط</button>' +
       '<button class="btn btn-outline" data-act="rate" data-id="' + p.id + '">' + ic('star') + ' قيّم الدكتور ده</button>' +
       '</div>' +
-      '<p class="demo">بيانات تجريبية للعرض — الأسماء والأرقام وهمية.</p>'
+      (state.source === 'sheet' ? '' : '<p class="demo">بيانات تجريبية للعرض — الأسماء والأرقام وهمية.</p>')
     );
   }
 
@@ -657,7 +665,7 @@
       '</div>' +
       '<h2 class="sec">أقرب صيدلية ٢٤ ساعة</h2>' +
       '<div class="list">' + (pharm.length ? pharm.map(row).join('') : '<p class="empty">مفيش صيدلية ٢٤ ساعة فاتحة دلوقتي.</p>') + '</div>' +
-      '<p class="demo">بيانات تجريبية — المسافات تقديرية.</p>'
+      (state.source === 'sheet' ? '<p class="demo">المسافات تقديرية.</p>' : '<p class="demo">بيانات تجريبية — المسافات تقديرية.</p>')
     );
   }
 
@@ -681,7 +689,7 @@
       '</ul></div>' +
       '<h2 class="sec">عن التطبيق</h2>' +
       '<div class="card"><ul class="info">' +
-      '<li><span class="ic">' + ic('box') + '</span><span class="v">النسخة<small>تجريبية ' + ar(state.version || '1') + ' — البيانات وهمية</small></span></li>' +
+      '<li><span class="ic">' + ic('box') + '</span><span class="v">النسخة<small>' + (state.source === 'sheet' ? 'محدثة ' : 'تجريبية ') + ar(state.version || '1') + (state.source === 'sheet' ? '' : ' — البيانات وهمية') + '</small></span></li>' +
       '<li><span class="ic">' + ic('calendar') + '</span><span class="v">آخر تحديث للبيانات<small>' + esc(state.updated || '—') + '</small></span></li>' +
       '<li><span class="ic">' + ic('offline') + '</span><span class="v">من غير إنترنت<small>التطبيق بيفتح ويشتغل بعد أول فتحة</small></span></li>' +
       '</ul>' +
@@ -759,7 +767,7 @@
     openModal(
       '<h3 class="sheet-h">احجز دورك عند</h3><p class="sheet-p">' + esc(p.name) + '</p>' +
       '<div class="actions"><a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' اتصل بالعيادة</a>' +
-      '<a class="btn btn-outline" href="' + waLink(p, bookMsg(p)) + '">' + ic('whatsapp') + ' واتساب</a></div>' +
+      waBtn(p, bookMsg(p), 'btn-outline', 'واتساب') + '</div>' +
       '<p class="muted small center" style="margin:12px 0 0">الحجز بالتليفون أو واتساب. الحجز أونلاين جاي في النسخة الجاية.</p>' +
       '<button class="btn btn-outline gray" data-act="close-modal" style="margin-top:10px">إلغاء</button>'
     );

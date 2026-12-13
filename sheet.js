@@ -199,6 +199,29 @@
 
   var SKIP = /صف تجريبي|امسحه|مسح|^ملاحظه|^note|^تعليق/;
 
+  var DAY_OVERRIDE = [
+    ['الجمعة', 'fri'], ['السبت', 'sat'], ['الأحد', 'sun'], ['الاتنين', 'mon'],
+    ['التلات', 'tue'], ['الأربع', 'wed'], ['الخميس', 'thu']
+  ];
+
+  /* عمود باسم اليوم (مثال «الجمعة» = 6:30 م - 12:00 ص) يغيّر مواعيد اليوم ده بس */
+  function dayOverride(o, hours) {
+    DAY_OVERRIDE.forEach(function (pair) {
+      var v = pick(o, [pair[0]]);
+      if (!v) return;
+      var n = norm(v);
+      if (/^(قافل|مقفول|مقفل|اجازه|لا|closed)/.test(n)) {
+        hours[pair[1]] = [];
+        return;
+      }
+      var parts = String(v).split(/\s*[-–—]\s*|\s+الي\s+|\s+الى\s+/);
+      var a = parseClock(parts[0] || '');
+      var b = parseClock(parts[1] || '');
+      if (a != null && b != null) hours[pair[1]] = [[clockText(a), clockText(b)]];
+    });
+    return hours;
+  }
+
   function hoursFrom(o) {
     var from = parseClock(pick(o, ['يفتح', 'بتفتح', 'بيفتح', 'من الساعة', 'من الساعه', 'من']));
     var to = parseClock(pick(o, ['يقفل', 'بتقفل', 'بيقفل', 'الى الساعة', 'الي الساعة', 'الى', 'الي']));
@@ -212,7 +235,7 @@
         hours[d] = [[clockText(from), clockText(to)]];
       });
     }
-    return hours;
+    return dayOverride(o, hours);
   }
 
   /* لينك درايف العادي → لينك صورة يتعرض مباشرة */
