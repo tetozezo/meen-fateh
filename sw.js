@@ -1,5 +1,5 @@
 /* مين فاتح؟ — service worker (network-first مع fallback أوفلاين) */
-var CACHE = 'meen-fateh-v4';
+var CACHE = 'meen-fateh-v5';
 var ASSETS = [
   './',
   './index.html',
@@ -51,7 +51,7 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== location.origin) return;
 
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-store' })
       .then(function (res) {
         if (res && res.ok) {
           var copy = res.clone();
