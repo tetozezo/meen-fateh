@@ -357,7 +357,7 @@
       '<a class="emg" href="#/emergency">' +
       '<span class="emg-ico">' + ic('ambulance') + '</span>' +
       '<span class="emg-txt">دكتور طوارئ دلوقتي — ' +
-      (emgOpen ? ar(emgOpen) + ' دكاترة فاتحين' : 'مفيش دكتور طوارئ فاتح') +
+      (emgOpen ? ar(emgOpen) + ' ' + (emgOpen === 1 ? 'دكتور طوارئ فاتح' : 'دكاترة طوارئ فاتحين') : 'مفيش دكتور طوارئ فاتح') +
       '</span></a>' +
       '<h2 class="sec">الأقسام</h2>' +
       '<div class="cats">' + cats + '</div>' +
@@ -391,7 +391,7 @@
       return !state.onlyOpen || statusOf(p).open;
     });
     return (
-      '<p class="page-sub">' + ar(all.length) + ' ' + info.one + ' · ' + ar(openN) + ' فاتحين دلوقتي</p>' +
+      '<p class="page-sub">' + ar(all.length) + ' ' + info.one + ' · ' + ar(openN) + ' ' + (openN === 1 ? 'فاتح' : 'فاتحين') + ' دلوقتي</p>' +
       '<div class="chips"><button class="chip' + (state.onlyOpen ? ' on' : '') + '" data-act="toggle-open">فاتح دلوقتي بس</button></div>' +
       '<div class="list">' + list.map(placeCard).join('') + '</div>' +
       (list.length ? '' : '<p class="empty">مفيش حاجة فاتحة دلوقتي في القسم ده.</p>')
@@ -409,7 +409,7 @@
       return statusOf(p).open;
     }).length;
     return (
-      '<p class="page-sub">' + ar(list.length) + ' دكتور · ' + ar(openN) + ' فاتحين دلوقتي</p>' +
+      '<p class="page-sub">' + ar(list.length) + ' دكتور · ' + ar(openN) + ' ' + (openN === 1 ? 'فاتح' : 'فاتحين') + ' دلوقتي</p>' +
       '<div class="list">' + list.map(placeCard).join('') + '</div>' +
       (list.length ? '' : '<p class="empty">مفيش دكاترة مسجلين في التخصص ده لسه.</p>')
     );
@@ -487,14 +487,17 @@
     var ratings = store('mf-ratings') || {};
     var myRating = ratings[p.id] || 0;
 
+    var nowMin = H.cairoNow().day * 1440 + H.cairoNow().minutes;
+    var minsLeft = st.fullDay ? null : st.end - nowMin;
+    var minsNext = st.nextStart != null ? st.nextStart - nowMin : null;
+    var soonClose = minsLeft != null && minsLeft > 0 && minsLeft <= 60 ? ' (بعد ' + durText(minsLeft) + ')' : '';
+    var soonOpen = minsNext != null && minsNext > 0 && minsNext <= 60 ? ' (بعد ' + durText(minsNext) + ')' : '';
     var bar = st.open
       ? '<div class="status-bar">' + ic('clock') + ' فاتح الآن — ' +
-        (st.fullDay ? 'شغال ٢٤ ساعة' : 'بيقفل ' + fmtTimeLong(st.end)) +
-        (st.fullDay ? '' : ' — بيقفل بعد ' + durText(st.end - (H.cairoNow().day * 1440 + H.cairoNow().minutes))) +
+        (st.fullDay ? 'شغال ٢٤ ساعة' : 'بيقفل ' + fmtTimeLong(st.end) + soonClose) +
         '</div>'
       : '<div class="status-bar closed">' + ic('lock') + ' قافل دلوقتي — ' +
-        (st.nextStart != null ? 'بيفتح ' + fmtTimeLong(st.nextStart) : 'مفيش مواعيد') +
-        (st.nextStart != null ? ' — بيفتح بعد ' + durText(st.nextStart - (H.cairoNow().day * 1440 + H.cairoNow().minutes)) : '') +
+        (st.nextStart != null ? 'بيفتح ' + fmtTimeLong(st.nextStart) + soonOpen : 'مفيش مواعيد') +
         '</div>';
 
     var info = [];
