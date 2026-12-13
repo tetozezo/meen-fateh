@@ -1189,8 +1189,20 @@
     route();
     loadData();
     if ('serviceWorker' in navigator) {
+      var hadController = !!navigator.serviceWorker.controller;
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function () {});
+        navigator.serviceWorker
+          .register('sw.js', { updateViaCache: 'none' })
+          .then(function (reg) {
+            reg.update().catch(function () {});
+          })
+          .catch(function () {});
+      });
+      var reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController || reloaded) return;
+        reloaded = true;
+        location.reload();
       });
     }
   }
