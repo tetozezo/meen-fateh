@@ -387,9 +387,9 @@
       stat +
       '</span></a>' +
       '<div class="prow">' + deliv + disc + '</div>' +
-      '<div class="pacts">' +
-      (wa || '<a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>') +
-      '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>' +
+      '<div class="pacts' + (wa ? '' : ' one') + '">' +
+      (wa || '') +
+      '<a class="btn ' + (wa ? 'btn-outline' : 'btn-primary') + '" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>' +
       '</div></article>'
     );
   }

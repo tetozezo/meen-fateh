@@ -2363,3 +2363,16 @@ body[data-sec="radiology"] {
 .small {
   font-size: 14px;
 }
+
+
+/* ---------- إصلاحات ---------- */
+.pd-pill > span{display:inline-flex;align-items:center;gap:7px;border-radius:11px;padding:7px 16px;font-size:15px;font-weight:800;background:var(--g1);color:#fff}
+.pd-pill .dot{width:8px;height:8px;flex:0 0 8px;padding:0;border-radius:50%;background:#fff;display:inline-block}
+.pd-pill > span.closed{background:#eef2f6;color:#7b8794}
+.pd-pill > span.closed .dot{background:#9aa5b1}
+.pd-pill > span.unknown{background:#fef3c7;color:#b45309}
+.pd-pill > span.unknown .dot{background:var(--amber)}
+.place-photo{aspect-ratio:auto;height:220px;border-radius:22px}
+.place-photo span{font-size:84px;line-height:1}
+.lcard-top{padding-top:26px}
+.pacts.one{grid-template-columns:1fr}
