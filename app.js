@@ -57,7 +57,7 @@
     pill: '<g transform="rotate(-45 12 12)"><rect x="4.5" y="8.5" width="15" height="7" rx="3.5"/><path d="M12 8.5v7"/></g>',
     flask:
       '<path d="M9.5 3.5h5M10.5 3.5v5.2L5.8 18a2.4 2.4 0 0 0 2.1 3.5h8.2a2.4 2.4 0 0 0 2.1-3.5l-4.7-9.3V3.5"/><path d="M7.6 14.5h8.8"/>',
-    scan: '<path d="M3 8.5V6.5A3.5 3.5 0 0 1 6.5 3h2M15.5 3h2A3.5 3.5 0 0 1 21 6.5v2M21 15.5v2A3.5 3.5 0 0 1 17.5 21h-2M8.5 21h-2A3.5 3.5 0 0 1 3 17.5v-2"/><path d="M5.5 12h13"/><path d="M9 9.5h6M9 14.5h6"/>'
+    scan: '<circle cx="12" cy="10" r="6.8"/><path d="M12 3.2v2.2M12 14.6v2.2M8.6 10h6.8"/><path d="M5 20.5h14"/><path d="M9 20.5v-2M15 20.5v-2"/>'
   };
   function ic(name) {
     return (
@@ -305,6 +305,18 @@
     return clinicCard(p);
   }
 
+  function docAvatar(cls) {
+    return (
+      '<svg class="' + cls + '" viewBox="0 0 64 64" aria-hidden="true">' +
+      '<circle cx="32" cy="32" r="32" fill="#e7f6ee"/>' +
+      '<circle cx="32" cy="24.5" r="10.5" fill="#a7d8bb"/>' +
+      '<path d="M11 58c1.8-11.4 10-17.6 21-17.6S51.2 46.6 53 58z" fill="#cbe9d8"/>' +
+      '<path d="M25.5 40.5v5.6a6.5 6.5 0 0 0 13 0v-5.6" fill="none" stroke="#12813f" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<circle cx="38.5" cy="50" r="3.1" fill="#12813f"/>' +
+      '</svg>'
+    );
+  }
+
   function initialsOf(name) {
     var n = String(name || '')
       .replace(/^(د\.?|دكتور|دكتورة|أ\.?|د\/)\s*/u, '')
@@ -322,27 +334,24 @@
         ? '<span class="dbadge"><span class="dot"></span>فاتح الآن</span>'
         : '<span class="dbadge closed"><span class="dot"></span>قافل</span>';
 
-    var line = (p.specialty || 'عيادة') + (p.area ? ' • ' + p.area : '');
+    var line = (p.specialty || 'عيادة') + (p.address ? ' • ' + p.address : p.area ? ' • ' + p.area : '');
     var stTxt = st.unknown
       ? 'اتصل قبل ما تروح'
       : open
-        ? 'فاتح الآن' + (st.fullDay ? ' • 24 ساعة' : st.end != null ? ' • بيقفل ' + fmtTime(st.end) : '')
+        ? 'فاتح الآن' + (st.fullDay ? ' • 24 ساعة' : st.end != null ? ' • يقفل ' + fmtTime(st.end) : '')
         : st.nextStart != null
           ? 'قافل • يفتح ' + fmtTime(st.nextStart)
           : 'قافل';
 
     var disc = '';
     if (p.price && p.discount && p.priceAfter) {
-      var saving = Number(p.price) - Number(p.priceAfter);
       disc =
         '<div class="disc">' +
-        '<div class="disc-top">' + esc(discTag(p)) + ' من الكشف</div>' +
-        '<div class="disc-row"><span>سعر الكشف</span><s>' + ar(p.price) + ' جنيه</s></div>' +
-        '<div class="disc-row"><b>هتدفع ' + ar(p.priceAfter) + ' جنيه</b>' +
-        (saving > 0 ? '<span class="save">وفّر ' + ar(saving) + ' جنيه</span>' : '') +
-        '</div></div>';
+        '<div class="disc-row"><span>الكشف</span><s>' + ar(p.price) + ' جنيه</s></div>' +
+        '<div class="disc-row big"><span>هتدفع</span><b>' + ar(p.priceAfter) + ' جنيه بس</b></div>' +
+        '</div>';
     } else if (p.price) {
-      disc = '<div class="disc"><div class="disc-row"><span>سعر الكشف</span><b>' + ar(p.price) + ' جنيه</b></div></div>';
+      disc = '<div class="disc"><div class="disc-row big"><span>الكشف</span><b>' + ar(p.price) + ' جنيه</b></div></div>';
     }
 
     var acts =
@@ -353,7 +362,7 @@
       '<article class="dcard' + (open ? ' open' : ' closed') + '">' +
       badge +
       '<a class="dcard-top" href="#/place/' + p.id + '">' +
-      '<span class="dav">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy" onerror="this.remove()">' : esc(initialsOf(p.name))) + '</span>' +
+      '<span class="dav">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy" onerror="this.remove()">' : docAvatar('dav-svg')) + '</span>' +
       '<span class="dmain">' +
       '<span class="dname">' + esc(p.name) + '</span>' +
       '<span class="dline">' + esc(line) + '</span>' +
@@ -744,7 +753,7 @@
 
     return (
       '<div class="place-photo' + (p.photo ? '' : ' noimg') + '">' +
-      (p.photo ? '<img src="' + esc(p.photo) + '" alt="" onerror="this.remove()">' : '<span class="pavatar">' + esc(initialsOf(p.name)) + '</span>') +
+      (p.photo ? '<img src="' + esc(p.photo) + '" alt="" onerror="this.remove()">' : '<span class="pavatar">' + docAvatar('pav-svg') + '</span>') +
       '</div>' +
       '<h2 class="pd-name">' + esc(p.name) + '</h2>' +
       '<div class="pd-spec">' + ic(specIcon) + esc(specLine) + '</div>' +
