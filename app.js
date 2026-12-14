@@ -57,7 +57,7 @@
     pill: '<g transform="rotate(-45 12 12)"><rect x="4.5" y="8.5" width="15" height="7" rx="3.5"/><path d="M12 8.5v7"/></g>',
     flask:
       '<path d="M9.5 3.5h5M10.5 3.5v5.2L5.8 18a2.4 2.4 0 0 0 2.1 3.5h8.2a2.4 2.4 0 0 0 2.1-3.5l-4.7-9.3V3.5"/><path d="M7.6 14.5h8.8"/>',
-    scan: '<rect x="2.5" y="3.5" width="19" height="17" rx="3"/><circle cx="12" cy="9.5" r="2.6"/><path d="M6.5 17.5c1.4-2.6 3.2-3.9 5.5-3.9s4.1 1.3 5.5 3.9"/>'
+    scan: '<path d="M3 8.5V6.5A3.5 3.5 0 0 1 6.5 3h2M15.5 3h2A3.5 3.5 0 0 1 21 6.5v2M21 15.5v2A3.5 3.5 0 0 1 17.5 21h-2M8.5 21h-2A3.5 3.5 0 0 1 3 17.5v-2"/><path d="M5.5 12h13"/><path d="M9 9.5h6M9 14.5h6"/>'
   };
   function ic(name) {
     return (
