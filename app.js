@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v39 · 2026-12-14 21:37';
+  var BUILD = 'v40 · 2026-12-14 21:42';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -992,7 +992,12 @@
       reviewApi('api=decide&action=' + (act === 'rv-approve' ? 'approve' : 'reject') + '&row=' + encodeURIComponent(row))
         .then(function (res) {
           if (res && res.ok) {
-            toast(act === 'rv-approve' ? 'تم النشر' : 'تم الرفض');
+            toast(act === 'rv-approve' ? 'تم النشر — ظهر في التطبيق' : 'تم الرفض');
+            if (act === 'rv-approve' && typeof trySheet === 'function') {
+              setTimeout(function () {
+                trySheet();
+              }, 300);
+            }
             if (card && card.parentNode) card.parentNode.removeChild(card);
             if (list && !list.querySelector('.rv-card')) list.innerHTML = '<p class="empty">مفيش طلبات جديدة للمراجعة</p>';
           } else {
