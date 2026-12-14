@@ -1109,3 +1109,5 @@ svg {
 }
 
 .pb-lbl{flex-basis:100%;font-size:13px;color:#64748b;margin-top:2px}
+
+.stale{margin:0 0 12px;padding:10px 12px;border-radius:14px;background:#fff4e5;color:#7a4b00;font-size:14px;line-height:1.55;font-weight:600}

@@ -242,6 +242,30 @@
       })
       .join('');
   }
+  function arDate(ms) {
+    try {
+      var f = new Intl.DateTimeFormat('ar-EG', {
+        timeZone: 'Africa/Cairo',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      });
+      return ar(f.format(new Date(ms)));
+    } catch (e) {
+      return '';
+    }
+  }
+  function staleNote() {
+    if (state.source !== 'cache') return '';
+    return (
+      '<p class="stale">مفيش اتصال ببيانات الأماكن دلوقتي — دي آخر نسخة محفوظة' +
+      (state.updated ? ' (آخر تحديث: ' + esc(state.updated) + ')' : '') +
+      '، والمواعيد اللي تحتها مش لحظية.</p>'
+    );
+  }
   function callLink(p) {
     var n = p.whatsapp || p.phone || '';
     n = String(n).replace(/[^0-9+]/g, '');
@@ -307,6 +331,17 @@
   /* ---------- الرئيسية ---------- */
 
   function viewHome() {
+    if (state.loaded && !state.places.length) {
+      return (
+      staleNote() +
+        '<div class="card" style="text-align:center;padding:26px 18px">' +
+        '<div class="ico-lg">' + ic('folder') + '</div>' +
+        '<b style="font-size:20px">مفيش بيانات دلوقتي</b>' +
+        '<p class="muted small" style="margin:6px 0 14px">مقدرناش نجيب بيانات الأماكن. اتأكد من النت وجرّب تاني.</p>' +
+        '<button class="btn btn-primary" data-act="retry">إعادة المحاولة</button>' +
+        '</div>'
+      );
+    }
     var counts = { clinic: 0, pharmacy: 0, lab: 0 };
     var opens = { clinic: 0, pharmacy: 0, lab: 0 };
     state.places.forEach(function (p) {
@@ -374,8 +409,8 @@
       '<div class="cats">' + cats + '</div>' +
       '<div class="card" style="margin-top:12px;text-align:center">' +
       '<div class="ico-lg">' + ic('folder') + '</div>' +
-      '<b style="font-size:19px">' + (state.source === 'sheet' ? 'ناقص مكان؟' : 'لسه مفيش بيانات كفاية') + '</b>' +
-      '<p class="muted small" style="margin:2px 0 10px">' + (state.source === 'sheet' ? 'مش لاقي مكانك أو دكتورك؟ سجّله وهنراجعه ونضيفه.' : 'البيانات الحالية تجريبية. سجّل مكانك أو دكتورك عشان يظهر للناس.') + '</p>' +
+      '<b style="font-size:19px">ناقص مكان؟</b>' +
+      '<p class="muted small" style="margin:2px 0 10px">مش لاقي مكانك أو دكتورك؟ سجّله وهنراجعه ونضيفه.</p>' +
       '<button class="btn btn-primary" data-act="add-place">' + ic('plus') + ' أضف مكان</button>' +
       '</div>' +
       '<h2 class="sec">تخصصات طبية</h2>' +
@@ -383,7 +418,6 @@
       (openNow.length
         ? '<h2 class="sec">فاتحين دلوقتي في دمياط <a href="#/open">عرض الكل</a></h2><div class="list">' + nowCards + '</div>'
         : '') +
-      (state.source === 'sheet' ? '' : '<p class="demo">نسخة تجريبية — البيانات مش حقيقية</p>') +
       '</div>'
     );
   }
@@ -589,7 +623,7 @@
         ? '<button class="btn btn-primary btn-block" data-act="book" data-id="' + p.id + '">' + ic('calendar') + ' احجز دورك</button>'
         : waBtn(p, bookMsg(p), 'btn-primary btn-block', 'واتساب')) +
       '<div class="actions">' +
-      '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' ' + (p.type === 'clinic' ? 'اتصل بالعيادة' : 'اتصل') + '</a>' +
+      '<a class="btn ' + (p.type === 'clinic' ? 'btn-outline' : 'btn-primary') + '" href="' + callLink(p) + '">' + ic('phone') + ' ' + (p.type === 'clinic' ? 'اتصل بالعيادة' : 'اتصل بالمكان') + '</a>' +
       '<a class="btn btn-outline" href="' + mapLink(p) + '" target="_blank" rel="noopener">' + ic('pin') + ' الخريطة</a>' +
       '</div>' +
       bar +
@@ -605,9 +639,9 @@
         })
         .join('') +
       '</ul></div>' +
-      '<h3 class="card-h">مواعيد الأسبوع</h3>' +
+      '<h3 class="card-h">مواعيد معلنة</h3>' +
       '<div class="card"><table class="hours"><tbody>' + hoursRows(p) + '</tbody></table>' +
-      '<p class="muted small" style="margin:10px 0 0">المواعيد بتوقيت القاهرة. «فاتح دلوقتي» بيتحسب لحظيًا من الجدول ده.</p></div>' +
+      '<p class="muted small" style="margin:10px 0 0">مواعيد معلنة من المكان، آخر تحديث: ' + esc(state.updated || '—') + '. بتوقيت القاهرة، و«فاتح دلوقتي» بيتحسب منها.</p></div>' +
       tests +
       '<h3 class="card-h">تقييمات</h3>' +
       reviews +
@@ -615,7 +649,7 @@
       '<button class="btn btn-outline gray" data-act="report" data-id="' + p.id + '">' + ic('flag') + ' بلغ إن المعلومة غلط</button>' +
       '<button class="btn btn-outline" data-act="rate" data-id="' + p.id + '">' + ic('star') + ' قيّم الدكتور ده</button>' +
       '</div>' +
-      (state.source === 'sheet' ? '' : '<p class="demo">بيانات تجريبية للعرض — الأسماء والأرقام وهمية.</p>')
+      ''
     );
   }
 
@@ -657,15 +691,16 @@
     }
 
     return (
+      '<a class="btn btn-danger btn-xl" href="tel:123">' + ic('ambulance') + ' الإسعاف — اتصل 123</a>' +
+      '<p class="muted small center">رقم هيئة الإسعاف المصرية — مجاني وشغال 24 ساعة</p>' +
       '<div class="emg-head"><p>أقرب دكاترة طوارئ فاتحين دلوقتي</p></div>' +
-      '<a class="btn btn-danger btn-xl" href="tel:123">' + ic('ambulance') + ' الإسعاف — ١٢٣</a>' +
       '<p class="muted small center">الترتيب ' + esc(state.locNote || 'من وسط دمياط') + '</p>' +
       '<div class="list">' +
       (emg.length ? emg.map(row).join('') : '<p class="empty">مفيش دكتور طوارئ فاتح دلوقتي — اتصل بالإسعاف ١٢٣.</p>') +
       '</div>' +
       '<h2 class="sec">أقرب صيدلية ٢٤ ساعة</h2>' +
       '<div class="list">' + (pharm.length ? pharm.map(row).join('') : '<p class="empty">مفيش صيدلية ٢٤ ساعة فاتحة دلوقتي.</p>') + '</div>' +
-      (state.source === 'sheet' ? '<p class="demo">المسافات تقديرية.</p>' : '<p class="demo">بيانات تجريبية — المسافات تقديرية.</p>')
+      '<p class="demo">المسافات تقديرية.</p>'
     );
   }
 
@@ -689,7 +724,7 @@
       '</ul></div>' +
       '<h2 class="sec">عن التطبيق</h2>' +
       '<div class="card"><ul class="info">' +
-      '<li><span class="ic">' + ic('box') + '</span><span class="v">النسخة<small>' + (state.source === 'sheet' ? 'محدثة ' : 'تجريبية ') + ar(state.version || '1') + (state.source === 'sheet' ? '' : ' — البيانات وهمية') + '</small></span></li>' +
+      '<li><span class="ic">' + ic('box') + '</span><span class="v">النسخة<small>محدثة ' + ar(state.version || '1') + '</small></span></li>' +
       '<li><span class="ic">' + ic('calendar') + '</span><span class="v">آخر تحديث للبيانات<small>' + esc(state.updated || '—') + '</small></span></li>' +
       '<li><span class="ic">' + ic('offline') + '</span><span class="v">من غير إنترنت<small>التطبيق بيفتح ويشتغل بعد أول فتحة</small></span></li>' +
       '</ul>' +
@@ -999,6 +1034,14 @@
       openAddPlace();
       return;
     }
+    if (act === 'retry') {
+      state.loaded = false;
+      state.source = '';
+      state.places = [];
+      toast('بنحاول تاني…');
+      loadData();
+      return;
+    }
     if (act === 'add-save') {
       var name = ($('#apName') || {}).value || '';
       if (!name.trim()) {
@@ -1168,7 +1211,6 @@
   /* ---------- التحميل ---------- */
 
   function applyData(json) {
-    state.places = json.places || [];
     state.specs = json.specialties || [];
     state.center = json.center || { lat: 31.4185, lng: 31.8135, label: 'وسط دمياط' };
     state.updated = json.updated || '';
@@ -1177,6 +1219,14 @@
   }
 
   function loadData() {
+    var cachedSheet = store('mf-sheet');
+    if (cachedSheet && cachedSheet.places && cachedSheet.places.length) {
+      state.places = cachedSheet.places;
+      state.source = 'cache';
+      state.updated = cachedSheet.ts ? arDate(cachedSheet.ts) : '';
+      state.loaded = true;
+      route();
+    }
     fetch('data.json', { cache: 'no-store' })
       .then(function (r) {
         if (!r.ok) throw new Error('http ' + r.status);
@@ -1184,14 +1234,14 @@
       })
       .then(function (json) {
         applyData(json);
-        store('mf-data', json);
-        route();
+        if (!state.places.length) route();
         return trySheet();
       })
       .catch(function () {
-        var cached = store('mf-data');
-        if (cached && cached.places) applyData(cached);
-        route();
+        if (!state.places.length) {
+          state.loaded = true;
+          route();
+        }
         return trySheet();
       });
   }
@@ -1206,30 +1256,12 @@
       .load()
       .then(function (res) {
         if (!res || !res.places) return;
-        /* الشيت بيكسب في القسم اللي فيه بيانات، والباقي بيفضل تجريبي */
-        var types = ['clinic', 'pharmacy', 'lab'];
-        var demo = state.places.slice();
-        var merged = [];
-        var usedSheet = false;
-        types.forEach(function (t) {
-          var fromSheet = res.places.filter(function (p) {
-            return p.type === t;
-          });
-          if (fromSheet.length) {
-            merged = merged.concat(fromSheet);
-            usedSheet = true;
-          } else {
-            merged = merged.concat(
-              demo.filter(function (p) {
-                return p.type === t;
-              })
-            );
-          }
-        });
-        if (usedSheet) {
-          state.places = merged;
+        if (res.places.length) {
+          state.places = res.places;
           state.source = 'sheet';
-          store('mf-sheet', { places: merged });
+          state.updated = arDate(Date.now());
+          state.loaded = true;
+          store('mf-sheet', { places: res.places, ts: Date.now() });
           route();
         }
       })
@@ -1239,9 +1271,13 @@
           var cached = store('mf-sheet');
           if (cached && cached.places && cached.places.length) {
             state.places = cached.places;
-            state.source = 'sheet';
-            route();
+            state.source = 'cache';
+            state.updated = cached.ts ? arDate(cached.ts) : '';
+          } else {
+            state.source = 'empty';
           }
+          state.loaded = true;
+          route();
         }
         askLocation();
       });
