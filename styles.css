@@ -2414,3 +2414,49 @@ body[data-sec="radiology"] {
 .pavatar{width:118px;height:118px;background:transparent;box-shadow:none;padding:0}
 .pav-svg{width:118px;height:118px;display:block}
 .place-photo.noimg{height:180px;background:#f4fbf6}
+
+/* ---------- تحمّل تكبير خط النظام (Android font scale) ---------- */
+/* الهدف: النص يكبر من غير تراكب ولا قطع ولا خروج عن الكادر */
+
+/* الهيدر */
+.topbar .tb-row{min-width:0}
+.bar-title{min-width:0;overflow-wrap:anywhere;line-height:1.3;font-size:clamp(17px,4.6vw,21px)}
+.back{flex:0 0 40px}
+
+/* كارت العيادة */
+.dcard{padding-top:calc(20px + 0.45em)}
+.dbadge{max-width:calc(100% - 24px);white-space:normal;line-height:1.25;text-align:center}
+.dcard-top{min-width:0;align-items:flex-start}
+.dav{flex:0 0 auto;width:clamp(56px,18vw,76px);height:clamp(56px,18vw,76px)}
+.dmain{min-width:0;flex:1 1 0}
+.dname,.dline{overflow-wrap:anywhere}
+.dstatus{display:flex;flex-wrap:wrap;gap:4px 6px;max-width:100%;min-width:0;overflow-wrap:anywhere;line-height:1.35;text-align:start}
+.dstatus svg{flex:0 0 auto}
+.disc-row{flex-wrap:wrap;gap:4px 8px;min-width:0}
+.disc-row span,.disc-row b,.disc-row s{overflow-wrap:anywhere;min-width:0}
+.dacts,.pacts{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+.dacts .btn,.pacts .btn{white-space:normal;line-height:1.25;min-width:0}
+
+/* صندوق السعر في صفحة المكان */
+.dbox-row,.dbox-total,.dbox-h{flex-wrap:wrap;gap:6px 10px;min-width:0}
+.dbox-val{min-width:0;flex:0 1 auto;max-width:100%}
+.pd-actions .btn{white-space:normal;line-height:1.3}
+
+/* شريط الفلاتر */
+.filters{flex-wrap:wrap;overflow-x:visible}
+.f{white-space:normal;max-width:100%;line-height:1.25}
+.count-chip{max-width:calc(100% - 24px)}
+
+/* التاب بار */
+.tabbar{grid-auto-rows:auto}
+.tab{min-width:0;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.tab svg{flex:0 0 auto}
+body{padding-bottom:calc(104px + 1.6em)}
+
+/* عام */
+.btn{white-space:normal;line-height:1.25;min-width:0}
+.rows .row .rv{min-width:0;overflow-wrap:anywhere}
+.pill,.pd-pill>span{flex-wrap:wrap;max-width:100%;white-space:normal;line-height:1.3}
+.tabbar{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.tab svg{width:clamp(20px,6.4vw,25px);height:auto}
+.tab .tab-ico{display:flex;align-items:center;justify-content:center}
