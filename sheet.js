@@ -222,6 +222,11 @@
     return hours;
   }
 
+  function hoursUnknown(o) {
+    var s = norm(pick(o, ['يفتح', 'بتفتح', 'بيفتح'])) + ' ' + norm(pick(o, ['يقفل', 'بتقفل', 'بيقفل']));
+    return /غير معلن|مش معلن|مش معروف|غير متاح/.test(s);
+  }
+
   function hoursFrom(o) {
     var from = parseClock(pick(o, ['يفتح', 'بتفتح', 'بيفتح', 'من الساعة', 'من الساعه', 'من']));
     var to = parseClock(pick(o, ['يقفل', 'بتقفل', 'بيقفل', 'الى الساعة', 'الي الساعة', 'الى', 'الي']));
@@ -301,6 +306,7 @@
       mapLink: pick(o, ['لينك الخريطة', 'الخريطة']),
       lat: null,
       lng: null,
+      hoursUnknown: hoursUnknown(o),
       hours: hoursFrom(o)
     };
   }
@@ -328,6 +334,7 @@
       icon: 'pill',
       lat: null,
       lng: null,
+      hoursUnknown: hoursUnknown(o),
       hours: hoursFrom(o)
     };
   }
@@ -361,6 +368,7 @@
       icon: 'flask',
       lat: null,
       lng: null,
+      hoursUnknown: hoursUnknown(o),
       hours: hoursFrom(o)
     };
   }

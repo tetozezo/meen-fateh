@@ -145,12 +145,16 @@
   }
 
   function statusOf(p) {
+    if (p.hoursUnknown) {
+      return { open: false, unknown: true, nextStart: null, today: H.cairoNow().day, fullDay: false };
+    }
     if (p.manualClosed) {
       return { open: false, nextStart: null, today: H.cairoNow().day, fullDay: false, manual: true };
     }
     return H.getStatus(p);
   }
   function statusText(p, st) {
+    if (st.unknown) return 'مواعيده مش معلنة — اتصل قبل ما تروح';
     if (st.manual) return 'قافل — إيقاف مؤقت';
     if (st.open) {
       if (st.fullDay) return 'فاتح ٢٤ ساعة';
@@ -168,7 +172,7 @@
     var st = statusOf(p);
     return (
       '<span class="badge ' +
-      (st.open ? 'is-open' : 'is-closed') +
+      (st.open ? 'is-open' : st.unknown ? 'is-unknown' : 'is-closed') +
       '"><span class="dot"></span>' +
       statusText(p, st) +
       '</span>'
@@ -435,6 +439,9 @@
     var list = all.filter(function (p) {
       return !state.onlyOpen || statusOf(p).open;
     });
+    list = list.slice().sort(function (a, b) {
+      return orderRank(a) - orderRank(b);
+    });
     return (
       '<p class="page-sub">' + ar(all.length) + ' ' + info.one + ' · ' + ar(openN) + ' ' + (openN === 1 ? 'فاتح' : 'فاتحين') + ' دلوقتي</p>' +
       '<div class="chips"><button class="chip' + (state.onlyOpen ? ' on' : '') + '" data-act="toggle-open">فاتح دلوقتي بس</button></div>' +
@@ -443,13 +450,24 @@
     );
   }
 
+  function orderRank(p) {
+    var st = statusOf(p);
+    if (st.open) return 0;
+    if (st.unknown) return 1;
+    return 2;
+  }
+
   function viewSpec(key) {
     var s = state.specs.filter(function (x) {
       return x.key === key;
     })[0];
-    var list = state.places.filter(function (p) {
-      return p.spec === key;
-    });
+    var list = state.places
+      .filter(function (p) {
+        return p.spec === key;
+      })
+      .sort(function (a, b) {
+        return orderRank(a) - orderRank(b);
+      });
     var openN = list.filter(function (p) {
       return statusOf(p).open;
     }).length;
@@ -639,9 +657,14 @@
         })
         .join('') +
       '</ul></div>' +
-      '<h3 class="card-h">مواعيد معلنة</h3>' +
-      '<div class="card"><table class="hours"><tbody>' + hoursRows(p) + '</tbody></table>' +
-      '<p class="muted small" style="margin:10px 0 0">مواعيد معلنة من المكان، آخر تحديث: ' + esc(state.updated || '—') + '. بتوقيت القاهرة، و«فاتح دلوقتي» بيتحسب منها.</p></div>' +
+      (p.hoursUnknown
+        ? '<h3 class="card-h">المواعيد</h3>' +
+          '<div class="card"><p class="hours-unknown">مواعيد المكان مش معلنة عندنا لسه — اتصل قبل ما تروح.</p>' +
+          '<a class="btn btn-primary btn-block" href="' + callLink(p) + '" style="margin-top:10px">' + ic('phone') + ' اتصل بالمكان</a>' +
+          '<p class="muted small" style="margin:10px 0 0">آخر تحديث للبيانات: ' + esc(state.updated || '—') + '</p></div>'
+        : '<h3 class="card-h">مواعيد معلنة</h3>' +
+          '<div class="card"><table class="hours"><tbody>' + hoursRows(p) + '</tbody></table>' +
+          '<p class="muted small" style="margin:10px 0 0">مواعيد معلنة من المكان، آخر تحديث: ' + esc(state.updated || '—') + '. بتوقيت القاهرة، و«فاتح دلوقتي» بيتحسب منها.</p></div>') +
       tests +
       '<h3 class="card-h">تقييمات</h3>' +
       reviews +
