@@ -2460,3 +2460,6 @@ body{padding-bottom:calc(104px + 1.6em)}
 .tabbar{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 .tab svg{width:clamp(20px,6.4vw,25px);height:auto}
 .tab .tab-ico{display:flex;align-items:center;justify-content:center}
+.tabbar{grid-template-columns:repeat(4,minmax(0,1fr));max-width:100vw}
+.tab{overflow:hidden}
+.tab span,.tab svg{max-width:100%}
