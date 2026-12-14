@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v42 · 2026-12-14 21:51';
+  var BUILD = 'v43 · 2026-12-14 21:58';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -851,7 +851,7 @@
 
   function reviewKey() {
     try {
-      return atob('cnY3cTJrOXgzbTR0');
+      return atob('bWY5eDJrN3E0dA==');
     } catch (e) {
       return '';
     }
@@ -953,9 +953,11 @@
       '<div class="rv-seg">' +
       '<button class="rv-seg-b on" data-seg="pending">الطلبات المستنية</button>' +
       '<button class="rv-seg-b" data-seg="pub">المنشور</button>' +
+      '<button class="rv-seg-b" data-seg="edit">تعديل</button>' +
       '</div>' +
       '<div id="rvList"><p class="empty">جاري تحميل الطلبات…</p></div>' +
-      '<div id="rvPub" style="display:none"></div>'
+      '<div id="rvPub" style="display:none"></div>' +
+      '<div id="rvEdit" style="display:none"></div>'
     );
   }
 
@@ -1020,6 +1022,60 @@
       });
   }
 
+  function loadEditPicker() {
+    var box = $('#rvEdit');
+    if (!box) return;
+    box.innerHTML = '<p class="empty">جاري تحميل الأماكن…</p>';
+    reviewApi('api=published&type=clinic')
+      .then(function (data) {
+        var items = (data && data.items) || [];
+        if (!items.length) {
+          box.innerHTML = '<p class="empty">مفيش أماكن</p>';
+          return;
+        }
+        box.innerHTML =
+          '<p class="hint" style="margin:0 2px 10px">اختار المكان اللي عايز تعدله</p>' +
+          items
+            .map(function (it) {
+              return (
+                '<div class="rv-card"><div class="rv-name">' + esc(it.name) + '</div>' +
+                '<div class="rv-type">' + esc(it.spec || '') + '</div>' +
+                '<div class="rv-acts"><button class="btn btn-outline" data-act="rv-edit" data-row="' + esc(it.row) + '">تعديل البيانات</button></div></div>'
+              );
+            })
+            .join('');
+      })
+      .catch(function (err) {
+        box.innerHTML = '<p class="empty">مش قادرين نجيب الأماكن (' + esc(err && err.message ? err.message : 'خطأ') + ')</p>';
+      });
+  }
+
+  function rvField(k, label, val) {
+    return (
+      '<div class="rv-field"><label for="ef_' + k + '">' + esc(label) + '</label>' +
+      '<input id="ef_' + k + '" value="' + esc(val || '') + '" autocomplete="off"></div>'
+    );
+  }
+
+  function rvEditForm(row, it) {
+    var box = $('#rvEdit');
+    if (!box) return;
+    box.innerHTML =
+      '<p class="hint" style="margin:0 2px 10px">تعديل: ' + esc(it ? it.name : '') + '</p>' +
+      '<div class="rv-card">' +
+      rvField('name', 'الاسم', it ? it.name : '') +
+      rvField('spec', 'التخصص', it ? it.spec : '') +
+      rvField('addr', 'العنوان', it ? it.addr : '') +
+      rvField('phone', 'الموبايل', it ? it.phone : '') +
+      rvField('opens', 'يفتح (مثال 9:00)', it ? it.opens : '') +
+      rvField('closes', 'يقفل (مثال 23:00)', it ? it.closes : '') +
+      rvField('price', 'سعر الكشف', it ? it.price : '') +
+      '<div class="rv-acts">' +
+      '<button class="btn btn-primary" data-act="rv-save" data-row="' + esc(row) + '">حفظ التعديل</button>' +
+      '<button class="btn btn-outline" data-act="rv-cancel">رجوع</button>' +
+      '</div></div>';
+  }
+
   function bindReview() {
     var list = $('#rvList');
     if (!list) return;
@@ -1030,14 +1086,12 @@
         for (var sj = 0; sj < segs.length; sj++) segs[sj].classList.toggle('on', segs[sj] === e.currentTarget);
         var pending = $('#rvList');
         var pub = $('#rvPub');
-        if (seg === 'pub') {
-          pending.style.display = 'none';
-          pub.style.display = '';
-          loadPublished();
-        } else {
-          pub.style.display = 'none';
-          pending.style.display = '';
-        }
+        var edit = $('#rvEdit');
+        pending.style.display = seg === 'pending' ? '' : 'none';
+        pub.style.display = seg === 'pub' ? '' : 'none';
+        if (edit) edit.style.display = seg === 'edit' ? '' : 'none';
+        if (seg === 'pub') loadPublished();
+        else if (seg === 'edit') loadEditPicker();
       });
     }
     var pubBox = $('#rvPub');
@@ -1073,6 +1127,54 @@
             b.disabled = false;
             b.textContent = paused ? 'شيل' : 'رجّع';
           });
+      });
+    }
+    var editBox = $('#rvEdit');
+    if (editBox) {
+      editBox.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-act]');
+        if (!b) return;
+        var act = b.getAttribute('data-act');
+        var row = b.getAttribute('data-row');
+        if (act === 'rv-cancel') {
+          loadEditPicker();
+          return;
+        }
+        if (act === 'rv-edit') {
+          reviewApi('api=published&type=clinic').then(function (d) {
+            var items = (d && d.items) || [];
+            var it = null;
+            for (var i = 0; i < items.length; i++) if (String(items[i].row) === String(row)) it = items[i];
+            rvEditForm(row, it);
+          });
+          return;
+        }
+        if (act === 'rv-save') {
+          var q = 'api=update&type=clinic&row=' + encodeURIComponent(row);
+          ['name', 'spec', 'addr', 'phone', 'opens', 'closes', 'price'].forEach(function (k) {
+            var el = document.getElementById('ef_' + k);
+            if (el && el.value.trim()) q += '&' + k + '=' + encodeURIComponent(el.value.trim());
+          });
+          b.disabled = true;
+          b.textContent = 'جاري الحفظ…';
+          reviewApi(q)
+            .then(function (res) {
+              if (res && res.ok) {
+                toast('تم الحفظ');
+                if (typeof trySheet === 'function') trySheet();
+                loadEditPicker();
+              } else {
+                toast((res && res.error) || 'حصلت مشكلة');
+                b.disabled = false;
+                b.textContent = 'حفظ التعديل';
+              }
+            })
+            .catch(function (err) {
+              toast('مش قادرين نوصل (' + (err && err.message ? err.message : 'خطأ') + ')');
+              b.disabled = false;
+              b.textContent = 'حفظ التعديل';
+            });
+        }
       });
     }
     list.addEventListener('click', function (e) {

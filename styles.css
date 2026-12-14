@@ -2666,3 +2666,7 @@ body{padding-bottom:calc(104px + 1.6em)}
   border-radius: 10px;
   padding: 6px 10px;
 }
+
+.rv-field { margin: 0 0 10px; }
+.rv-field label { display: block; font-size: 13px; font-weight: 700; color: #5b6b62; margin: 0 0 4px; }
+.rv-field input { width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; border-radius: 12px; border: 1.5px solid #cfd8d2; }
