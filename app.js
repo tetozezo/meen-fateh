@@ -408,11 +408,15 @@
       '</div>' +
       '<div id="searchOut"></div>' +
       '<div id="homeBody">' +
-      '<a class="emg" href="#/emergency">' +
-      '<span class="emg-ico">' + ic('ambulance') + '</span>' +
-      '<span class="emg-txt">دكتور طوارئ دلوقتي — ' +
-      (emgOpen ? ar(emgOpen) + ' ' + (emgOpen === 1 ? 'دكتور طوارئ فاتح' : 'دكاترة طوارئ فاتحين') : 'مفيش دكتور طوارئ فاتح') +
-      '</span></a>' +
+      (emgOpen
+        ? '<a class="emg" href="#/emergency">' +
+          '<span class="emg-ico">' + ic('ambulance') + '</span>' +
+          '<span class="emg-txt">دكتور طوارئ دلوقتي — ' +
+          ar(emgOpen) + ' ' + (emgOpen === 1 ? 'دكتور طوارئ فاتح' : 'دكاترة طوارئ فاتحين') +
+          '</span></a>'
+        : '<a class="emg quiet" href="#/emergency">' +
+          '<span class="emg-ico">' + ic('ambulance') + '</span>' +
+          '<span class="emg-txt">طوارئ — اتصل بالإسعاف 123</span></a>') +
       '<h2 class="sec">الأقسام</h2>' +
       '<div class="cats">' + cats + '</div>' +
       '<div class="card" style="margin-top:12px;text-align:center">' +
@@ -580,7 +584,7 @@
           : ''
       ]);
       if (p.price) info.push([ic('repeat'), 'الإعادة', p.revisitFree ? 'مجانًا' : (p.price ? ar(p.discount && p.priceAfter ? p.priceAfter : p.price) + ' جنيه' : 'مش متاح'), p.revisitFree ? 'لمدة أسبوع من أول زيارة' : (p.discount && p.priceAfter ? 'بدل ' + ar(p.price) + ' جنيه' : '')]);
-      info.push([ic('house'), 'زيارة البيت', p.homeVisit ? 'أيوه' : 'لأ', p.homeVisit ? 'بيزور البيت' : '']);
+      if (p.homeVisit != null) info.push([ic('house'), 'زيارة البيت', p.homeVisit ? 'متاحة' : 'غير متاحة', '']);
       if (p.emergency) info.push([ic('alert'), 'طوارئ', 'أيوه', 'بيستقبل حالات طوارئ']);
     } else if (p.type === 'pharmacy') {
       info.push([ic('truck'), 'التوصيل', p.delivery24 ? '٢٤ ساعة' : 'في مواعيد العمل', p.delivery24 ? 'بيوصل في أي وقت' : '']);
@@ -597,7 +601,7 @@
         ]);
       }
       info.push([ic('clock'), 'مدة النتيجة', p.resultTime || '—', '']);
-      info.push([ic('house'), 'سحب من البيت', p.homeVisit ? 'متاح' : 'لأ', '']);
+      if (p.homeVisit != null) info.push([ic('house'), 'سحب من البيت', p.homeVisit ? 'متاح' : 'غير متاح', '']);
     }
     info.push([ic('pin'), 'العنوان', p.address || 'العنوان مش متاح', p.address ? p.area : '']);
     info.push([ic('phone'), 'التليفون', p.phone || 'الرقم مش متاح', '']);
@@ -671,11 +675,10 @@
       (p.hoursUnknown
         ? '<h3 class="card-h">المواعيد</h3>' +
           '<div class="card"><p class="hours-unknown">مواعيد المكان مش معلنة عندنا لسه — اتصل قبل ما تروح.</p>' +
-          '<a class="btn btn-primary btn-block" href="' + callLink(p) + '" style="margin-top:10px">' + ic('phone') + ' اتصل بالمكان</a>' +
-          '<p class="muted small" style="margin:10px 0 0">آخر تحديث للبيانات: ' + esc(state.updated || '—') + '</p></div>'
+          '<a class="btn btn-primary btn-block" href="' + callLink(p) + '" style="margin-top:10px">' + ic('phone') + ' اتصل بالمكان</a></div>'
         : '<h3 class="card-h">مواعيد معلنة</h3>' +
           '<div class="card"><table class="hours"><tbody>' + hoursRows(p) + '</tbody></table>' +
-          '<p class="muted small" style="margin:10px 0 0">مواعيد معلنة من المكان، آخر تحديث: ' + esc(state.updated || '—') + '. بتوقيت القاهرة، و«فاتح دلوقتي» بيتحسب منها.</p></div>') +
+          '<p class="muted small" style="margin:10px 0 0">مواعيد معلنة من المكان، بتوقيت القاهرة، و«فاتح دلوقتي» بيتحسب منها.</p></div>') +
       tests +
       '<h3 class="card-h">تقييمات</h3>' +
       reviews +
@@ -683,7 +686,7 @@
       '<button class="btn btn-outline gray" data-act="report" data-id="' + p.id + '">' + ic('flag') + ' بلغ إن المعلومة غلط</button>' +
       '<button class="btn btn-outline" data-act="rate" data-id="' + p.id + '">' + ic('star') + ' قيّم الدكتور ده</button>' +
       '</div>' +
-      ''
+      '<p class="muted small" style="text-align:center;margin:16px 0 6px">آخر تحديث للبيانات: ' + esc(state.updated || '—') + '</p>'
     );
   }
 

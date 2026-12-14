@@ -134,6 +134,16 @@
   }
 
   /* "قافل" في عمود فاتح؟ = إيقاف يدوي مؤقت */
+  /* زيارة البيت: أيوه/لأ، وفاضي = مش معروف (null) */
+  function triYesNo(v) {
+    var s = norm(v);
+    if (!s) return null;
+    if (/^(لا|لأ|مش|بدون|غير|لء)/.test(s)) return false;
+    if (/^(ايوه|نعم|اه|true|1|yes|متاح|فيه|فيها|فى)/.test(s)) return true;
+    if (/بيزور|زيارة/.test(s)) return true;
+    return null;
+  }
+
   function manualClosed(v) {
     var s = norm(v);
     if (!s) return false;
@@ -300,7 +310,7 @@
       status: norm(pick(o, ['الحالة', 'حالة', 'status'])),
       manualClosed: manualClosed(pick(o, ['فاتح؟', 'فاتح', 'فاتحة؟'])),
       revisitFree: yesNo(pick(o, ['الاعادة مجانا', 'الاعاده مجانا', 'الاعادة'])),
-      homeVisit: yesNo(pick(o, ['بيزور البيت', 'زيارة البيت'])),
+      homeVisit: triYesNo(pick(o, ['بيزور البيت', 'زيارة البيت'])),
       photo: imgUrl(pick(o, ['صورة (لينك)', 'صورة', 'لينك الصورة', 'الصورة'])),
       icon: 'stetho',
       mapLink: pick(o, ['لينك الخريطة', 'الخريطة']),
