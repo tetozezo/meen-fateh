@@ -2219,9 +2219,13 @@ body {
 }
 .ap-two {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 10px;
   margin: 10px 12px 0;
+}
+
+.ap-two .ap-field {
+  min-width: 0;
 }
 .ap-two .ap-field {
   margin: 0;
