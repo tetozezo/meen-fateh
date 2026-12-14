@@ -57,7 +57,7 @@
     pill: '<g transform="rotate(-45 12 12)"><rect x="4.5" y="8.5" width="15" height="7" rx="3.5"/><path d="M12 8.5v7"/></g>',
     flask:
       '<path d="M9.5 3.5h5M10.5 3.5v5.2L5.8 18a2.4 2.4 0 0 0 2.1 3.5h8.2a2.4 2.4 0 0 0 2.1-3.5l-4.7-9.3V3.5"/><path d="M7.6 14.5h8.8"/>',
-    scan: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 12h17M12 3.5v17"/>'
+    scan: '<rect x="2.5" y="3.5" width="19" height="17" rx="3"/><circle cx="12" cy="9.5" r="2.6"/><path d="M6.5 17.5c1.4-2.6 3.2-3.9 5.5-3.9s4.1 1.3 5.5 3.9"/>'
   };
   function ic(name) {
     return (
@@ -743,8 +743,8 @@
       : '<div class="card"><p class="muted" style="margin:0;font-weight:700">لسه مفيش تقييمات</p></div>';
 
     return (
-      '<div class="place-photo">' +
-      (p.photo ? '<img src="' + esc(p.photo) + '" alt="" onerror="this.remove()">' : '<span>' + esc(initialsOf(p.name)) + '</span>') +
+      '<div class="place-photo' + (p.photo ? '' : ' noimg') + '">' +
+      (p.photo ? '<img src="' + esc(p.photo) + '" alt="" onerror="this.remove()">' : '<span class="pavatar">' + esc(initialsOf(p.name)) + '</span>') +
       '</div>' +
       '<h2 class="pd-name">' + esc(p.name) + '</h2>' +
       '<div class="pd-spec">' + ic(specIcon) + esc(specLine) + '</div>' +

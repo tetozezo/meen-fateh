@@ -2376,3 +2376,9 @@ body[data-sec="radiology"] {
 .place-photo span{font-size:84px;line-height:1}
 .lcard-top{padding-top:26px}
 .pacts.one{grid-template-columns:1fr}
+
+/* ---------- تلميع ---------- */
+.place-photo.noimg{height:176px;background:linear-gradient(180deg,#eaf7ee,#d7eee0)}
+.pavatar{width:96px;height:96px;border-radius:50%;background:#fff;color:#12813f;display:grid;place-items:center;font-size:42px;font-weight:900;box-shadow:0 6px 18px rgba(18,129,63,.16)}
+.dname,.lname,.pcard-name,.place-title{overflow-wrap:anywhere}
+.tile small{overflow-wrap:anywhere}
