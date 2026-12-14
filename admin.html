@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مين فاتح — الإدارة</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:#f5f7f6;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#14231b;padding-bottom:76px}
+  .top{position:sticky;top:0;z-index:5;background:#12813f;color:#fff;padding:14px 14px 12px;display:flex;align-items:center;justify-content:space-between}
+  .top b{font-size:18px}
+  .top button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;font-weight:700}
+  .wrap{padding:12px 12px 24px}
+  .card{background:#fff;border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+  .nm{font-size:18px;font-weight:800}
+  .ty{font-size:13px;color:#1a7f4b;font-weight:700;margin:2px 0 8px}
+  .row{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:15px;padding:3px 0;border-bottom:1px solid #f0f2f1}
+  .row:last-of-type{border-bottom:0}
+  .row b{color:#5b6b62;font-weight:600}
+  .row span{flex:1 1 120px;min-width:0;word-break:break-word}
+  .acts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;border:1.5px solid transparent;font:inherit;font-size:17px;font-weight:800;padding:10px 12px;cursor:pointer;text-align:center}
+  .ok{background:#12813f;color:#fff}
+  .no{background:#fff;border-color:#e2e6e4;color:#8a2b2b}
+  .gray{background:#fff;border-color:#cfd8d2;color:#14231b}
+  .btn[disabled]{opacity:.5}
+  .empty{background:#fff;border-radius:16px;padding:26px 16px;text-align:center;color:#5b6b62;font-size:16px;font-weight:700}
+  .toast{position:fixed;right:12px;left:12px;bottom:84px;background:#14231b;color:#fff;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:700;text-align:center;opacity:0;transition:.2s;pointer-events:none}
+  .toast.on{opacity:1}
+  .tabs{position:fixed;bottom:0;right:0;left:0;background:#fff;display:flex;border-top:1px solid #e6eae8;padding-bottom:env(safe-area-inset-bottom)}
+  .tabs button{flex:1;background:0;border:0;font:inherit;font-size:14px;font-weight:800;color:#6b7a72;padding:12px 4px 14px;cursor:pointer}
+  .tabs button.on{color:#12813f}
+  .lock{max-width:340px;margin:12vh auto 0;padding:0 18px;text-align:center}
+  .lock h1{font-size:22px;margin:0 0 6px}
+  .lock p{color:#5b6b62;font-size:15px;margin:0 0 18px}
+  .pin{width:100%;font-size:24px;letter-spacing:8px;text-align:center;padding:14px;border-radius:14px;border:1.5px solid #cfd8d2;font-family:inherit}
+  .lock .btn{margin-top:12px}
+  .err{color:#8a2b2b;font-weight:700;font-size:14px;margin-top:10px;min-height:20px}
+  .field{margin:0 0 10px}
+  .field label{display:block;font-size:13px;font-weight:700;color:#5b6b62;margin:0 0 4px}
+  .field input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1.5px solid #cfd8d2}
+  .off{font-size:13px;font-weight:700;color:#8a5200;background:#fff4e5;border-radius:10px;padding:6px 10px;margin-top:6px}
+  .hint{font-size:13px;color:#5b6b62;margin:6px 2px 10px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  var EXEC = 'https://script.google.com/macros/s/AKfycbwoSgbppIZly4SnwQXQpNul5F6RGrafklyW4QUR6Ny07Bh2ZpwdHfyonF8esY9_hyVSOA/exec';
+  var KEY = 'rv7q2k9x3m4t';
+  var PIN = '2468';
+  var root = document.getElementById('root');
+  var toastEl = document.getElementById('toast');
+  var state = { tab: 'pending', unlocked: false, pending: [], pub: [] };
+
+  function toast(m) {
+    toastEl.textContent = m;
+    toastEl.className = 'toast on';
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(function () { toastEl.className = 'toast'; }, 2600);
+  }
+
+  function api(params) {
+    var url = EXEC + '?k=' + encodeURIComponent(KEY) + '&' + params + '&_=' + Date.now();
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ---------- شاشة القفل ---------- */
+  function renderLock(msg) {
+    root.innerHTML =
+      '<div class="lock">' +
+      '<h1>مين فاتح — الإدارة</h1>' +
+      '<p>ادخل الكود عشان تكمل</p>' +
+      '<input class="pin" id="pinIn" type="tel" inputmode="numeric" maxlength="8" autocomplete="off">' +
+      '<div class="err" id="pinErr">' + esc(msg || '') + '</div>' +
+      '<button class="btn ok" id="pinGo">دخول</button>' +
+      '</div>';
+    var inp = document.getElementById('pinIn');
+    inp.focus();
+    document.getElementById('pinGo').addEventListener('click', tryUnlock);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
+  }
+
+  function tryUnlock() {
+    var v = (document.getElementById('pinIn').value || '').trim();
+    if (v === PIN) {
+      state.unlocked = true;
+      renderShell();
+      loadPending();
+    } else {
+      document.getElementById('pinErr').textContent = 'الكود غلط';
+      document.getElementById('pinIn').value = '';
+    }
+  }
+
+  /* ---------- الهيكل ---------- */
+  function renderShell() {
+    root.innerHTML =
+      '<div class="top"><b>الإدارة</b><button id="lockBtn">قفل</button></div>' +
+      '<div class="wrap" id="view"></div>' +
+      '<div class="tabs">' +
+      '<button data-tab="pending" class="on">الطلبات</button>' +
+      '<button data-tab="pub">المنشور</button>' +
+      '<button data-tab="edit">تعديل</button>' +
+      '</div>';
+    document.getElementById('lockBtn').addEventListener('click', function () {
+      state.unlocked = false;
+      renderLock('');
+    });
+    var tabs = document.querySelectorAll('.tabs button');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener('click', function (e) {
+        var t = e.currentTarget.getAttribute('data-tab');
+        state.tab = t;
+        for (var j = 0; j < tabs.length; j++) tabs[j].classList.toggle('on', tabs[j] === e.currentTarget);
+        if (t === 'pending') loadPending();
+        else if (t === 'pub') loadPub();
+        else renderEditPicker();
+      });
+    }
+  }
+
+  function view() { return document.getElementById('view'); }
+
+  /* ---------- الطلبات ---------- */
+  function loadPending() {
+    view().innerHTML = '<p class="empty">جاري التحميل…</p>';
+    api('api=list').then(function (d) {
+      state.pending = (d && d.items) || [];
+      if (!state.pending.length) { view().innerHTML = '<p class="empty">مفيش طلبات جديدة</p>'; return; }
+      view().innerHTML = state.pending.map(pendingCard).join('');
+    }).catch(function (e) {
+      view().innerHTML = '<p class="empty">مش قادرين نجيب الطلبات (' + esc(e.message) + ')</p>';
+    });
+  }
+
+  function pendingCard(it) {
+    function row(l, v) { return v ? '<div class="row"><b>' + esc(l) + '</b><span>' + esc(v) + '</span></div>' : ''; }
+    var hours = (it.opens || it.closes) ? (it.opens || '؟') + ' — ' + (it.closes || '؟') : '';
+    return '<div class="card" data-row="' + esc(it.row) + '">' +
+      '<div class="nm">' + esc(it.name) + '</div>' +
+      '<div class="ty">' + esc(it.typeText || '') + '</div>' +
+      row('التخصص', it.spec) + row('العنوان', it.addr) + row('الموبايل', it.phone) +
+      row('المواعيد', hours) + row('السعر', it.price) + row('ملاحظات', it.notes) +
+      '<div class="acts">' +
+      '<button class="btn ok" data-act="approve" data-row="' + esc(it.row) + '">موافق — ينشر</button>' +
+      '<button class="btn no" data-act="reject" data-row="' + esc(it.row) + '">رفض</button>' +
+      '</div></div>';
+  }
+
+  /* ---------- المنشور ---------- */
+  function loadPub() {
+    view().innerHTML = '<p class="empty">جاري التحميل…</p>';
+    api('api=published&type=clinic').then(function (d) {
+      state.pub = (d && d.items) || [];
+      if (!state.pub.length) { view().innerHTML = '<p class="empty">مفيش حاجة منشورة</p>'; return; }
+      view().innerHTML = state.pub.map(pubCard).join('');
+    }).catch(function (e) {
+      view().innerHTML = '<p class="empty">مش قادرين نجيب المنشور (' + esc(e.message) + ')</p>';
+    });
+  }
+
+  function pubCard(it) {
+    return '<div class="card" data-prow="' + esc(it.row) + '">' +
+      '<div class="nm">' + esc(it.name) + '</div>' +
+      '<div class="ty">' + esc(it.spec || '') + (it.price ? ' · ' + esc(it.price) + ' جنيه' : '') + '</div>' +
+      (it.paused ? '<div class="off">موقوف — مش ظاهر في التطبيق</div>' : '') +
+      '<div class="acts">' +
+      (it.paused
+        ? '<button class="btn ok" data-act="resume" data-row="' + esc(it.row) + '">رجّع</button>'
+        : '<button class="btn gray" data-act="pause" data-row="' + esc(it.row) + '">شيل</button>') +
+      '</div></div>';
+  }
+
+  /* ---------- تعديل ---------- */
+  function renderEditPicker() {
+    view().innerHTML = '<p class="hint">اختار المكان اللي عايز تعدله</p><p class="empty">جاري التحميل…</p>';
+    api('api=published&type=clinic').then(function (d) {
+      var items = (d && d.items) || [];
+      if (!items.length) { view().innerHTML = '<p class="empty">مفيش أماكن</p>'; return; }
+      view().innerHTML = '<p class="hint">اختار المكان اللي عايز تعدله</p>' +
+        items.map(function (it) {
+          return '<div class="card"><div class="nm">' + esc(it.name) + '</div>' +
+            '<div class="ty">' + esc(it.spec || '') + '</div>' +
+            '<div class="acts"><button class="btn gray" data-act="edit" data-row="' + esc(it.row) + '">تعديل البيانات</button></div></div>';
+        }).join('');
+    }).catch(function (e) {
+      view().innerHTML = '<p class="empty">مش قادرين نجيب الأماكن (' + esc(e.message) + ')</p>';
+    });
+  }
+
+  function renderEditForm(row) {
+    var it = null;
+    for (var i = 0; i < state.pub.length; i++) if (String(state.pub[i].row) === String(row)) it = state.pub[i];
+    view().innerHTML =
+      '<p class="hint">تعديل: ' + esc(it ? it.name : '') + '</p>' +
+      '<div class="card">' +
+      field('name', 'الاسم', it ? it.name : '') +
+      field('spec', 'التخصص', it ? it.spec : '') +
+      field('addr', 'العنوان', '') +
+      field('phone', 'الموبايل', '') +
+      field('opens', 'يفتح (مثال 9:00)', '') +
+      field('closes', 'يقفل (مثال 23:00)', '') +
+      field('price', 'سعر الكشف', it ? it.price : '') +
+      '<div class="acts">' +
+      '<button class="btn ok" id="saveEdit" data-row="' + esc(row) + '">حفظ التعديل</button>' +
+      '<button class="btn gray" id="cancelEdit">رجوع</button>' +
+      '</div></div>';
+    document.getElementById('cancelEdit').addEventListener('click', renderEditPicker);
+    document.getElementById('saveEdit').addEventListener('click', function (e) {
+      var row2 = e.currentTarget.getAttribute('data-row');
+      var q = 'api=update&type=clinic&row=' + encodeURIComponent(row2);
+      ['name', 'spec', 'addr', 'phone', 'opens', 'closes', 'price'].forEach(function (k) {
+        var el = document.getElementById('f_' + k);
+        if (el && el.value.trim()) q += '&' + k + '=' + encodeURIComponent(el.value.trim());
+      });
+      e.currentTarget.disabled = true;
+      api(q).then(function (res) {
+        if (res && res.ok) { toast('تم الحفظ'); loadPub(); }
+        else { toast((res && res.error) || 'حصلت مشكلة'); e.currentTarget.disabled = false; }
+      }).catch(function (err) { toast('مش قادرين نوصل (' + err.message + ')'); e.currentTarget.disabled = false; });
+    });
+  }
+
+  function field(k, label, val) {
+    return '<div class="field"><label for="f_' + k + '">' + esc(label) + '</label>' +
+      '<input id="f_' + k + '" value="' + esc(val || '') + '" autocomplete="off"></div>';
+  }
+
+  /* ---------- أحداث ---------- */
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-act]');
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    var row = b.getAttribute('data-row');
+    if (act === 'edit') { renderEditForm(row); return; }
+    if (act === 'reject' && !confirm('ترفض الطلب ده؟')) return;
+    if (act === 'pause' && !confirm('تشيل المكان ده من التطبيق؟')) return;
+    b.disabled = true;
+    var q;
+    if (act === 'approve' || act === 'reject') q = 'api=decide&action=' + (act === 'approve' ? 'approve' : 'reject') + '&row=' + encodeURIComponent(row);
+    else q = 'api=' + act + '&type=clinic&row=' + encodeURIComponent(row);
+    api(q).then(function (res) {
+      if (res && res.ok) {
+        toast(act === 'approve' ? 'تم النشر' : act === 'reject' ? 'تم الرفض' : act === 'pause' ? 'اتشال من التطبيق' : 'رجع للتطبيق');
+        if (act === 'approve' || act === 'reject') loadPending(); else loadPub();
+      } else {
+        toast((res && res.error) || 'حصلت مشكلة');
+        b.disabled = false;
+      }
+    }).catch(function (err) {
+      toast('مش قادرين نوصل (' + err.message + ')');
+      b.disabled = false;
+    });
+  });
+
+  renderLock('');
+})();
+</script>
+</body>
+</html>
