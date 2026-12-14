@@ -3,6 +3,7 @@
   'use strict';
 
   var H = window.Hours;
+  var BUILD = 'v33 · 2026-12-14 21:26';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -858,6 +859,7 @@
       '<div class="rows">' +
       '<div class="row"><span class="ric">' + ic('box') + '</span><span class="rv">النسخة<small>' + ar(state.version || '1') + '</small></span></div>' +
       '<div class="row"><span class="ric">' + ic('calendar') + '</span><span class="rv">آخر تحديث للبيانات<small>' + updText(state.updated) + '</small></span></div>' +
+      '<p class="muted small" style="text-align:center;margin:12px 0 6px">نسخة الموقع: ' + BUILD + '</p>' +
       '<div class="row"><span class="ric">' + ic('offline') + '</span><span class="rv">من غير إنترنت<small>التطبيق بيفتح بعد أول فتحة</small></span></div>' +
       '</div>' +
       '<button class="btn btn-outline" data-act="install" style="width:calc(100% - 24px);margin:14px 12px;justify-content:center">' + ic('download') + ' ثبّت التطبيق على الشاشة</button>' +
@@ -1071,6 +1073,7 @@
       '<label class="ap-upload" id="apUp" for="apFile"><input id="apFile" class="ap-file" type="file" accept="image/*">' +
       ic('download') + '<span id="apUpTxt">اضغط لرفع صورة العيادة</span>' +
       '<small>JPG أو PNG — أقصى حجم 20 ميجا</small></label>' +
+      '<label class="ap-cam" for="apCam"><input id="apCam" class="ap-file" type="file" accept="image/*" capture="environment"><span>' + ic('camera') + ' صوّر بالكاميرا</span></label>' +
       '<input id="apPhoto" type="hidden"><input id="apNotes" type="hidden">' +
       '<button class="ap-send" data-act="add-save">ابعت وسجّل بلاش</button>' +
       '<p class="ap-note">' + ic('lock') + ' هنراجع بياناتك ونبلغك قبل ما تظهر في التطبيق</p>'
@@ -1079,10 +1082,11 @@
   function bindAddPhoto() {
     var up = $('#apUp');
     var file = $('#apFile');
+    var cam = $('#apCam');
     if (!up || !file) return;
     // الضغط على الليبل بيفتح مستكشف الملفات من المتصفح نفسه (أضمن على أندرويد من file.click)
-    file.addEventListener('change', function () {
-      var f = file.files && file.files[0];
+    function onPick(input) {
+      var f = input.files && input.files[0];
       if (!f) return;
       if (f.size > 20 * 1024 * 1024) {
         toast('الصورة كبيرة أوي (أكبر من 20 ميجا) — اختار صورة أصغر');
@@ -1121,7 +1125,15 @@
         img.src = reader.result;
       };
       reader.readAsDataURL(f);
+    }
+    file.addEventListener('change', function () {
+      onPick(file);
     });
+    if (cam) {
+      cam.addEventListener('change', function () {
+        onPick(cam);
+      });
+    }
   }
 
   /* ---------- الراوتر ---------- */
