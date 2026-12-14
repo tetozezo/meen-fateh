@@ -291,10 +291,14 @@
   function mapLink(p) {
     if (p.mapLink) return p.mapLink;
     if (p.lat && p.lng) return 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng;
-    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.name + ' دمياط');
+    var q = [p.name, p.address, p.area, 'دمياط'].filter(Boolean).join(' ');
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
   }
   function bookMsg(p) {
     return 'السلام عليكم، عايز أحجز دور عند ' + p.name + ' — من تطبيق مين فاتح؟';
+  }
+  function askMsg(p) {
+    return 'السلام عليكم، عايز أعرف أسعار التحاليل عند ' + p.name + ' — من تطبيق مين فاتح؟';
   }
 
   /* ---------- كروت ---------- */
@@ -694,10 +698,12 @@
     var specIcon = p.type === 'clinic' ? (p.spec === 'asnan' ? 'tooth' : p.spec === 'atfal' ? 'baby' : 'stetho') : p.type === 'pharmacy' ? 'pill' : p.type === 'radiology' ? 'scan' : 'flask';
     var specLine = p.type === 'clinic' ? p.specialty || 'عيادة' : p.type === 'pharmacy' ? 'صيدلية' : (p.kinds || []).join(' و ') || (p.type === 'radiology' ? 'مركز أشعة' : 'معمل تحاليل');
 
+    var addrTxt = p.address || (p.area ? 'دمياط - ' + p.area : '');
     var meta =
       '<div class="pd-meta">' +
-      '<span>' + ic('pin') + esc(p.area ? 'دمياط - ' + p.area : p.address || 'دمياط') + '</span>' +
-      (p.rating ? '<span>★ ' + ar(p.rating.toFixed(1)) + (p.reviews ? ' (' + ar(p.reviews) + ' تقييم)' : '') + '</span>' : '') +
+      (addrTxt
+        ? '<span>' + ic('pin') + esc(addrTxt) + '</span>'
+        : '<a href="' + callLink(p) + '" style="color:inherit;text-decoration:none"><span>' + ic('pin') + 'العنوان مش معلن — اتصل</span></a>') +
       '</div>';
 
     var priceLabel = p.priceLabel || (p.type === 'pharmacy' ? 'السعر' : p.type === 'clinic' ? 'سعر الكشف' : 'سعر التحليل');
@@ -725,31 +731,30 @@
     var acts =
       '<div class="pd-actions">' +
       (p.type === 'clinic'
-        ? '<button class="btn btn-primary" data-act="book" data-id="' + p.id + '">' + ic('calendar') + ' احجز دورك وخد خصمك</button>'
-        : waBtn(p, bookMsg(p), 'btn-primary', p.type === 'pharmacy' ? 'اطلب واتساب' : 'كلّمنا واتساب')) +
+        ? (waBtn(p, bookMsg(p), 'btn-primary', 'احجز دورك وخد خصمك') ||
+           '<a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' احجز دورك — اتصل</a>')
+        : (waBtn(p, bookMsg(p), 'btn-primary', p.type === 'pharmacy' ? 'اطلب دواء واتساب' : 'كلّمنا واتساب') ||
+           '<a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' اطلب — اتصل</a>')) +
       '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل بالمكان</a>' +
       '</div>';
 
     var hours = p.hoursUnknown
       ? '<h3 class="sec">المواعيد</h3><div class="card"><p class="hours-unknown">مواعيد المكان مش معلنة عندنا لسه — اتصل قبل ما تروح.</p></div>'
       : '<h3 class="sec">مواعيد العمل</h3><div class="card"><table class="hours"><tbody>' + hoursRows(p) + '</tbody></table>' +
-        '<p class="muted small" style="margin:10px 0 0">مواعيد معلنة من المكان، بتوقيت القاهرة، و«فاتح دلوقتي» بيتحسب منها.</p></div>';
+        '</div>';
 
     var about = p.notes ? '<h3 class="sec">عن المكان</h3><div class="card"><p style="margin:0;font-weight:600;line-height:1.8">' + esc(p.notes) + '</p></div>' : '';
 
     var tests = '';
-    if (p.type === 'lab' && p.tests && p.tests.length) {
+    if (p.type === 'lab') {
       tests =
-        '<h3 class="sec">أسعار التحاليل</h3><div class="card"><ul class="prices">' +
-        p.tests.map(function (t) {
-          return '<li><span>' + esc(t.name) + '</span><b>' + ar(t.price) + ' ج</b></li>';
-        }).join('') +
-        '</ul></div>';
+        '<h3 class="sec">أسعار التحاليل</h3><div class="card">' +
+        '<p style="margin:0 0 12px;font-weight:800">الأسعار مش معلنة — اسأل المعمل</p>' +
+        (waBtn(p, askMsg(p), 'btn-primary', 'اسأل عن الأسعار واتساب') ||
+          '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل واسأل عن الأسعار</a>') +
+        '</div>';
     }
 
-    var reviews = p.rating
-      ? '<div class="card"><b style="font-size:20px">★ ' + ar(p.rating.toFixed(1)) + '</b> <span class="muted small">' + ar(p.reviews || 0) + ' تقييم</span></div>'
-      : '<div class="card"><p class="muted" style="margin:0;font-weight:700">لسه مفيش تقييمات</p></div>';
 
     return (
       '<div class="place-photo' + (p.photo ? '' : ' noimg') + '">' +
@@ -764,9 +769,8 @@
       hours +
       about +
       tests +
-      '<h3 class="sec">تقييمات</h3>' + reviews +
       '<div class="actions" style="margin:14px 12px">' +
-      '<a class="btn btn-outline" href="' + mapLink(p) + '" target="_blank" rel="noopener">' + ic('pin') + ' الخريطة</a>' +
+      '<a class="btn btn-outline" href="' + mapLink(p) + '" target="_blank" rel="noopener">' + ic('pin') + ' افتح الخريطة</a>' +
       '<button class="btn btn-outline gray" data-act="report" data-id="' + p.id + '">' + ic('flag') + ' بلغ عن خطأ</button>' +
       '</div>' +
       '<p class="muted small" style="text-align:center;margin:8px 0 6px">آخر تحديث للبيانات: ' + esc(state.updated || '—') + '</p>' +
