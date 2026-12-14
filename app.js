@@ -842,7 +842,26 @@
     );
   }
 
+  var APPS_URL = 'https://script.google.com/macros/s/AKfycbzu0-Lubpx8jxFHYUTynzPWvVJdqbsatldwzLW85sVovtFKQADn2FqdLA0tYe7aBCvXbA/exec';
+  var DAY_LIST = [['sat', 'السبت'], ['sun', 'الأحد'], ['mon', 'الاتنين'], ['tue', 'التلات'], ['wed', 'الأربع'], ['thu', 'الخميس'], ['fri', 'الجمعة']];
+  var apDays = null;
+
+  function apDaysText() {
+    var out = [];
+    DAY_LIST.forEach(function (d) {
+      if (apDays && apDays[d[0]]) out.push(d[1]);
+    });
+    return out.join(', ');
+  }
+
   function openAddPlace() {
+    apDays = {};
+    DAY_LIST.forEach(function (d) {
+      apDays[d[0]] = true;
+    });
+    var dayChips = DAY_LIST.map(function (d) {
+      return '<button type="button" class="chip on" data-act="day-toggle" data-day="' + d[0] + '">' + d[1] + '</button>';
+    }).join('');
     var opts = Object.keys(TYPES)
       .map(function (t) {
         return '<option value="' + t + '">' + TYPES[t].label + '</option>';
@@ -857,6 +876,7 @@
       '<div class="field"><label>الموبايل / واتساب</label><input id="apPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>' +
       '<div class="field"><label>يفتح</label><input id="apOpen" type="time" value="09:00"></div>' +
       '<div class="field"><label>يقفل</label><input id="apClose" type="time" value="23:00"></div>' +
+      '<div class="field"><label>أيام العمل</label><div class="chips" id="apDays">' + dayChips + '</div></div>' +
       '<div class="field"><label>سعر الكشف / التحليل</label><input id="apPrice" type="number" inputmode="numeric" placeholder="250"></div>' +
       '<div class="field"><label>الخصم (30 ج أو 10%)</label><input id="apDisc" type="text" placeholder="30 ج"></div>' +
       '<div class="field"><label>لينك صورة (اختياري)</label><input id="apPhoto" type="text" placeholder="https://drive.google.com/..."></div>' +
@@ -1034,6 +1054,13 @@
       openAddPlace();
       return;
     }
+    if (act === 'day-toggle') {
+      var dayKey = el.getAttribute('data-day');
+      if (!apDays) apDays = {};
+      apDays[dayKey] = !apDays[dayKey];
+      el.classList.toggle('on', !!apDays[dayKey]);
+      return;
+    }
     if (act === 'retry') {
       state.loaded = false;
       state.source = '';
@@ -1080,7 +1107,8 @@
         rec.price ? 'السعر: ' + rec.price : '',
         rec.disc ? 'الخصم: ' + rec.disc : '',
         rec.photo ? 'الصورة: ' + rec.photo : '',
-        rec.notes ? 'ملاحظات: ' + rec.notes : ''
+        rec.notes ? 'ملاحظات: ' + rec.notes : '',
+        apDaysText() ? 'أيام العمل: ' + apDaysText() : ''
       ].filter(Boolean);
       var payload = {
         _subject: 'طلب إضافة مكان — مين فاتح؟',
@@ -1095,7 +1123,8 @@
         'السعر': rec.price,
         'الخصم': rec.disc,
         'الصورة': rec.photo,
-        'ملاحظات': rec.notes
+        'ملاحظات': rec.notes,
+        'أيام العمل': apDaysText()
       };
       var wa = 'https://wa.me/201069266865?text=' + encodeURIComponent(lines.join('\n'));
       var body = {
@@ -1112,8 +1141,30 @@
         'السعر': rec.price,
         'الخصم': rec.disc,
         'الصورة': rec.photo,
-        'ملاحظات': rec.notes
+        'ملاحظات': rec.notes,
+        'أيام العمل': apDaysText()
       };
+      try {
+        await fetch(APPS_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            name: rec.name,
+            type: TYPES[rec.type] ? TYPES[rec.type].label : rec.type,
+            spec: rec.spec,
+            addr: rec.addr,
+            phone: rec.phone,
+            opens: rec.open,
+            closes: rec.close,
+            price: rec.price,
+            discount: rec.disc,
+            photo: rec.photo,
+            notes: rec.notes,
+            days: apDaysText()
+          })
+        });
+      } catch (e) {}
       var sent = false;
       try {
         var resp = await fetch('https://api.web3forms.com/submit', {
