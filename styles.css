@@ -2463,3 +2463,4 @@ body{padding-bottom:calc(104px + 1.6em)}
 .tabbar{grid-template-columns:repeat(4,minmax(0,1fr));max-width:100vw}
 .tab{overflow:hidden}
 .tab span,.tab svg{max-width:100%}
+.tabbar{padding-left:10px;padding-right:10px}
