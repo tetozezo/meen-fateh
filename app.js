@@ -301,13 +301,17 @@
   function placeCard(p) {
     var actions = '';
     if (p.type === 'clinic') {
-      actions =
-        '<button class="btn btn-primary" data-act="book" data-id="' + p.id + '">' + ic('calendar') + ' احجز دورك</button>' +
-        '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>';
+      actions = p.hoursUnknown
+        ? '<a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' اتصل بالمكان</a>' +
+          '<button class="btn btn-outline" data-act="book" data-id="' + p.id + '">' + ic('calendar') + ' احجز دورك</button>'
+        : '<button class="btn btn-primary" data-act="book" data-id="' + p.id + '">' + ic('calendar') + ' احجز دورك</button>' +
+          '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>';
     } else if (p.type === 'pharmacy') {
-      actions =
-        waBtn(p, 'السلام عليكم، عايز أستفسر عن دوا — من تطبيق مين فاتح؟', 'btn-primary', 'واتساب') +
-        '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>';
+      actions = p.hoursUnknown
+        ? '<a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' اتصل بالمكان</a>' +
+          waBtn(p, 'السلام عليكم، عايز أستفسر عن دوا — من تطبيق مين فاتح؟', 'btn-outline', 'واتساب')
+        : waBtn(p, 'السلام عليكم، عايز أستفسر عن دوا — من تطبيق مين فاتح؟', 'btn-primary', 'واتساب') +
+          '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>';
     } else {
       actions =
         '<a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>' +
