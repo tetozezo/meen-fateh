@@ -7,7 +7,8 @@
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
     pharmacy: { label: 'صيدليات', one: 'صيدلية', icon: 'pill', route: '#/pharmacies' },
-    lab: { label: 'معامل', one: 'معمل', icon: 'flask', route: '#/labs' }
+    lab: { label: 'معامل', one: 'معمل', icon: 'flask', route: '#/labs' },
+    radiology: { label: 'مراكز أشعة', one: 'مركز أشعة', icon: 'scan', route: '#/radiology' }
   };
 
   var ICONS = {
@@ -299,39 +300,123 @@
   /* ---------- كروت ---------- */
 
   function placeCard(p) {
-    var actions = '';
-    if (p.type === 'clinic') {
-      actions = p.hoursUnknown
-        ? '<a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' اتصل بالمكان</a>' +
-          '<button class="btn btn-outline" data-act="book" data-id="' + p.id + '">' + ic('calendar') + ' احجز دورك</button>'
-        : '<button class="btn btn-primary" data-act="book" data-id="' + p.id + '">' + ic('calendar') + ' احجز دورك</button>' +
-          '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>';
-    } else if (p.type === 'pharmacy') {
-      actions = p.hoursUnknown
-        ? '<a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' اتصل بالمكان</a>' +
-          waBtn(p, 'السلام عليكم، عايز أستفسر عن دوا — من تطبيق مين فاتح؟', 'btn-outline', 'واتساب')
-        : waBtn(p, 'السلام عليكم، عايز أستفسر عن دوا — من تطبيق مين فاتح؟', 'btn-primary', 'واتساب') +
-          '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>';
-    } else {
-      actions =
-        '<a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>' +
-        waBtn(p, 'السلام عليكم، عايز أعرف عن التحاليل — من تطبيق مين فاتح؟', 'btn-outline', 'واتساب');
+    if (p.type === 'pharmacy') return pharmCard(p);
+    if (p.type === 'lab' || p.type === 'radiology') return labCard(p);
+    return clinicCard(p);
+  }
+
+  function initialsOf(name) {
+    var n = String(name || '')
+      .replace(/^(د\.?|دكتور|دكتورة|أ\.?|د\/)\s*/u, '')
+      .trim();
+    var w = n.split(/\s+/).filter(Boolean);
+    return (w[0] || '؟').slice(0, 1);
+  }
+
+  function clinicCard(p) {
+    var st = statusOf(p);
+    var open = st.open;
+    var badge = st.unknown
+      ? '<span class="dbadge unknown"><span class="dot"></span>مواعيد غير معلنة</span>'
+      : open
+        ? '<span class="dbadge"><span class="dot"></span>فاتح الآن</span>'
+        : '<span class="dbadge closed"><span class="dot"></span>قافل</span>';
+
+    var line = (p.specialty || 'عيادة') + (p.area ? ' • ' + p.area : '');
+    var stTxt = st.unknown
+      ? 'اتصل قبل ما تروح'
+      : open
+        ? 'فاتح الآن' + (st.fullDay ? ' • 24 ساعة' : st.end != null ? ' • بيقفل ' + fmtTime(st.end) : '')
+        : st.nextStart != null
+          ? 'قافل • يفتح ' + fmtTime(st.nextStart)
+          : 'قافل';
+
+    var disc = '';
+    if (p.price && p.discount && p.priceAfter) {
+      var saving = Number(p.price) - Number(p.priceAfter);
+      disc =
+        '<div class="disc">' +
+        '<div class="disc-top">' + esc(discTag(p)) + ' من الكشف</div>' +
+        '<div class="disc-row"><span>سعر الكشف</span><s>' + ar(p.price) + ' جنيه</s></div>' +
+        '<div class="disc-row"><b>هتدفع ' + ar(p.priceAfter) + ' جنيه</b>' +
+        (saving > 0 ? '<span class="save">وفّر ' + ar(saving) + ' جنيه</span>' : '') +
+        '</div></div>';
+    } else if (p.price) {
+      disc = '<div class="disc"><div class="disc-row"><span>سعر الكشف</span><b>' + ar(p.price) + ' جنيه</b></div></div>';
     }
+
+    var acts =
+      '<button class="btn btn-primary" data-act="book" data-id="' + p.id + '">' + ic('calendar') + ' احجز دورك</button>' +
+      '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>';
+
     return (
-      '<article class="card place">' +
-      '<a class="place-top" href="#/place/' + p.id + '">' +
-      avatarTag(p) +
-      '<span class="place-id">' +
-      '<span class="place-name">' + esc(p.name) + '</span>' +
-      '<span class="place-sub">' + esc(subtitle(p)) + '</span>' +
-      ratingLine(p) +
-      '</span>' +
-      '<span class="chev">‹</span>' +
-      '</a>' +
-      '<div class="place-status">' + badge(p) + '</div>' +
-      '<div class="facts">' + facts(p) + '</div>' +
-      priceBlock(p) +
-      '<div class="actions">' + actions + '</div>' +
+      '<article class="dcard' + (open ? ' open' : ' closed') + '">' +
+      badge +
+      '<a class="dcard-top" href="#/place/' + p.id + '">' +
+      '<span class="dav">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy" onerror="this.remove()">' : esc(initialsOf(p.name))) + '</span>' +
+      '<span class="dmain">' +
+      '<span class="dname">' + esc(p.name) + '</span>' +
+      '<span class="dline">' + esc(line) + '</span>' +
+      '<span class="dstatus ' + (st.unknown ? 'unknown' : open ? '' : 'closed') + '">' + ic('clock') + esc(stTxt) + '</span>' +
+      '</span></a>' +
+      disc +
+      '<div class="dacts">' + acts + '</div>' +
+      '</article>'
+    );
+  }
+
+  function pharmCard(p) {
+    var st = statusOf(p);
+    var open = st.open;
+    var stat = st.unknown
+      ? '<span class="pstat closed">' + ic('clock') + 'مواعيد غير معلنة</span>'
+      : open
+        ? '<span class="pstat open">' + ic('clock') + (st.fullDay ? 'فاتحة 24 ساعة' : 'فاتحة' + (st.end != null ? ' - بتقفل ' + fmtTime(st.end) : '')) + '</span>'
+        : '<span class="pstat soon">' + ic('clock') + 'قافلة' + (st.nextStart != null ? ' - بتفتح ' + fmtTime(st.nextStart) : '') + '</span>';
+    var deliv = p.delivery24 || p.delivery
+      ? '<span class="deliv">' + ic('truck') + (p.delivery24 ? 'توصيل 24 ساعة' : 'فيها توصيل') + '</span>'
+      : '<span class="deliv off">' + ic('truck') + 'لا يوجد توصيل</span>';
+    var disc = p.discount ? '<span class="pdisc">' + esc(discTag(p)) + '</span>' : '';
+    var wa = waBtn(p, 'السلام عليكم، عايز أستفسر عن دوا — من تطبيق مين فاتح؟', 'btn-primary', 'اطلب واتساب');
+    return (
+      '<article class="pcard' + (open ? '' : ' closed') + '">' +
+      '<a class="pcard-top" href="#/place/' + p.id + '">' +
+      '<span class="pico' + (open ? '' : ' closed') + '">' + ic('plus') + '</span>' +
+      '<span style="flex:1;min-width:0">' +
+      '<span class="pcard-name">' + esc(p.name) + '</span>' +
+      stat +
+      '</span></a>' +
+      '<div class="prow">' + deliv + disc + '</div>' +
+      '<div class="pacts">' +
+      (wa || '<a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>') +
+      '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل</a>' +
+      '</div></article>'
+    );
+  }
+
+  function labCard(p) {
+    var st = statusOf(p);
+    var open = st.open;
+    var tileCls = st.unknown ? 'grey' : open ? '' : 'grey';
+    var line = st.unknown
+      ? 'مواعيد غير معلنة'
+      : open
+        ? st.fullDay ? 'فاتح 24 ساعة' : st.end != null ? 'بيقفل ' + fmtTime(st.end) : 'فاتح الآن'
+        : st.nextStart != null
+          ? 'يفتح ' + fmtTime(st.nextStart)
+          : 'قافل';
+    var disc = p.discount ? '<span class="lpill">' + esc(discTag(p)) + '</span>' : '';
+    return (
+      '<article class="lcard">' +
+      '<span class="lbadge' + (open ? '' : ' closed') + '"><span class="dot"></span>' + (st.unknown ? 'غير معلن' : open ? 'فاتح' : 'قافل') + '</span>' +
+      '<a class="lcard-top" href="#/place/' + p.id + '">' +
+      '<span class="ltile ' + tileCls + '">' + ic(p.type === 'radiology' ? 'scan' : 'flask') + '</span>' +
+      '<span style="flex:1;min-width:0">' +
+      '<span class="lname">' + esc(p.name) + '</span>' +
+      '<span class="lline">' + ic('clock') + esc(line) + '</span>' +
+      '<br>' + disc +
+      '</span></a>' +
+      '<div class="laddr">' + ic('pin') + esc(p.area ? 'دمياط - ' + p.area : p.address || 'دمياط') + '</div>' +
       '</article>'
     );
   }
@@ -349,87 +434,64 @@
         '</div>'
       );
     }
-    var counts = { clinic: 0, pharmacy: 0, lab: 0 };
-    var opens = { clinic: 0, pharmacy: 0, lab: 0 };
+    var counts = { clinic: 0, pharmacy: 0, lab: 0, radiology: 0 };
+    var opens = { clinic: 0, pharmacy: 0, lab: 0, radiology: 0 };
     state.places.forEach(function (p) {
+      if (counts[p.type] == null) return;
       counts[p.type]++;
       if (statusOf(p).open) opens[p.type]++;
     });
 
-    var emgOpen = state.places.filter(function (p) {
-      return p.type === 'clinic' && p.emergency && statusOf(p).open;
-    }).length;
+    function sub(n, one, many, openN, openOne, openMany) {
+      if (!n) return { txt: 'لسه مفيش مسجلين', muted: true };
+      if (!openN) return { txt: ar(n) + ' ' + one, muted: false };
+      return { txt: ar(n) + ' ' + one + ' • ' + ar(openN) + ' ' + (openN === 1 ? openOne : openMany), muted: false };
+    }
 
-    var cats = Object.keys(TYPES)
+    var tiles = [
+      { href: '#/clinics', icon: 'stetho', cls: 'teal', label: 'عيادات', s: sub(counts.clinic, 'دكتور', 'دكاترة', opens.clinic, 'فاتح', 'فاتحين') },
+      { href: '#/pharmacies', icon: 'pill', cls: '', label: 'صيدليات', s: sub(counts.pharmacy, 'صيدلية', 'صيدليات', opens.pharmacy, 'فاتحة', 'فاتحة') },
+      { href: '#/labs', icon: 'flask', cls: '', label: 'معامل تحاليل', s: sub(counts.lab, 'معمل', 'معامل', opens.lab, 'فاتح', 'فاتحة') },
+      {
+        href: '#/radiology',
+        icon: 'scan',
+        cls: 'blue',
+        label: 'مراكز أشعة',
+        s: counts.radiology
+          ? sub(counts.radiology, 'مركز', 'مراكز', opens.radiology, 'فاتح', 'فاتحة')
+          : { txt: 'قريب — بنجمّع البيانات', muted: true }
+      },
+      { href: '#/add', icon: 'house', cls: '', label: 'سجل عيادتك بلاش', s: { txt: 'انضم الآن مجانًا', muted: false }, plus: true },
+      { href: '#/emergency', icon: 'ambulance', cls: 'red', label: 'طوارئ 123', s: { txt: 'خدمة 24 ساعة', muted: false, red: true } }
+    ];
+
+    var grid = tiles
       .map(function (t) {
-        var live = opens[t] > 0;
-        var sub = live
-          ? ar(opens[t]) + ' ' + (t === 'clinic' ? 'دكاترة متاحين' : t === 'pharmacy' ? 'صيدليات فاتحة' : 'معامل فاتحة') + ' الآن'
-          : counts[t]
-            ? 'مفيش حاجة فاتحة دلوقتي'
-            : 'لا يوجد مسجلين بعد';
         return (
-          '<a class="cat' + (live ? ' live' : '') + '" href="' + TYPES[t].route + '">' +
-          '<span class="cat-ico">' + ic(TYPES[t].icon) + '</span>' +
-          '<span class="cat-txt"><b>' + TYPES[t].label + ' - ' + ar(counts[t]) + ' ' + TYPES[t].one + '</b>' +
-          '<small>' + sub + '</small></span>' +
-          '<span class="chev">‹</span></a>'
-        );
-      })
-      .join('');
-
-    var specs = state.specs
-      .map(function (s) {
-        var n = state.places.filter(function (p) {
-          return p.spec === s.key;
-        }).length;
-        return (
-          '<a class="spec" href="#/spec/' + s.key + '">' +
-          '<span class="spec-ico">' + ic(s.icon) + '</span><span>' + esc(s.label) + '</span>' +
-          (n ? '' : '') +
+          '<a class="tile" href="' + t.href + '">' +
+          '<span class="tile-ico ' + t.cls + '">' + ic(t.icon) + (t.plus ? '<span class="plus-badge">+</span>' : '') + '</span>' +
+          '<b>' + esc(t.label) + '</b>' +
+          '<small class="' + (t.s.red ? 'red-s' : t.s.muted ? 'muted-s' : '') + '">' + esc(t.s.txt) + '</small>' +
           '</a>'
         );
       })
       .join('');
 
-    var openNow = state.places
-      .filter(function (p) {
-        return statusOf(p).open;
-      })
-      .slice(0, 3);
-
-    var nowCards = openNow.map(placeCard).join('');
-
     return (
+      '<div class="hero"><div class="hero-card">' +
+      '<h1>مين فاتح في دمياط؟</h1>' +
+      '<p>اعرف مين فاتح دلوقتي واحجز وخد خصمك</p>' +
+      '</div></div>' +
       staleNote() +
       '<div class="searchbox">' +
-      '<input id="q" type="search" inputmode="search" autocomplete="off" placeholder="دور على دكتور، صيدلية، معمل في دمياط..." value="' + esc(state.query) + '">' +
-      (micSupported() ? '<button class="mic" id="mic" aria-label="بحث بالصوت">' + ic('mic') + '</button>' : '<span class="mic" aria-hidden="true">' + ic('mic') + '</span>') +
+      '<span class="mag" aria-hidden="true">' + ic('search') + '</span>' +
+      '<input id="q" type="search" inputmode="search" autocomplete="off" placeholder="ابحث عن عيادة، صيدلية، معمل..." value="' + esc(state.query) + '">' +
+      (micSupported() ? '<button class="mic" id="mic" aria-label="بحث بالصوت">' + ic('mic') + '</button>' : '') +
       '</div>' +
       '<div id="searchOut"></div>' +
       '<div id="homeBody">' +
-      (emgOpen
-        ? '<a class="emg" href="#/emergency">' +
-          '<span class="emg-ico">' + ic('ambulance') + '</span>' +
-          '<span class="emg-txt">دكتور طوارئ دلوقتي — ' +
-          ar(emgOpen) + ' ' + (emgOpen === 1 ? 'دكتور طوارئ فاتح' : 'دكاترة طوارئ فاتحين') +
-          '</span></a>'
-        : '<a class="emg quiet" href="#/emergency">' +
-          '<span class="emg-ico">' + ic('ambulance') + '</span>' +
-          '<span class="emg-txt">طوارئ — اتصل بالإسعاف 123</span></a>') +
-      '<h2 class="sec">الأقسام</h2>' +
-      '<div class="cats">' + cats + '</div>' +
-      '<div class="card" style="margin-top:12px;text-align:center">' +
-      '<div class="ico-lg">' + ic('folder') + '</div>' +
-      '<b style="font-size:19px">ناقص مكان؟</b>' +
-      '<p class="muted small" style="margin:2px 0 10px">مش لاقي مكانك أو دكتورك؟ سجّله وهنراجعه ونضيفه.</p>' +
-      '<button class="btn btn-primary" data-act="add-place">' + ic('plus') + ' أضف مكان</button>' +
-      '</div>' +
-      '<h2 class="sec">تخصصات طبية</h2>' +
-      '<div class="specs">' + specs + '</div>' +
-      (openNow.length
-        ? '<h2 class="sec">فاتحين دلوقتي في دمياط <a href="#/open">عرض الكل</a></h2><div class="list">' + nowCards + '</div>'
-        : '') +
+      '<div class="grid6">' + grid + '</div>' +
+      '<a class="cta" href="#/open">مين فاتح دلوقتي؟</a>' +
       '</div>'
     );
   }
@@ -437,24 +499,79 @@
   /* ---------- القوائم ---------- */
 
   function viewList(type) {
-    var info = TYPES[type];
+    var info = TYPES[type] || TYPES.clinic;
     var all = state.places.filter(function (p) {
       return p.type === type;
     });
+    if (type === 'radiology' && !all.length) {
+      return (
+        '<div class="soon-wrap">' +
+        '<div class="soon-ico">' + ic('scan') + '</div>' +
+        '<b>مراكز الأشعة قريب</b>' +
+        '<p>لسه بنجمع بيانات مراكز الأشعة في دمياط ونتأكد منها. أول ما تكون جاهزة هتلاقيها هنا بمواعيدها وخصوماتها.</p>' +
+        '<a class="btn btn-primary" href="#/">رجوع للرئيسية</a>' +
+        '</div>'
+      );
+    }
     var openN = all.filter(function (p) {
       return statusOf(p).open;
     }).length;
+
+    var filters = '';
+    if (type === 'clinic') {
+      var specs = state.specs
+        .map(function (s) {
+          var n = all.filter(function (p) {
+            return p.spec === s.key;
+          }).length;
+          return n ? { key: s.key, label: s.label, n: n } : null;
+        })
+        .filter(Boolean)
+        .sort(function (a, b) {
+          return b.n - a.n;
+        })
+        .slice(0, 8);
+      var specOn = state.specFilter || '';
+      filters =
+        '<div class="filters">' +
+        '<button class="f' + (!specOn && !state.onlyOpen ? ' on' : '') + '" data-act="filter-all">الكل</button>' +
+        specs
+          .map(function (s) {
+            return '<button class="f' + (specOn === s.key ? ' on' : '') + '" data-act="filter-spec" data-spec="' + s.key + '">' + esc(s.label) + '</button>';
+          })
+          .join('') +
+        '<button class="f' + (state.onlyOpen ? ' on' : '') + '" data-act="toggle-open"><span class="dotg"></span>فاتح دلوقتي بس</button>' +
+        '</div>';
+    } else if (type === 'pharmacy') {
+      filters =
+        '<div class="filters">' +
+        '<button class="f' + (state.onlyOpen ? ' on' : '') + '" data-act="toggle-open">✓ فاتحة دلوقتي بس</button>' +
+        '<button class="f' + (state.delivery ? ' on' : '') + '" data-act="toggle-delivery">' + ic('truck') + ' فيها توصيل</button>' +
+        '</div>';
+    }
+
     var list = all.filter(function (p) {
-      return !state.onlyOpen || statusOf(p).open;
+      if (state.onlyOpen && !statusOf(p).open) return false;
+      if (type === 'clinic' && state.specFilter && p.spec !== state.specFilter) return false;
+      if (type === 'pharmacy' && state.delivery && !(p.delivery24 || p.delivery)) return false;
+      return true;
     });
     list = list.slice().sort(function (a, b) {
       return orderRank(a) - orderRank(b);
     });
+
+    var chip = '';
+    if (type === 'pharmacy' || type === 'lab') {
+      chip = '<span class="count-chip">' + ar(list.length) + '/' + ar(all.length) + '</span>';
+    }
+
     return (
-      '<p class="page-sub">' + ar(all.length) + ' ' + info.one + ' · ' + ar(openN) + ' ' + (openN === 1 ? 'فاتح' : 'فاتحين') + ' دلوقتي</p>' +
-      '<div class="chips"><button class="chip' + (state.onlyOpen ? ' on' : '') + '" data-act="toggle-open">فاتح دلوقتي بس</button></div>' +
+      filters +
+      chip +
       '<div class="list">' + list.map(placeCard).join('') + '</div>' +
-      (list.length ? '' : '<p class="empty">مفيش حاجة فاتحة دلوقتي في القسم ده.</p>')
+      (list.length
+        ? ''
+        : '<p class="empty">' + (state.onlyOpen || state.delivery ? 'مفيش حاجة مطابقة للفلتر ده دلوقتي.' : 'لسه مفيش أماكن مسجلة في القسم ده.') + '</p>')
     );
   }
 
@@ -557,136 +674,94 @@
     var st = statusOf(p);
     var ratings = store('mf-ratings') || {};
     var myRating = ratings[p.id] || 0;
+    var back = p.type === 'pharmacy' ? '#/pharmacies' : p.type === 'lab' ? '#/labs' : p.type === 'radiology' ? '#/radiology' : '#/clinics';
 
-    var nowMin = H.cairoNow().day * 1440 + H.cairoNow().minutes;
-    var minsLeft = st.fullDay ? null : st.end - nowMin;
-    var minsNext = st.nextStart != null ? st.nextStart - nowMin : null;
-    var soonClose = minsLeft != null && minsLeft > 0 && minsLeft <= 60 ? ' (بعد ' + durText(minsLeft) + ')' : '';
-    var soonOpen = minsNext != null && minsNext > 0 && minsNext <= 60 ? ' (بعد ' + durText(minsNext) + ')' : '';
-    var bar = st.unknown
-      ? '<div class="status-bar unknown">' + ic('alert') + ' مواعيده مش معلنة — اتصل قبل ما تروح</div>'
+    var pill = st.unknown
+      ? '<span class="unknown"><span class="dot"></span>مواعيد غير معلنة</span>'
       : st.open
-      ? '<div class="status-bar">' + ic('clock') + ' فاتح الآن — ' +
-        (st.fullDay ? 'شغال ٢٤ ساعة' : 'بيقفل ' + fmtTimeLong(st.end) + soonClose) +
-        '</div>'
-      : '<div class="status-bar closed">' + ic('lock') + ' قافل دلوقتي — ' +
-        (st.nextStart != null ? 'بيفتح ' + fmtTimeLong(st.nextStart) + soonOpen : 'مفيش مواعيد') +
-        '</div>';
+        ? '<span><span class="dot"></span>فاتح الآن' + (st.fullDay ? ' • 24 ساعة' : st.end != null ? ' • بيقفل ' + fmtTime(st.end) : '') + '</span>'
+        : '<span class="closed"><span class="dot"></span>قافل' + (st.nextStart != null ? ' • يفتح ' + fmtTime(st.nextStart) : '') + '</span>';
 
-    var info = [];
-    if (p.type === 'clinic') {
-      if (p.price) info.push([
-        ic('money'),
-        'سعر الكشف',
-        p.discount && p.priceAfter ? ar(p.priceAfter) + ' جنيه' : ar(p.price) + ' جنيه',
-        p.discount && p.priceAfter
-          ? discTag(p) + ' — قبل الخصم ' + ar(p.price) + ' جنيه'
-          : ''
-      ]);
-      if (p.price) info.push([ic('repeat'), 'الإعادة', p.revisitFree ? 'مجانًا' : (p.price ? ar(p.discount && p.priceAfter ? p.priceAfter : p.price) + ' جنيه' : 'مش متاح'), p.revisitFree ? 'لمدة أسبوع من أول زيارة' : (p.discount && p.priceAfter ? 'بدل ' + ar(p.price) + ' جنيه' : '')]);
-      if (p.homeVisit != null) info.push([ic('house'), 'زيارة البيت', p.homeVisit ? 'متاحة' : 'غير متاحة', '']);
-      if (p.emergency) info.push([ic('alert'), 'طوارئ', 'أيوه', 'بيستقبل حالات طوارئ']);
-    } else if (p.type === 'pharmacy') {
-      info.push([ic('truck'), 'التوصيل', p.delivery24 ? '٢٤ ساعة' : 'في مواعيد العمل', p.delivery24 ? 'بيوصل في أي وقت' : '']);
-    } else {
-      info.push([ic('flask'), 'نوع المعمل', (p.kinds || []).join(' و'), '']);
-      if (p.price) {
-        info.push([
-          ic('money'),
-          'سعر التحليل',
-          p.discount && p.priceAfter ? ar(p.priceAfter) + ' جنيه' : ar(p.price) + ' جنيه',
-          p.discount && p.priceAfter
-            ? discTag(p) + ' — قبل الخصم ' + ar(p.price) + ' جنيه'
-            : ''
-        ]);
+    var specIcon = p.type === 'clinic' ? (p.spec === 'asnan' ? 'tooth' : p.spec === 'atfal' ? 'baby' : 'stetho') : p.type === 'pharmacy' ? 'pill' : p.type === 'radiology' ? 'scan' : 'flask';
+    var specLine = p.type === 'clinic' ? p.specialty || 'عيادة' : p.type === 'pharmacy' ? 'صيدلية' : (p.kinds || []).join(' و ') || (p.type === 'radiology' ? 'مركز أشعة' : 'معمل تحاليل');
+
+    var meta =
+      '<div class="pd-meta">' +
+      '<span>' + ic('pin') + esc(p.area ? 'دمياط - ' + p.area : p.address || 'دمياط') + '</span>' +
+      (p.rating ? '<span>★ ' + ar(p.rating.toFixed(1)) + (p.reviews ? ' (' + ar(p.reviews) + ' تقييم)' : '') + '</span>' : '') +
+      '</div>';
+
+    var priceLabel = p.priceLabel || (p.type === 'pharmacy' ? 'السعر' : p.type === 'clinic' ? 'سعر الكشف' : 'سعر التحليل');
+    var dbox = '';
+    if (p.price) {
+      if (p.discount && p.priceAfter) {
+        var saving = Number(p.price) - Number(p.priceAfter);
+        dbox =
+          '<div class="dbox">' +
+          '<div class="dbox-h">' + ic('money') + ' خصم خاص من ' + (p.type === 'clinic' ? 'العيادة' : 'المكان') + '</div>' +
+          '<div class="dbox-row"><span>' + esc(priceLabel) + '</span><span class="dbox-val"><s>' + ar(p.price) + ' ج</s></span></div>' +
+          '<div class="dbox-row"><span>الخصم</span><span class="dbox-val green">- ' + ar(saving) + ' ج</span></div>' +
+          '<div class="dbox-total"><span>هتدفع</span><span>' + ar(p.priceAfter) + ' ج</span></div>' +
+          '<p class="muted small" style="margin:8px 0 0;font-weight:700">' + esc(discTag(p)) + ' — الخصم بيتحسب بعد الكشف.</p>' +
+          '</div>';
+      } else {
+        dbox =
+          '<div class="dbox">' +
+          '<div class="dbox-h">' + ic('money') + ' السعر</div>' +
+          '<div class="dbox-total" style="border:0;margin:0;padding:0"><span>' + esc(priceLabel) + '</span><span>' + ar(p.price) + ' ج</span></div>' +
+          '</div>';
       }
-      info.push([ic('clock'), 'مدة النتيجة', p.resultTime || '—', '']);
-      if (p.homeVisit != null) info.push([ic('house'), 'سحب من البيت', p.homeVisit ? 'متاح' : 'غير متاح', '']);
     }
-    info.push([ic('pin'), 'العنوان', p.address || 'العنوان مش متاح', p.address ? p.area : '']);
-    info.push([ic('phone'), 'التليفون', p.phone || 'الرقم مش متاح', '']);
+
+    var acts =
+      '<div class="pd-actions">' +
+      (p.type === 'clinic'
+        ? '<button class="btn btn-primary" data-act="book" data-id="' + p.id + '">' + ic('calendar') + ' احجز دورك وخد خصمك</button>'
+        : waBtn(p, bookMsg(p), 'btn-primary', p.type === 'pharmacy' ? 'اطلب واتساب' : 'كلّمنا واتساب')) +
+      '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل بالمكان</a>' +
+      '</div>';
+
+    var hours = p.hoursUnknown
+      ? '<h3 class="sec">المواعيد</h3><div class="card"><p class="hours-unknown">مواعيد المكان مش معلنة عندنا لسه — اتصل قبل ما تروح.</p></div>'
+      : '<h3 class="sec">مواعيد العمل</h3><div class="card"><table class="hours"><tbody>' + hoursRows(p) + '</tbody></table>' +
+        '<p class="muted small" style="margin:10px 0 0">مواعيد معلنة من المكان، بتوقيت القاهرة، و«فاتح دلوقتي» بيتحسب منها.</p></div>';
+
+    var about = p.notes ? '<h3 class="sec">عن المكان</h3><div class="card"><p style="margin:0;font-weight:600;line-height:1.8">' + esc(p.notes) + '</p></div>' : '';
 
     var tests = '';
     if (p.type === 'lab' && p.tests && p.tests.length) {
       tests =
-        '<h3 class="card-h">أسعار التحاليل الأساسية</h3><div class="card"><ul class="prices">' +
-        p.tests
-          .map(function (t) {
-            return '<li><span>' + esc(t.name) + '</span><b>' + ar(t.price) + ' ج</b></li>';
-          })
-          .join('') +
+        '<h3 class="sec">أسعار التحاليل</h3><div class="card"><ul class="prices">' +
+        p.tests.map(function (t) {
+          return '<li><span>' + esc(t.name) + '</span><b>' + ar(t.price) + ' ج</b></li>';
+        }).join('') +
         '</ul></div>';
     }
 
-    var reviews;
-    if (p.rating) {
-      var full = Math.round(p.rating);
-      reviews =
-        '<div class="card"><div class="rating-big" style="color:#f59e0b;font-size:24px">' +
-        '★'.repeat(full) + '<span style="color:#d1d5db">' + '★'.repeat(5 - full) + '</span>' +
-        ' <span style="color:#111827;font-size:18px;font-weight:800">' + ar(p.rating.toFixed(1)) + '</span></div>' +
-        '<p class="muted small" style="margin:4px 0 0">' + ar(p.reviews || 0) + ' تقييم</p>' +
-        (myRating ? '<p class="muted small" style="margin:6px 0 0">تقييمك: ' + '★'.repeat(myRating) + '</p>' : '') +
-        '</div>';
-    } else if (myRating) {
-      reviews =
-        '<div class="card"><p style="margin:0 0 4px">تقييمك</p><div style="color:#f59e0b;font-size:22px">' +
-        '★'.repeat(myRating) + '<span style="color:#d1d5db">' + '★'.repeat(5 - myRating) + '</span></div>' +
-        '<p class="muted small" style="margin:4px 0 0">تقييمك محفوظ على جهازك.</p></div>';
-    } else {
-      reviews =
-        '<div class="card" style="text-align:center"><p class="muted" style="margin:0">لسه مفيش تقييمات</p>' +
-        '<p class="muted small" style="margin:2px 0 0">كن أول واحد يقيّم بعد ما تزوره.</p></div>';
-    }
+    var reviews = p.rating
+      ? '<div class="card"><b style="font-size:20px">★ ' + ar(p.rating.toFixed(1)) + '</b> <span class="muted small">' + ar(p.reviews || 0) + ' تقييم</span></div>'
+      : '<div class="card"><p class="muted" style="margin:0;font-weight:700">لسه مفيش تقييمات</p></div>';
 
     return (
-      '<div class="photo">' +
-      (p.photo
-        ? '<img class="photo-img" src="' + esc(p.photo) + '" alt="" onerror="this.remove()">'
-        : '<span>' + ic(p.icon) + '</span>') +
+      '<div class="place-photo">' +
+      (p.photo ? '<img src="' + esc(p.photo) + '" alt="" onerror="this.remove()">' : '<span>' + esc(initialsOf(p.name)) + '</span>') +
       '</div>' +
-      '<h2 class="place-title">' + esc(p.name) + '</h2>' +
-      '<p class="place-sub" style="margin:0 2px 4px">' + esc(subtitle(p)) + '</p>' +
-      (p.type === 'clinic'
-        ? (p.hoursUnknown
-            ? '<a class="btn btn-primary btn-block" href="' + callLink(p) + '">' + ic('phone') + ' اتصل بالعيادة</a>'
-            : '<button class="btn btn-primary btn-block" data-act="book" data-id="' + p.id + '">' + ic('calendar') + ' احجز دورك</button>')
-        : (p.hoursUnknown
-            ? '<a class="btn btn-primary btn-block" href="' + callLink(p) + '">' + ic('phone') + ' اتصل بالمكان</a>'
-            : waBtn(p, bookMsg(p), 'btn-primary btn-block', 'واتساب'))) +
-      '<div class="actions">' +
-      (p.hoursUnknown ? '' :
-      '<a class="btn ' + (p.type === 'clinic' ? 'btn-outline' : 'btn-primary') + '" href="' + callLink(p) + '">' + ic('phone') + ' ' + (p.type === 'clinic' ? 'اتصل بالعيادة' : 'اتصل بالمكان') + '</a>') +
-      '<a class="btn btn-outline" href="' + mapLink(p) + '" target="_blank" rel="noopener">' + ic('pin') + ' الخريطة</a>' +
-      '</div>' +
-      bar +
-      '<h3 class="card-h">معلومات</h3>' +
-      '<div class="card"><ul class="info">' +
-      info
-        .map(function (r) {
-          return (
-            '<li><span class="ic">' + r[0] + '</span><span class="v">' + esc(r[2]) +
-            (r[3] ? '<small>' + esc(r[3]) + '</small>' : '') +
-            '</span></li>'
-          );
-        })
-        .join('') +
-      '</ul></div>' +
-      (p.hoursUnknown
-        ? '<h3 class="card-h">المواعيد</h3>' +
-          '<div class="card"><p class="hours-unknown">مواعيد المكان مش معلنة عندنا لسه — اتصل قبل ما تروح.</p>' +
-          '<a class="btn btn-primary btn-block" href="' + callLink(p) + '" style="margin-top:10px">' + ic('phone') + ' اتصل بالمكان</a></div>'
-        : '<h3 class="card-h">مواعيد معلنة</h3>' +
-          '<div class="card"><table class="hours"><tbody>' + hoursRows(p) + '</tbody></table>' +
-          '<p class="muted small" style="margin:10px 0 0">مواعيد معلنة من المكان، بتوقيت القاهرة، و«فاتح دلوقتي» بيتحسب منها.</p></div>') +
+      '<h2 class="pd-name">' + esc(p.name) + '</h2>' +
+      '<div class="pd-spec">' + ic(specIcon) + esc(specLine) + '</div>' +
+      '<div class="pd-pill">' + pill + '</div>' +
+      meta +
+      dbox +
+      acts +
+      hours +
+      about +
       tests +
-      '<h3 class="card-h">تقييمات</h3>' +
-      reviews +
-      '<div class="actions" style="margin-top:14px">' +
-      '<button class="btn btn-outline gray" data-act="report" data-id="' + p.id + '">' + ic('flag') + ' بلغ إن المعلومة غلط</button>' +
-      '<button class="btn btn-outline" data-act="rate" data-id="' + p.id + '">' + ic('star') + ' قيّم الدكتور ده</button>' +
+      '<h3 class="sec">تقييمات</h3>' + reviews +
+      '<div class="actions" style="margin:14px 12px">' +
+      '<a class="btn btn-outline" href="' + mapLink(p) + '" target="_blank" rel="noopener">' + ic('pin') + ' الخريطة</a>' +
+      '<button class="btn btn-outline gray" data-act="report" data-id="' + p.id + '">' + ic('flag') + ' بلغ عن خطأ</button>' +
       '</div>' +
-      '<p class="muted small" style="text-align:center;margin:16px 0 6px">آخر تحديث للبيانات: ' + esc(state.updated || '—') + '</p>'
+      '<p class="muted small" style="text-align:center;margin:8px 0 6px">آخر تحديث للبيانات: ' + esc(state.updated || '—') + '</p>' +
+      '<input type="hidden" id="placeBack" value="' + back + '">'
     );
   }
 
@@ -744,30 +819,27 @@
   /* ---------- الحساب ---------- */
 
   function viewAccount() {
-    var ratings = store('mf-ratings') || {};
-    var reports = store('mf-reports') || [];
+    var myName = 'محمد سعد';
+    var myPhone = '01069266865';
     var adds = store('mf-adds') || [];
     return (
-      '<p class="page-sub">إعداداتك وبياناتك على الجهاز</p>' +
-      '<div class="card">' +
-      '<b style="font-size:19px">عندك عيادة أو صيدلية أو معمل؟</b>' +
-      '<p class="muted small" style="margin:2px 0 10px">سجّل مكانك عشان يظهر في التطبيق للناس في دمياط.</p>' +
-      '<button class="btn btn-primary" data-act="add-place">' + ic('plus') + ' أضف مكان</button>' +
+      '<div class="profile">' +
+      '<span class="profile-av">م</span>' +
+      '<span><b>' + myName + '</b><small dir="ltr">' + myPhone + '</small></span>' +
       '</div>' +
-      '<div class="card" style="margin-top:12px"><ul class="info">' +
-      '<li><span class="ic">' + ic('star') + '</span><span class="v">تقييماتك<small>' + (Object.keys(ratings).length ? ar(Object.keys(ratings).length) + ' مكان' : 'لسه مقيّمتش حاجة') + '</small></span></li>' +
-      '<li><span class="ic">' + ic('flag') + '</span><span class="v">بلاغاتك<small>' + (reports.length ? ar(reports.length) + ' بلاغ' : 'مفيش بلاغات') + '</small></span></li>' +
-      '<li><span class="ic">' + ic('note') + '</span><span class="v">أماكن أضفتها<small>' + (adds.length ? ar(adds.length) + ' مكان' : 'لسه مفيش') + '</small></span></li>' +
-      '</ul></div>' +
-      '<h2 class="sec">عن التطبيق</h2>' +
-      '<div class="card"><ul class="info">' +
-      '<li><span class="ic">' + ic('box') + '</span><span class="v">النسخة<small>محدثة ' + ar(state.version || '1') + '</small></span></li>' +
-      '<li><span class="ic">' + ic('calendar') + '</span><span class="v">آخر تحديث للبيانات<small>' + esc(state.updated || '—') + '</small></span></li>' +
-      '<li><span class="ic">' + ic('offline') + '</span><span class="v">من غير إنترنت<small>التطبيق بيفتح ويشتغل بعد أول فتحة</small></span></li>' +
-      '</ul>' +
-      '<button class="btn btn-outline" data-act="install" style="margin-top:12px">' + ic('download') + ' ثبّت التطبيق على الشاشة</button>' +
+      '<div class="rows">' +
+      '<a class="row" href="#/add"><span class="ric">' + ic('plus') + '</span><span class="rv">أضف مكانك<small>سجّل عيادتك أو صيدليتك مجانًا</small></span><span class="chev">‹</span></a>' +
+      '<a class="row" href="#/bookings"><span class="ric">' + ic('calendar') + '</span><span class="rv">حجوزاتي<small>' + (adds.length ? ar(adds.length) + ' طلب إضافة' : 'مفيش حجوزات لسه') + '</small></span><span class="chev">‹</span></a>' +
+      '<a class="row" href="#/emergency"><span class="ric" style="background:#fdeaea;color:#dc2626">' + ic('ambulance') + '</span><span class="rv">طوارئ 123<small>خدمة 24 ساعة</small></span><span class="chev">‹</span></a>' +
       '</div>' +
-      '<p class="demo">«مين فاتح؟» — دليلك الصحي في دمياط. تعرف في ثانية مين الدكتور والصيدلية الفاتحين دلوقتي.</p>'
+      '<h3 class="sec">عن التطبيق</h3>' +
+      '<div class="rows">' +
+      '<div class="row"><span class="ric">' + ic('box') + '</span><span class="rv">النسخة<small>' + ar(state.version || '1') + '</small></span></div>' +
+      '<div class="row"><span class="ric">' + ic('calendar') + '</span><span class="rv">آخر تحديث للبيانات<small>' + esc(state.updated || '—') + '</small></span></div>' +
+      '<div class="row"><span class="ric">' + ic('offline') + '</span><span class="rv">من غير إنترنت<small>التطبيق بيفتح بعد أول فتحة</small></span></div>' +
+      '</div>' +
+      '<button class="btn btn-outline" data-act="install" style="width:calc(100% - 24px);margin:14px 12px;justify-content:center">' + ic('download') + ' ثبّت التطبيق على الشاشة</button>' +
+      '<p class="demo">«مين فاتح؟» — دليلك الصحي في دمياط.</p>'
     );
   }
 
@@ -931,18 +1003,124 @@
     );
   }
 
+  function viewBookings() {
+    return (
+      '<div class="soon-wrap">' +
+      '<div class="soon-ico">' + ic('calendar') + '</div>' +
+      '<b>مفيش حجوزات لسه</b>' +
+      '<p>لما تحجز دور عند دكتور من التطبيق، الحجز هيظهر هنا. دلوقتي تقدر تدور على مكان فاتح وتحجز على طول.</p>' +
+      '<a class="btn btn-primary" href="#/">اتفضل الأقسام</a>' +
+      '</div>'
+    );
+  }
+  function viewAddPlace() {
+    window._apPhotoData = '';
+    apDays = {};
+    DAY_LIST.forEach(function (d) {
+      apDays[d[0]] = true;
+    });
+    var dayChips = DAY_LIST.map(function (d) {
+      return '<button type="button" class="chip on" data-act="day-toggle" data-day="' + d[0] + '">' + d[1] + '</button>';
+    }).join('');
+    var opts = ['clinic', 'pharmacy', 'lab']
+      .map(function (t) {
+        return '<option value="' + t + '">' + TYPES[t].label + '</option>';
+      })
+      .join('');
+    function fld(icon, id, label, ph, extra) {
+      return (
+        '<div class="ap-field"><span class="fic">' + ic(icon) + '</span><span style="flex:1;min-width:0">' +
+        '<label for="' + id + '">' + label + '</label>' +
+        '<input id="' + id + '" ' + (extra || '') + ' placeholder="' + ph + '">' +
+        '</span></div>'
+      );
+    }
+    return (
+      '<div class="ap-head"><h1>سجّل عيادتك بلاش</h1><p>انضم دلوقتي وانت اللي بتحدد الخصم</p></div>' +
+      '<div class="ap-field"><span class="fic">' + ic('folder') + '</span><span style="flex:1;min-width:0">' +
+      '<label for="apType">النوع</label><select id="apType" style="width:100%;border:0;background:transparent;font:inherit;font-size:15.5px;padding:3px 0">' + opts + '</select></span></div>' +
+      fld('user', 'apName', 'اسم الدكتور', 'مثال: د/ أحمد محمد') +
+      fld('stetho', 'apSpec', 'التخصص', 'مثال: باطنة - أسنان - أطفال') +
+      fld('phone', 'apPhone', 'رقم الموبايل / واتساب', '01xxxxxxxxx', 'type="tel" inputmode="tel"') +
+      fld('pin', 'apAddr', 'العنوان', 'مثال: شارع الجلاء، بجوار مستشفى دمياط العام') +
+      '<div class="ap-two">' +
+      '<div class="ap-field"><span class="fic">' + ic('clock') + '</span><span style="flex:1;min-width:0"><label for="apOpen">بيفتح امتى؟</label><input id="apOpen" type="time" value="09:00"></span></div>' +
+      '<div class="ap-field"><span class="fic">' + ic('clock') + '</span><span style="flex:1;min-width:0"><label for="apClose">بيقفل امتى؟</label><input id="apClose" type="time" value="23:00"></span></div>' +
+      '</div>' +
+      fld('money', 'apPrice', 'سعر الكشف', 'مثال: 150 جنيه', 'type="number" inputmode="numeric"') +
+      fld('repeat', 'apDisc', 'الخصم اللي انت تحدده', 'مثال: 20% للطلاب') +
+      '<div class="ap-upload" id="apUp"><input id="apFile" type="file" accept="image/*" hidden>' +
+      ic('download') + '<span id="apUpTxt">اضغط لرفع صورة العيادة</span>' +
+      '<small>JPG أو PNG — أقصى حجم 5 ميجا</small></div>' +
+      '<input id="apPhoto" type="hidden"><input id="apNotes" type="hidden">' +
+      '<button class="ap-send" data-act="add-save">ابعت وسجّل بلاش</button>' +
+      '<p class="ap-note">' + ic('lock') + ' هنراجع بياناتك ونبلغك قبل ما تظهر في التطبيق</p>'
+    );
+  }
+  function bindAddPhoto() {
+    var up = $('#apUp');
+    var file = $('#apFile');
+    if (!up || !file) return;
+    up.addEventListener('click', function () {
+      file.click();
+    });
+    file.addEventListener('change', function () {
+      var f = file.files && file.files[0];
+      if (!f) return;
+      if (f.size > 5 * 1024 * 1024) {
+        toast('الصورة أكبر من 5 ميجا — اختار صورة أصغر');
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var max = 1000;
+          var w = img.width;
+          var h = img.height;
+          if (w > max || h > max) {
+            var k = Math.min(max / w, max / h);
+            w = Math.round(w * k);
+            h = Math.round(h * k);
+          }
+          var cv = document.createElement('canvas');
+          cv.width = w;
+          cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          var data = cv.toDataURL('image/jpeg', 0.72);
+          window._apPhotoData = data;
+          var hid = $('#apPhoto');
+          if (hid) hid.value = 'صورة مرفقة';
+          up.innerHTML = '<img src="' + data + '" alt="صورة العيادة"><small>اضغط لتغيير الصورة</small>';
+          up.appendChild(file);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(f);
+    });
+  }
+
   /* ---------- الراوتر ---------- */
 
   function setTopbar(kind, title, back) {
     var bar = $('#topbar');
     if (kind === 'home') {
+      bar.className = 'topbar';
       bar.innerHTML =
-        '<div class="hello"><h1>' + greeting() + '</h1><p class="city">' + ic('pin') + ' دمياط</p></div>' +
-        '<button class="bell" data-act="bell" aria-label="الإشعارات">' + ic('bell') + '</button>';
+        '<div class="tb-row">' +
+        '<a class="tb-city" href="#/">' + ic('pin') + ' دمياط</a>' +
+        '<div class="tb-actions">' +
+        '<button class="tb-btn" data-act="bell" aria-label="الإشعارات">' + ic('bell') + '</button>' +
+        '<a class="tb-btn" href="#/account" aria-label="حسابي">' + ic('user') + '</a>' +
+        '</div></div>';
     } else {
+      bar.className = 'topbar is-page';
       bar.innerHTML =
+        '<div class="tb-row">' +
         '<a class="back" href="' + (back || '#/') + '" aria-label="رجوع">‹</a>' +
-        '<h1 class="bar-title">' + esc(title) + '</h1><span class="bar-spacer"></span>';
+        '<h1 class="bar-title">' + esc(title) + '</h1>' +
+        '<span style="width:40px"></span>' +
+        '</div>';
     }
   }
 
@@ -981,43 +1159,65 @@
     var hash = location.hash || '#/';
     var app = $('#app');
     var view = 'home';
-    state.spec = null;
+    var sec = '';
+    var tb = ['page', 'مين فاتح؟', '#/'];
 
     if (hash.indexOf('#/place/') === 0) {
-      app.innerHTML = viewPlace(hash.slice('#/place/'.length));
-      setTopbar('page', 'مين فاتح؟', '#/');
+      var pid = hash.slice('#/place/'.length);
+      var pp = findPlace(pid);
+      app.innerHTML = viewPlace(pid);
+      sec = pp ? pp.type : '';
+      tb = ['page', 'التفاصيل', pp ? (pp.type === 'pharmacy' ? '#/pharmacies' : pp.type === 'lab' ? '#/labs' : pp.type === 'radiology' ? '#/radiology' : '#/clinics') : '#/'];
       view = '';
     } else if (hash === '#/clinics') {
       app.innerHTML = viewList('clinic');
-      setTopbar('page', 'عيادات', '#/');
+      sec = 'clinic';
+      tb = ['page', 'العيادات في دمياط', '#/'];
       view = '';
     } else if (hash === '#/pharmacies') {
       app.innerHTML = viewList('pharmacy');
-      setTopbar('page', 'صيدليات', '#/');
+      sec = 'pharmacy';
+      tb = ['page', 'الصيدليات في دمياط', '#/'];
       view = '';
     } else if (hash === '#/labs') {
       app.innerHTML = viewList('lab');
-      setTopbar('page', 'معامل', '#/');
+      sec = 'lab';
+      tb = ['page', 'المعامل في دمياط', '#/'];
+      view = '';
+    } else if (hash === '#/radiology') {
+      app.innerHTML = viewList('radiology');
+      sec = 'radiology';
+      tb = ['page', 'مراكز الأشعة', '#/'];
       view = '';
     } else if (hash.indexOf('#/spec/') === 0) {
       app.innerHTML = viewSpec(hash.slice('#/spec/'.length));
-      setTopbar('page', 'تخصص', '#/clinics');
+      sec = 'clinic';
+      tb = ['page', 'تخصص', '#/clinics'];
       view = '';
     } else if (hash === '#/open') {
       app.innerHTML = viewOpen();
-      setTopbar('page', 'فاتحين دلوقتي', '#/');
+      tb = ['page', 'فاتحين دلوقتي', '#/'];
       view = '';
     } else if (hash === '#/emergency') {
       app.innerHTML = viewEmergency();
-      setTopbar('page', 'طوارئ', '#/');
+      tb = ['page', 'طوارئ', '#/'];
       view = 'emergency';
+    } else if (hash === '#/bookings') {
+      app.innerHTML = viewBookings();
+      tb = ['page', 'حجوزاتي', '#/'];
+      view = 'bookings';
+    } else if (hash === '#/add') {
+      app.innerHTML = viewAddPlace();
+      tb = ['page', 'أضف مكانك', '#/account'];
+      view = '';
+      bindAddPhoto();
     } else if (hash === '#/account') {
       app.innerHTML = viewAccount();
-      setTopbar('page', 'حسابي', '#/');
+      tb = ['page', 'حسابي', '#/'];
       view = 'account';
     } else if (hash === '#/search') {
       app.innerHTML = viewSearch();
-      setTopbar('page', 'بحث', '#/');
+      tb = ['page', 'بحث', '#/'];
       view = 'search';
       var box = $('#q2');
       if (box) {
@@ -1029,11 +1229,13 @@
       }
     } else {
       app.innerHTML = viewHome();
-      setTopbar('home');
+      tb = ['home'];
       view = 'home';
       bindSearch($('#q'));
     }
 
+    setTopbar(tb[0], tb[1], tb[2]);
+    document.body.dataset.sec = sec || '';
     document.querySelectorAll('.tab').forEach(function (t) {
       t.classList.toggle('active', view !== '' && t.getAttribute('data-view') === view);
     });
@@ -1088,7 +1290,7 @@
       return;
     }
     if (act === 'add-place') {
-      openAddPlace();
+      location.hash = '#/add';
       return;
     }
     if (act === 'day-toggle') {
@@ -1192,6 +1394,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
+            photoData: window._apPhotoData || '',
             name: rec.name,
             type: TYPES[rec.type] ? TYPES[rec.type].label : rec.type,
             spec: rec.spec,
@@ -1265,6 +1468,23 @@
     }
     if (act === 'toggle-open') {
       state.onlyOpen = !state.onlyOpen;
+      route();
+      return;
+    }
+    if (act === 'filter-all') {
+      state.specFilter = '';
+      state.onlyOpen = false;
+      route();
+      return;
+    }
+    if (act === 'filter-spec') {
+      var sk = el.getAttribute('data-spec');
+      state.specFilter = state.specFilter === sk ? '' : sk;
+      route();
+      return;
+    }
+    if (act === 'toggle-delivery') {
+      state.delivery = !state.delivery;
       route();
       return;
     }
