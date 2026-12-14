@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v41 · 2026-12-14 21:49';
+  var BUILD = 'v42 · 2026-12-14 21:51';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -1056,11 +1056,12 @@
             if (res && res.ok) {
               toast(paused ? 'اتشال من التطبيق' : 'رجع للتطبيق');
               if (typeof trySheet === 'function') {
-                setTimeout(function () {
-                  trySheet();
-                }, 300);
+                trySheet();
               }
-              loadPublished();
+              setTimeout(function () {
+                var pubSeg = document.querySelector('.rv-seg-b[data-seg="pub"]');
+                if (pubSeg) pubSeg.click();
+              }, 700);
             } else {
               toast((res && res.error) || 'حصلت مشكلة — جرب تاني');
               b.disabled = false;
