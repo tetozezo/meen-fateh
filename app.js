@@ -879,7 +879,7 @@
     );
   }
 
-  var APPS_URL = 'https://script.google.com/macros/s/AKfycby5AR8EgeoOu6hXfAYgeDMcNIn2iIwrGsW13DQ1_qL2qPcG0pqgUsht23_wcW4l0NMI9w/exec';
+  var APPS_URL = 'https://script.google.com/macros/s/AKfycbwoSgbppIZly4SnwQXQpNul5F6RGrafklyW4QUR6Ny07Bh2ZpwdHfyonF8esY9_hyVSOA/exec';
   var DAY_LIST = [['sat', 'السبت'], ['sun', 'الأحد'], ['mon', 'الاتنين'], ['tue', 'التلات'], ['wed', 'الأربع'], ['thu', 'الخميس'], ['fri', 'الجمعة']];
   var apDays = null;
 
