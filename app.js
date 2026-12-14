@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v38 · 2026-12-14 21:36';
+  var BUILD = 'v39 · 2026-12-14 21:37';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -857,6 +857,30 @@
     }
   }
 
+  function reviewFetch(params) {
+    var url = REVIEW_EXEC + '?k=' + encodeURIComponent(reviewKey()) + '&' + params + '&_=' + Date.now();
+    return fetch(url, { cache: 'no-store', redirect: 'follow' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text().then(function (t) {
+        var d;
+        try {
+          d = JSON.parse(t);
+        } catch (e) {
+          throw new Error('رد غير متوقع');
+        }
+        return d;
+      });
+    });
+  }
+
+  function reviewApi(params) {
+    return reviewFetch(params).catch(function (e1) {
+      return reviewJsonp(params).catch(function (e2) {
+        throw new Error((e1 && e1.message ? e1.message : 'fetch') + ' / ' + (e2 && e2.message ? e2.message : 'jsonp'));
+      });
+    });
+  }
+
   function reviewJsonp(params) {
     return new Promise(function (resolve, reject) {
       var name = 'mf_cb_' + ++REVIEW_SEQ;
@@ -930,7 +954,7 @@
   function loadReview() {
     var list = $('#rvList');
     if (!list) return;
-    reviewJsonp('api=list')
+    reviewApi('api=list')
       .then(function (data) {
         if (!data || data.ok === false) {
           list.innerHTML = '<p class="empty">' + esc((data && data.error) || 'مش قادرين نجيب الطلبات دلوقتي') + '</p>';
@@ -943,8 +967,12 @@
         }
         list.innerHTML = items.map(reviewCard).join('');
       })
-      .catch(function () {
-        list.innerHTML = '<p class="empty">مش قادرين نوصل للطلبات — اتأكد من النت وجرب تاني</p>';
+      .catch(function (err) {
+        list.innerHTML = '<p class="empty">مش قادرين نجيب الطلبات (' + esc(err && err.message ? err.message : 'خطأ') + ') — اضغط هنا للمحاولة تاني</p>';
+        list.onclick = function () {
+          list.onclick = null;
+          loadReview();
+        };
       });
   }
 
@@ -961,7 +989,7 @@
       var btns = card ? card.querySelectorAll('button') : [];
       for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
       b.textContent = act === 'rv-approve' ? 'جاري النشر…' : 'جاري الرفض…';
-      reviewJsonp('api=decide&action=' + (act === 'rv-approve' ? 'approve' : 'reject') + '&row=' + encodeURIComponent(row))
+      reviewApi('api=decide&action=' + (act === 'rv-approve' ? 'approve' : 'reject') + '&row=' + encodeURIComponent(row))
         .then(function (res) {
           if (res && res.ok) {
             toast(act === 'rv-approve' ? 'تم النشر' : 'تم الرفض');
@@ -973,8 +1001,8 @@
             b.textContent = act === 'rv-approve' ? 'موافق — ينشر' : 'رفض';
           }
         })
-        .catch(function () {
-          toast('مش قادرين نوصل للسيرفر — جرب تاني');
+        .catch(function (err) {
+          toast('مش قادرين نوصل للسيرفر (' + (err && err.message ? err.message : 'خطأ') + ')');
           for (var j = 0; j < btns.length; j++) btns[j].disabled = false;
           b.textContent = act === 'rv-approve' ? 'موافق — ينشر' : 'رفض';
         });
