@@ -1016,9 +1016,6 @@
   function viewAddPlace() {
     window._apPhotoData = '';
     apDays = {};
-    DAY_LIST.forEach(function (d) {
-      apDays[d[0]] = true;
-    });
     var dayChips = DAY_LIST.map(function (d) {
       return '<button type="button" class="chip on" data-act="day-toggle" data-day="' + d[0] + '">' + d[1] + '</button>';
     }).join('');
