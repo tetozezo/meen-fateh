@@ -693,6 +693,13 @@ h3 {
   padding: 9px 0;
   text-align: left;
   font-weight: 700;
+  white-space: normal;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hours td .nw {
   white-space: nowrap;
 }
 
@@ -2520,4 +2527,21 @@ body{padding-bottom:calc(104px + 1.6em)}
 
 .hours tr.offrow th {
   flex: 1 1 100%;
+}
+
+/* منع تقطيع كلام التابات على الخط الكبير */
+.tabbar .tab span,
+.tabbar .tab {
+  white-space: nowrap;
+}
+
+.tabbar {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.tabbar::-webkit-scrollbar {
+  display: none;
 }
