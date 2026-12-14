@@ -2507,3 +2507,17 @@ body{padding-bottom:calc(104px + 1.6em)}
   height: 18px;
   flex: none;
 }
+
+/* الأزرار تحت بعض لما مفيش مكان جنب بعض */
+.acts-stack {
+  flex-direction: column;
+}
+
+.acts-stack .btn {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.hours tr.offrow th {
+  flex: 1 1 100%;
+}

@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v33 · 2026-12-14 21:26';
+  var BUILD = 'v34 · 2026-12-14 21:25';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -679,7 +679,7 @@
     if (closedGroup) {
       var label =
         openGroups.length === 1 && closedGroup.days.length > 2 ? 'باقي الأيام' : names(closedGroup.days);
-      rows.push('<tr><th class="off">' + label + '</th><td class="off">قافل</td></tr>');
+      rows.push('<tr class="offrow"><th class="off">' + label + ': قافل</th></tr>');
     }
     return rows.join('');
   }
@@ -780,7 +780,7 @@
       hours +
       about +
       tests +
-      '<div class="actions" style="margin:14px 12px">' +
+      '<div class="actions acts-stack" style="margin:14px 12px">' +
       '<a class="btn btn-outline" href="' + mapLink(p) + '" target="_blank" rel="noopener">' + ic('pin') + ' افتح الخريطة</a>' +
       '<button class="btn btn-outline gray" data-act="report" data-id="' + p.id + '">' + ic('flag') + ' بلغ عن خطأ</button>' +
       '</div>' +
