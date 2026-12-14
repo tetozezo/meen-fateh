@@ -2536,10 +2536,18 @@ body{padding-bottom:calc(104px + 1.6em)}
 }
 
 .tabbar {
+  display: flex;
+  grid-template-columns: none;
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
+}
+
+.tabbar .tab {
+  flex: 1 0 auto;
+  padding-left: 6px;
+  padding-right: 6px;
 }
 
 .tabbar::-webkit-scrollbar {

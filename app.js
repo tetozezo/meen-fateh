@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v35 · 2026-12-14 21:26';
+  var BUILD = 'v36 · 2026-12-14 21:28';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -673,7 +673,11 @@
       var isToday = g.days.indexOf(todayKey) > -1;
       rows.push(
         '<tr class="' + (isToday ? 'today' : '') + '"><th>' + names(g.days) + '</th><td>' +
-        g.sessions.map(function (x) { return '<span class="nw">' + fmt(x) + '</span>'; }).join('، ') + '</td></tr>'
+        g.sessions
+          .map(function (x) {
+            return '<span class="nw">' + fmt(x).replace(/ — /g, '</span> — <span class="nw">') + '</span>';
+          })
+          .join('، ') + '</td></tr>'
       );
     });
     if (closedGroup) {
