@@ -430,12 +430,16 @@ h3 {
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
 }
 
 .actions .btn {
-  flex: 1;
+  flex: 1 1 150px;
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.25;
 }
 
 .btn {
@@ -656,11 +660,19 @@ h3 {
 
 .hours {
   width: 100%;
-  border-collapse: collapse;
+  display: block;
   font-size: 16px;
 }
 
+.hours tbody {
+  display: block;
+}
+
 .hours tr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
   border-bottom: 1px solid #ebedf0;
 }
 
@@ -673,6 +685,8 @@ h3 {
   font-weight: 700;
   padding: 9px 0;
   vertical-align: top;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .hours td {

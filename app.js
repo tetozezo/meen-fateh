@@ -683,6 +683,11 @@
     return rows.join('');
   }
 
+  function updText(v) {
+    var t = v || '—';
+    return esc(t).replace(/([0-9\u0660-\u0669])\s+([\u0645\u0635])/g, '$1&nbsp;$2');
+  }
+
   function viewPlace(id) {
     var p = findPlace(id);
     if (!p) return '<p class="empty">المكان ده مش موجود.</p>';
@@ -778,7 +783,7 @@
       '<a class="btn btn-outline" href="' + mapLink(p) + '" target="_blank" rel="noopener">' + ic('pin') + ' افتح الخريطة</a>' +
       '<button class="btn btn-outline gray" data-act="report" data-id="' + p.id + '">' + ic('flag') + ' بلغ عن خطأ</button>' +
       '</div>' +
-      '<p class="muted small" style="text-align:center;margin:8px 0 6px">آخر تحديث للبيانات: ' + esc(state.updated || '—') + '</p>' +
+      '<p class="muted small" style="text-align:center;margin:8px 0 6px">آخر تحديث للبيانات: ' + updText(state.updated) + '</p>' +
       '<input type="hidden" id="placeBack" value="' + back + '">'
     );
   }
@@ -852,7 +857,7 @@
       '<h3 class="sec">عن التطبيق</h3>' +
       '<div class="rows">' +
       '<div class="row"><span class="ric">' + ic('box') + '</span><span class="rv">النسخة<small>' + ar(state.version || '1') + '</small></span></div>' +
-      '<div class="row"><span class="ric">' + ic('calendar') + '</span><span class="rv">آخر تحديث للبيانات<small>' + esc(state.updated || '—') + '</small></span></div>' +
+      '<div class="row"><span class="ric">' + ic('calendar') + '</span><span class="rv">آخر تحديث للبيانات<small>' + updText(state.updated) + '</small></span></div>' +
       '<div class="row"><span class="ric">' + ic('offline') + '</span><span class="rv">من غير إنترنت<small>التطبيق بيفتح بعد أول فتحة</small></span></div>' +
       '</div>' +
       '<button class="btn btn-outline" data-act="install" style="width:calc(100% - 24px);margin:14px 12px;justify-content:center">' + ic('download') + ' ثبّت التطبيق على الشاشة</button>' +
