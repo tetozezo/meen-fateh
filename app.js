@@ -494,7 +494,7 @@
 
     return (
       '<div class="hero"><div class="hero-card">' +
-      '<h1>مين فاتح في دمياط؟</h1>' +
+      '<div class="hero-logo"><img src="logo-full.png" alt="مين فاتح؟ في دمياط" /></div>' +
       '<p>اعرف مين فاتح دلوقتي واحجز وخد خصمك</p>' +
       '</div></div>' +
       staleNote() +
@@ -842,7 +842,7 @@
     var adds = store('mf-adds') || [];
     return (
       '<div class="profile">' +
-      '<span class="profile-av">م</span>' +
+      '<span class="profile-av"><img src="icon-192.png" alt="مين فاتح؟" /></span>' +
       '<span><b>' + myName + '</b><small dir="ltr">' + myPhone + '</small></span>' +
       '</div>' +
       '<div class="rows">' +
