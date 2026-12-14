@@ -1065,7 +1065,7 @@
       fld('repeat', 'apDisc', 'الخصم اللي انت تحدده', 'مثال: 20% للطلاب') +
       '<label class="ap-upload" id="apUp" for="apFile"><input id="apFile" class="ap-file" type="file" accept="image/*">' +
       ic('download') + '<span id="apUpTxt">اضغط لرفع صورة العيادة</span>' +
-      '<small>JPG أو PNG — أقصى حجم 5 ميجا</small></label>' +
+      '<small>JPG أو PNG — أقصى حجم 20 ميجا</small></label>' +
       '<input id="apPhoto" type="hidden"><input id="apNotes" type="hidden">' +
       '<button class="ap-send" data-act="add-save">ابعت وسجّل بلاش</button>' +
       '<p class="ap-note">' + ic('lock') + ' هنراجع بياناتك ونبلغك قبل ما تظهر في التطبيق</p>'
@@ -1079,10 +1079,12 @@
     file.addEventListener('change', function () {
       var f = file.files && file.files[0];
       if (!f) return;
-      if (f.size > 5 * 1024 * 1024) {
-        toast('الصورة أكبر من 5 ميجا — اختار صورة أصغر');
+      if (f.size > 20 * 1024 * 1024) {
+        toast('الصورة كبيرة أوي (أكبر من 20 ميجا) — اختار صورة أصغر');
         return;
       }
+      var upTxt = $('#apUpTxt');
+      if (upTxt) upTxt.textContent = 'جاري تجهيز الصورة…';
       var reader = new FileReader();
       reader.onload = function () {
         var img = new Image();
@@ -1100,6 +1102,11 @@
           cv.height = h;
           cv.getContext('2d').drawImage(img, 0, 0, w, h);
           var data = cv.toDataURL('image/jpeg', 0.72);
+          if (!data || data.length < 500) {
+            toast('مقدرناش نقرا الصورة — جرّب صورة تانية من الكاميرا أو المعرض');
+            if (upTxt) upTxt.textContent = 'اضغط لرفع صورة العيادة';
+            return;
+          }
           window._apPhotoData = data;
           var hid = $('#apPhoto');
           if (hid) hid.value = 'صورة مرفقة';
