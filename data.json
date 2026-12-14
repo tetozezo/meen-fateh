@@ -1,8 +1,8 @@
 {
   "app": "مين فاتح؟ — دمياط",
-  "demo": true,
+  "demo": false,
   "version": "١",
-  "updated": "2026-12-13",
+  "updated": "14/12/2026",
   "sheet": {
     "id": "1Yi4d0UMTq3NlVDOAAKCjI93IEp4XjRks9xxYsfnZiU0",
     "gids": {
@@ -60,954 +60,1157 @@
   ],
   "places": [
     {
-      "id": "clinic-1",
+      "id": "sheet-clinic-2",
       "type": "clinic",
-      "name": "د. أحمد منصور",
-      "spec": "internal",
+      "name": "محمد سعد",
       "specialty": "باطنة",
-      "emergency": true,
-      "area": "وسط دمياط",
-      "address": "شارع الجيش، الدور التاني، فوق صيدلية النور",
-      "phone": "01000000001",
-      "whatsapp": "201000000001",
-      "price": 100,
-      "revisitFree": true,
-      "homeVisit": false,
-      "photo": "photo-clinic-1.jpg",
+      "spec": "internal",
+      "emergency": false,
+      "area": "",
+      "address": "",
+      "phone": "01069266865",
+      "whatsapp": "201069266865",
+      "price": 250,
+      "priceLabel": "الكشف",
+      "discount": 30,
+      "discountUnit": "egp",
+      "priceAfter": 220,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "revisitFree": false,
+      "homeVisit": null,
+      "photo": "",
       "icon": "stetho",
-      "lat": 31.4191,
-      "lng": 31.8142,
+      "mapLink": "",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": false,
       "hours": {
-        "sat": [
-          [
-            "16:00",
-            "23:00"
-          ]
-        ],
         "sun": [
-          [
-            "16:00",
-            "23:00"
-          ]
-        ],
-        "mon": [
-          [
-            "16:00",
-            "23:00"
-          ]
-        ],
-        "tue": [
-          [
-            "16:00",
-            "23:00"
-          ]
-        ],
-        "wed": [
-          [
-            "16:00",
-            "23:00"
-          ]
-        ],
-        "thu": [
-          [
-            "16:00",
-            "23:00"
-          ]
-        ],
-        "fri": [
           [
             "14:00",
-            "23:00"
-          ]
-        ]
-      },
-      "priceLabel": "الكشف",
-      "discount": 10,
-      "priceAfter": 90
-    },
-    {
-      "id": "clinic-2",
-      "type": "clinic",
-      "name": "د. كريم عبد العال",
-      "spec": "kids",
-      "specialty": "أطفال",
-      "emergency": false,
-      "area": "الأعصر",
-      "address": "شارع المستشفى العام، الدور الأول",
-      "phone": "01000000002",
-      "whatsapp": "201000000002",
-      "price": 80,
-      "revisitFree": true,
-      "homeVisit": true,
-      "photo": "photo-clinic-2.jpg",
-      "icon": "baby",
-      "lat": 31.4128,
-      "lng": 31.8075,
-      "hours": {
-        "sat": [
-          [
-            "10:00",
-            "14:00"
-          ]
-        ],
-        "sun": [
-          [
-            "10:00",
-            "14:00"
-          ],
-          [
-            "17:00",
-            "21:00"
+            "01:00"
           ]
         ],
         "mon": [
-          [
-            "10:00",
-            "14:00"
-          ],
-          [
-            "17:00",
-            "21:00"
-          ]
-        ],
-        "tue": [
-          [
-            "10:00",
-            "14:00"
-          ],
-          [
-            "17:00",
-            "21:00"
-          ]
-        ],
-        "wed": [
-          [
-            "10:00",
-            "14:00"
-          ],
-          [
-            "17:00",
-            "21:00"
-          ]
-        ],
-        "thu": [
-          [
-            "10:00",
-            "14:00"
-          ],
-          [
-            "17:00",
-            "21:00"
-          ]
-        ],
-        "fri": []
-      }
-    },
-    {
-      "id": "clinic-3",
-      "type": "clinic",
-      "name": "د. محمود الشربيني",
-      "spec": "ortho",
-      "specialty": "عظام",
-      "emergency": true,
-      "area": "شارع الجيش",
-      "address": "برج النيل، الدور الرابع، شقة ١٢",
-      "phone": "01000000003",
-      "whatsapp": "201000000003",
-      "price": 150,
-      "revisitFree": false,
-      "homeVisit": false,
-      "photo": "photo-clinic-3.jpg",
-      "icon": "bone",
-      "lat": 31.4212,
-      "lng": 31.8106,
-      "hours": {
-        "sat": [
-          [
-            "17:00",
-            "23:30"
-          ]
-        ],
-        "sun": [
-          [
-            "17:00",
-            "23:30"
-          ]
-        ],
-        "mon": [
-          [
-            "17:00",
-            "23:30"
-          ]
-        ],
-        "tue": [
-          [
-            "17:00",
-            "23:30"
-          ]
-        ],
-        "wed": [
-          [
-            "17:00",
-            "23:30"
-          ]
-        ],
-        "thu": [
-          [
-            "17:00",
-            "23:30"
-          ]
-        ],
-        "fri": []
-      },
-      "priceLabel": "الكشف",
-      "discount": 15,
-      "priceAfter": 128
-    },
-    {
-      "id": "clinic-4",
-      "type": "clinic",
-      "name": "د. سامي الغزالي",
-      "spec": "heart",
-      "specialty": "قلب وأوعية دموية",
-      "emergency": true,
-      "area": "باب الحرس",
-      "address": "شارع عبد السلام الشاذلي، الدور الأرضي",
-      "phone": "01000000004",
-      "whatsapp": "201000000004",
-      "price": 200,
-      "revisitFree": true,
-      "homeVisit": false,
-      "photo": "photo-clinic-4.jpg",
-      "icon": "heart",
-      "lat": 31.4245,
-      "lng": 31.8189,
-      "hours": {
-        "sat": [
-          [
-            "20:00",
-            "02:00"
-          ]
-        ],
-        "sun": [
-          [
-            "20:00",
-            "02:00"
-          ]
-        ],
-        "mon": [
-          [
-            "20:00",
-            "02:00"
-          ]
-        ],
-        "tue": [
-          [
-            "20:00",
-            "02:00"
-          ]
-        ],
-        "wed": [
-          [
-            "20:00",
-            "02:00"
-          ]
-        ],
-        "thu": [
-          [
-            "20:00",
-            "02:00"
-          ]
-        ],
-        "fri": [
-          [
-            "20:00",
-            "02:00"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "clinic-5",
-      "type": "clinic",
-      "name": "د. هالة سعيد",
-      "spec": "derma",
-      "specialty": "جلدية",
-      "emergency": false,
-      "area": "الشعراء",
-      "address": "شارع الترعة، الدور التالت",
-      "phone": "01000000005",
-      "whatsapp": "201000000005",
-      "price": 120,
-      "revisitFree": false,
-      "homeVisit": false,
-      "photo": "photo-clinic-5.jpg",
-      "icon": "drop",
-      "lat": 31.4155,
-      "lng": 31.8213,
-      "hours": {
-        "sat": [],
-        "sun": [
-          [
-            "18:00",
-            "21:00"
-          ]
-        ],
-        "mon": [],
-        "tue": [
-          [
-            "18:00",
-            "21:00"
-          ]
-        ],
-        "wed": [],
-        "thu": [
-          [
-            "18:00",
-            "21:00"
-          ]
-        ],
-        "fri": []
-      }
-    },
-    {
-      "id": "clinic-6",
-      "type": "clinic",
-      "name": "د. مصطفى النجار",
-      "spec": "dental",
-      "specialty": "أسنان",
-      "emergency": false,
-      "area": "وسط دمياط",
-      "address": "ميدان الساعة، الدور الأول",
-      "phone": "01000000006",
-      "whatsapp": "201000000006",
-      "price": 100,
-      "revisitFree": false,
-      "homeVisit": false,
-      "photo": "photo-clinic-6.jpg",
-      "icon": "tooth",
-      "lat": 31.4176,
-      "lng": 31.8121,
-      "hours": {
-        "sat": [
-          [
-            "15:00",
-            "22:00"
-          ]
-        ],
-        "sun": [
-          [
-            "15:00",
-            "22:00"
-          ]
-        ],
-        "mon": [
-          [
-            "15:00",
-            "22:00"
-          ]
-        ],
-        "tue": [
-          [
-            "15:00",
-            "22:00"
-          ]
-        ],
-        "wed": [
-          [
-            "15:00",
-            "22:00"
-          ]
-        ],
-        "thu": [
-          [
-            "15:00",
-            "22:00"
-          ]
-        ],
-        "fri": [
-          [
-            "12:00",
-            "18:00"
-          ]
-        ]
-      },
-      "priceLabel": "الكشف",
-      "discount": 20,
-      "priceAfter": 80
-    },
-    {
-      "id": "clinic-7",
-      "type": "clinic",
-      "name": "د. نهى عبد الرحمن",
-      "spec": "obgyn",
-      "specialty": "نسا وتوليد",
-      "emergency": false,
-      "area": "كفر سعد",
-      "address": "الشارع الرئيسي، فوق معرض الأمانة",
-      "phone": "01000000007",
-      "whatsapp": "201000000007",
-      "price": 130,
-      "revisitFree": true,
-      "homeVisit": false,
-      "photo": "photo-clinic-7.jpg",
-      "icon": "female",
-      "lat": 31.3722,
-      "lng": 31.6798,
-      "hours": {
-        "sat": [],
-        "sun": [
-          [
-            "16:30",
-            "21:30"
-          ]
-        ],
-        "mon": [
-          [
-            "16:30",
-            "21:30"
-          ]
-        ],
-        "tue": [
-          [
-            "16:30",
-            "21:30"
-          ]
-        ],
-        "wed": [
-          [
-            "16:30",
-            "21:30"
-          ]
-        ],
-        "thu": [
-          [
-            "16:30",
-            "21:30"
-          ]
-        ],
-        "fri": [
           [
             "14:00",
-            "18:00"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "clinic-8",
-      "type": "clinic",
-      "name": "د. طارق فتحي",
-      "spec": "eyes",
-      "specialty": "عيون",
-      "emergency": false,
-      "area": "الأعصر",
-      "address": "شارع الجلاء، الدور التاني",
-      "phone": "01000000008",
-      "whatsapp": "201000000008",
-      "price": 140,
-      "revisitFree": false,
-      "homeVisit": false,
-      "photo": "photo-clinic-8.jpg",
-      "icon": "eye",
-      "lat": 31.4133,
-      "lng": 31.8092,
-      "hours": {
-        "sat": [
-          [
-            "17:00",
-            "21:00"
-          ]
-        ],
-        "sun": [
-          [
-            "17:00",
-            "21:00"
-          ]
-        ],
-        "mon": [
-          [
-            "17:00",
-            "21:00"
+            "01:00"
           ]
         ],
         "tue": [
           [
-            "17:00",
-            "21:00"
+            "14:00",
+            "01:00"
           ]
         ],
         "wed": [
           [
-            "17:00",
-            "21:00"
+            "14:00",
+            "01:00"
           ]
         ],
         "thu": [],
-        "fri": []
-      }
-    },
-    {
-      "id": "pharm-1",
-      "type": "pharmacy",
-      "name": "صيدلية النور",
-      "area": "وسط دمياط",
-      "address": "شارع الجيش، أمام مسجد النور",
-      "phone": "01000000011",
-      "whatsapp": "201000000011",
-      "delivery24": true,
-      "photo": "photo-pharm-1.jpg",
-      "icon": "pill",
-      "lat": 31.4189,
-      "lng": 31.8151,
-      "hours": {
-        "sat": [
-          [
-            "00:00",
-            "24:00"
-          ]
-        ],
-        "sun": [
-          [
-            "00:00",
-            "24:00"
-          ]
-        ],
-        "mon": [
-          [
-            "00:00",
-            "24:00"
-          ]
-        ],
-        "tue": [
-          [
-            "00:00",
-            "24:00"
-          ]
-        ],
-        "wed": [
-          [
-            "00:00",
-            "24:00"
-          ]
-        ],
-        "thu": [
-          [
-            "00:00",
-            "24:00"
-          ]
-        ],
-        "fri": [
-          [
-            "00:00",
-            "24:00"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "pharm-2",
-      "type": "pharmacy",
-      "name": "صيدلية الشفاء",
-      "area": "الأعصر",
-      "address": "شارع المستشفى، بجوار مخبز الأمل",
-      "phone": "01000000012",
-      "whatsapp": "201000000012",
-      "delivery24": false,
-      "photo": "photo-pharm-2.jpg",
-      "icon": "pill",
-      "lat": 31.4119,
-      "lng": 31.8069,
-      "hours": {
-        "sat": [
-          [
-            "09:00",
-            "23:00"
-          ]
-        ],
-        "sun": [
-          [
-            "09:00",
-            "23:00"
-          ]
-        ],
-        "mon": [
-          [
-            "09:00",
-            "23:00"
-          ]
-        ],
-        "tue": [
-          [
-            "09:00",
-            "23:00"
-          ]
-        ],
-        "wed": [
-          [
-            "09:00",
-            "23:00"
-          ]
-        ],
-        "thu": [
-          [
-            "09:00",
-            "23:00"
-          ]
-        ],
         "fri": [
           [
             "14:00",
+            "01:00"
+          ]
+        ],
+        "sat": [
+          [
+            "14:00",
+            "01:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-clinic-3",
+      "type": "clinic",
+      "name": "د. محمد حسن كامل",
+      "specialty": "باطنة عامة وقلب وأوعية دموية",
+      "spec": "internal",
+      "emergency": false,
+      "area": "",
+      "address": "",
+      "phone": "01003771906",
+      "whatsapp": "201003771906",
+      "price": 300,
+      "priceLabel": "الكشف",
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "revisitFree": false,
+      "homeVisit": null,
+      "photo": "",
+      "icon": "stetho",
+      "mapLink": "",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": false,
+      "hours": {
+        "sun": [],
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [],
+        "fri": [],
+        "sat": [
+          [
+            "17:00",
+            "21:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-clinic-4",
+      "type": "clinic",
+      "name": "د. محمد حامد هواش",
+      "specialty": "أسنان - زراعة وتقويم وتصميم ابتسامة",
+      "spec": "dental",
+      "emergency": false,
+      "area": "",
+      "address": "",
+      "phone": "01030574719",
+      "whatsapp": "201030574719",
+      "price": 0,
+      "priceLabel": "الكشف",
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "revisitFree": false,
+      "homeVisit": null,
+      "photo": "",
+      "icon": "stetho",
+      "mapLink": "",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": false,
+      "hours": {
+        "sun": [
+          [
+            "16:00",
+            "22:00"
+          ]
+        ],
+        "mon": [
+          [
+            "16:00",
+            "22:00"
+          ]
+        ],
+        "tue": [
+          [
+            "16:00",
+            "22:00"
+          ]
+        ],
+        "wed": [
+          [
+            "16:00",
+            "22:00"
+          ]
+        ],
+        "thu": [
+          [
+            "16:00",
+            "22:00"
+          ]
+        ],
+        "fri": [],
+        "sat": [
+          [
+            "16:00",
+            "22:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-clinic-5",
+      "type": "clinic",
+      "name": "Menesy Dental Clinic - د. أحمد هشام منيسي",
+      "specialty": "أسنان - حشو وتركيبات وتقويم وزراعة",
+      "spec": "dental",
+      "emergency": false,
+      "area": "",
+      "address": "",
+      "phone": "01111037075",
+      "whatsapp": "201111037075",
+      "price": 0,
+      "priceLabel": "الكشف",
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "revisitFree": false,
+      "homeVisit": null,
+      "photo": "",
+      "icon": "stetho",
+      "mapLink": "",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": false,
+      "hours": {
+        "sun": [
+          [
+            "14:00",
+            "22:00"
+          ]
+        ],
+        "mon": [
+          [
+            "14:00",
+            "22:00"
+          ]
+        ],
+        "tue": [
+          [
+            "14:00",
+            "22:00"
+          ]
+        ],
+        "wed": [
+          [
+            "14:00",
+            "22:00"
+          ]
+        ],
+        "thu": [
+          [
+            "14:00",
+            "22:00"
+          ]
+        ],
+        "fri": [],
+        "sat": [
+          [
+            "14:00",
+            "22:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-clinic-6",
+      "type": "clinic",
+      "name": "عيادة الوفاء لطب وتجميل الأسنان",
+      "specialty": "أسنان - أطفال وتقويم وتجميل",
+      "spec": "kids",
+      "emergency": false,
+      "area": "",
+      "address": "",
+      "phone": "01015389305",
+      "whatsapp": "201015389305",
+      "price": 0,
+      "priceLabel": "الكشف",
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "revisitFree": false,
+      "homeVisit": null,
+      "photo": "",
+      "icon": "stetho",
+      "mapLink": "",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": false,
+      "hours": {
+        "sun": [
+          [
+            "16:00",
+            "21:00"
+          ]
+        ],
+        "mon": [
+          [
+            "16:00",
+            "21:00"
+          ]
+        ],
+        "tue": [
+          [
+            "16:00",
+            "21:00"
+          ]
+        ],
+        "wed": [
+          [
+            "16:00",
+            "21:00"
+          ]
+        ],
+        "thu": [
+          [
+            "16:00",
+            "21:00"
+          ]
+        ],
+        "fri": [],
+        "sat": [
+          [
+            "16:00",
+            "21:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-clinic-7",
+      "type": "clinic",
+      "name": "مركز العيادة التخصصي دمياط",
+      "specialty": "متعدد التخصصات (12 تخصص - 19 طبيب)",
+      "spec": "",
+      "emergency": false,
+      "area": "",
+      "address": "",
+      "phone": "01044437797",
+      "whatsapp": "201044437797",
+      "price": 0,
+      "priceLabel": "الكشف",
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "revisitFree": false,
+      "homeVisit": null,
+      "photo": "",
+      "icon": "stetho",
+      "mapLink": "",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": true,
+      "hours": {
+        "sun": [],
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [],
+        "fri": [],
+        "sat": []
+      }
+    },
+    {
+      "id": "sheet-clinic-8",
+      "type": "clinic",
+      "name": "د. محمد مفرح الفيومي",
+      "specialty": "نساء وتوليد وعقم وحقن مجهري",
+      "spec": "obgyn",
+      "emergency": false,
+      "area": "",
+      "address": "",
+      "phone": "01010488005",
+      "whatsapp": "201010488005",
+      "price": 0,
+      "priceLabel": "الكشف",
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "revisitFree": false,
+      "homeVisit": null,
+      "photo": "",
+      "icon": "stetho",
+      "mapLink": "",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": true,
+      "hours": {
+        "sun": [],
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [],
+        "fri": [],
+        "sat": []
+      }
+    },
+    {
+      "id": "sheet-clinic-9",
+      "type": "clinic",
+      "name": "د. سلوى أبو النجا",
+      "specialty": "أنف وأذن وحنجرة",
+      "spec": "",
+      "emergency": false,
+      "area": "",
+      "address": "",
+      "phone": "01061197078",
+      "whatsapp": "201061197078",
+      "price": 0,
+      "priceLabel": "الكشف",
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "revisitFree": false,
+      "homeVisit": null,
+      "photo": "",
+      "icon": "stetho",
+      "mapLink": "",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": true,
+      "hours": {
+        "sun": [],
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [],
+        "fri": [],
+        "sat": []
+      }
+    },
+    {
+      "id": "sheet-clinic-10",
+      "type": "clinic",
+      "name": "د. هناء الخضري",
+      "specialty": "جلدية وتناسلية",
+      "spec": "derma",
+      "emergency": false,
+      "area": "",
+      "address": "",
+      "phone": "01224293547",
+      "whatsapp": "201224293547",
+      "price": 0,
+      "priceLabel": "الكشف",
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "revisitFree": false,
+      "homeVisit": null,
+      "photo": "",
+      "icon": "stetho",
+      "mapLink": "",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": true,
+      "hours": {
+        "sun": [],
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [],
+        "fri": [],
+        "sat": []
+      }
+    },
+    {
+      "id": "sheet-clinic-11",
+      "type": "clinic",
+      "name": "د. محمد الفقي",
+      "specialty": "باطنة وكبد وسكر وغدد صماء",
+      "spec": "internal",
+      "emergency": false,
+      "area": "",
+      "address": "",
+      "phone": "01068235327",
+      "whatsapp": "201068235327",
+      "price": 0,
+      "priceLabel": "الكشف",
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "revisitFree": false,
+      "homeVisit": null,
+      "photo": "",
+      "icon": "stetho",
+      "mapLink": "",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": true,
+      "hours": {
+        "sun": [],
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [],
+        "fri": [],
+        "sat": []
+      }
+    },
+    {
+      "id": "sheet-clinic-12",
+      "type": "clinic",
+      "name": "عيادات أوركيدا التخصصية",
+      "specialty": "متعدد التخصصات",
+      "spec": "",
+      "emergency": false,
+      "area": "",
+      "address": "",
+      "phone": "01050746606",
+      "whatsapp": "201050746606",
+      "price": 0,
+      "priceLabel": "الكشف",
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "revisitFree": false,
+      "homeVisit": null,
+      "photo": "",
+      "icon": "stetho",
+      "mapLink": "",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": true,
+      "hours": {
+        "sun": [],
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [],
+        "fri": [],
+        "sat": []
+      }
+    },
+    {
+      "id": "sheet-clinic-13",
+      "type": "clinic",
+      "name": "د. محمد الزناتي - حمية كلينيك",
+      "specialty": "تغذية وعلاج السمنة",
+      "spec": "",
+      "emergency": false,
+      "area": "",
+      "address": "",
+      "phone": "01203760460",
+      "whatsapp": "201203760460",
+      "price": 0,
+      "priceLabel": "الكشف",
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "revisitFree": false,
+      "homeVisit": null,
+      "photo": "",
+      "icon": "stetho",
+      "mapLink": "",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": true,
+      "hours": {
+        "sun": [],
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [],
+        "fri": [],
+        "sat": []
+      }
+    },
+    {
+      "id": "sheet-clinic-14",
+      "type": "clinic",
+      "name": "د. عبد العزيز فرج",
+      "specialty": "باطنة وكبد وجهاز هضمي",
+      "spec": "internal",
+      "emergency": false,
+      "area": "",
+      "address": "",
+      "phone": "01044437797",
+      "whatsapp": "201044437797",
+      "price": 250,
+      "priceLabel": "الكشف",
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "revisitFree": false,
+      "homeVisit": null,
+      "photo": "",
+      "icon": "stetho",
+      "mapLink": "",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": true,
+      "hours": {
+        "sun": [],
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [],
+        "fri": [],
+        "sat": []
+      }
+    },
+    {
+      "id": "sheet-pharm-1",
+      "type": "pharmacy",
+      "name": "صيدلية الناغي",
+      "area": "",
+      "address": "",
+      "phone": "0572226750",
+      "whatsapp": "20572226750",
+      "delivery24": false,
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "photo": "",
+      "icon": "pill",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": false,
+      "hours": {
+        "sun": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "mon": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "tue": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "wed": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "thu": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "fri": [
+          [
+            "18:30",
+            "00:00"
+          ]
+        ],
+        "sat": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-pharm-2",
+      "type": "pharmacy",
+      "name": "صيدلية زمزم",
+      "area": "",
+      "address": "",
+      "phone": "01228464162",
+      "whatsapp": "201228464162",
+      "delivery24": false,
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "photo": "",
+      "icon": "pill",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": false,
+      "hours": {
+        "sun": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "mon": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "tue": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "wed": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "thu": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "fri": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "sat": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-pharm-3",
+      "type": "pharmacy",
+      "name": "صيدلية الطرشوبي",
+      "area": "",
+      "address": "",
+      "phone": "01016130530",
+      "whatsapp": "201016130530",
+      "delivery24": false,
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "photo": "",
+      "icon": "pill",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": false,
+      "hours": {
+        "sun": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "mon": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "tue": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "wed": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "thu": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "fri": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "sat": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-pharm-4",
+      "type": "pharmacy",
+      "name": "صيدلية د. محمود خليل",
+      "area": "",
+      "address": "",
+      "phone": "0572228055",
+      "whatsapp": "20572228055",
+      "delivery24": false,
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "photo": "",
+      "icon": "pill",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": false,
+      "hours": {
+        "sun": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "mon": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "tue": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "wed": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "thu": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "fri": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ],
+        "sat": [
+          [
+            "00:00",
+            "00:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-pharm-5",
+      "type": "pharmacy",
+      "name": "صيدليات سيف - فرع دمياط",
+      "area": "",
+      "address": "",
+      "phone": "0572322488",
+      "whatsapp": "20572322488",
+      "delivery24": false,
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "photo": "",
+      "icon": "pill",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": true,
+      "hours": {
+        "sun": [],
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [],
+        "fri": [],
+        "sat": []
+      }
+    },
+    {
+      "id": "sheet-pharm-6",
+      "type": "pharmacy",
+      "name": "صيدلية محمد الاتربي",
+      "area": "",
+      "address": "",
+      "phone": "01011240991",
+      "whatsapp": "201011240991",
+      "delivery24": false,
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "photo": "",
+      "icon": "pill",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": true,
+      "hours": {
+        "sun": [],
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [],
+        "fri": [],
+        "sat": []
+      }
+    },
+    {
+      "id": "sheet-lab-1",
+      "type": "lab",
+      "name": "معامل ألفا - فرع دمياط",
+      "kinds": [
+        "تحاليل"
+      ],
+      "area": "",
+      "address": "",
+      "phone": "16191",
+      "whatsapp": "16191",
+      "price": 0,
+      "priceLabel": "التحليل",
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "resultTime": "",
+      "tests": [],
+      "photo": "",
+      "icon": "flask",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": false,
+      "hours": {
+        "sun": [
+          [
+            "08:00",
+            "23:00"
+          ]
+        ],
+        "mon": [
+          [
+            "08:00",
+            "23:00"
+          ]
+        ],
+        "tue": [
+          [
+            "08:00",
+            "23:00"
+          ]
+        ],
+        "wed": [
+          [
+            "08:00",
+            "23:00"
+          ]
+        ],
+        "thu": [
+          [
+            "08:00",
+            "23:00"
+          ]
+        ],
+        "fri": [
+          [
+            "08:00",
+            "23:00"
+          ]
+        ],
+        "sat": [
+          [
+            "08:00",
             "23:00"
           ]
         ]
       }
     },
     {
-      "id": "pharm-3",
-      "type": "pharmacy",
-      "name": "صيدلية الرحمة",
-      "area": "باب الحرس",
-      "address": "شارع عبد السلام الشاذلي",
-      "phone": "01000000013",
-      "whatsapp": "201000000013",
-      "delivery24": true,
-      "photo": "photo-pharm-3.jpg",
-      "icon": "pill",
-      "lat": 31.4231,
-      "lng": 31.8177,
-      "hours": {
-        "sat": [
-          [
-            "00:00",
-            "24:00"
-          ]
-        ],
-        "sun": [
-          [
-            "00:00",
-            "24:00"
-          ]
-        ],
-        "mon": [
-          [
-            "00:00",
-            "24:00"
-          ]
-        ],
-        "tue": [
-          [
-            "00:00",
-            "24:00"
-          ]
-        ],
-        "wed": [
-          [
-            "00:00",
-            "24:00"
-          ]
-        ],
-        "thu": [
-          [
-            "00:00",
-            "24:00"
-          ]
-        ],
-        "fri": [
-          [
-            "00:00",
-            "24:00"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "pharm-4",
-      "type": "pharmacy",
-      "name": "صيدلية السلام",
-      "area": "الشعراء",
-      "address": "شارع الترعة، أمام محطة الوقود",
-      "phone": "01000000014",
-      "whatsapp": "201000000014",
-      "delivery24": false,
-      "photo": "photo-pharm-4.jpg",
-      "icon": "pill",
-      "lat": 31.4152,
-      "lng": 31.8221,
-      "hours": {
-        "sat": [
-          [
-            "08:00",
-            "22:00"
-          ]
-        ],
-        "sun": [
-          [
-            "08:00",
-            "22:00"
-          ]
-        ],
-        "mon": [
-          [
-            "08:00",
-            "22:00"
-          ]
-        ],
-        "tue": [
-          [
-            "08:00",
-            "22:00"
-          ]
-        ],
-        "wed": [
-          [
-            "08:00",
-            "22:00"
-          ]
-        ],
-        "thu": [
-          [
-            "08:00",
-            "22:00"
-          ]
-        ],
-        "fri": []
-      }
-    },
-    {
-      "id": "lab-1",
+      "id": "sheet-lab-2",
       "type": "lab",
-      "name": "معمل الأمل للتحاليل",
-      "kinds": [
-        "تحاليل"
-      ],
-      "area": "وسط دمياط",
-      "address": "شارع الجيش، الدور الأرضي",
-      "phone": "01000000021",
-      "whatsapp": "201000000021",
-      "resultTime": "النتيجة بعد ٢٤ ساعة",
-      "homeVisit": true,
-      "photo": "photo-lab-1.jpg",
-      "tests": [
-        {
-          "name": "صورة دم كاملة",
-          "price": 60
-        },
-        {
-          "name": "سكر صائم",
-          "price": 25
-        },
-        {
-          "name": "وظائف كبد",
-          "price": 150
-        },
-        {
-          "name": "وظائف كلى",
-          "price": 140
-        }
-      ],
-      "icon": "flask",
-      "lat": 31.4182,
-      "lng": 31.8138,
-      "hours": {
-        "sat": [
-          [
-            "09:00",
-            "14:00"
-          ]
-        ],
-        "sun": [
-          [
-            "08:00",
-            "20:00"
-          ]
-        ],
-        "mon": [
-          [
-            "08:00",
-            "20:00"
-          ]
-        ],
-        "tue": [
-          [
-            "08:00",
-            "20:00"
-          ]
-        ],
-        "wed": [
-          [
-            "08:00",
-            "20:00"
-          ]
-        ],
-        "thu": [
-          [
-            "08:00",
-            "20:00"
-          ]
-        ],
-        "fri": []
-      },
-      "price": 60,
-      "priceLabel": "التحليل",
-      "discount": 20,
-      "priceAfter": 48
-    },
-    {
-      "id": "lab-2",
-      "type": "lab",
-      "name": "مركز دمياط للأشعة",
-      "kinds": [
-        "أشعة"
-      ],
-      "area": "الأعصر",
-      "address": "شارع المستشفى العام، الدور التاني",
-      "phone": "01000000022",
-      "whatsapp": "201000000022",
-      "resultTime": "النتيجة بعد ٤٨ ساعة",
-      "homeVisit": false,
-      "photo": "photo-lab-2.jpg",
-      "tests": [
-        {
-          "name": "أشعة عادية",
-          "price": 90
-        },
-        {
-          "name": "أشعة مقطعية",
-          "price": 1200
-        },
-        {
-          "name": "سونار بطن",
-          "price": 200
-        }
-      ],
-      "icon": "scan",
-      "lat": 31.4121,
-      "lng": 31.8071,
-      "hours": {
-        "sat": [
-          [
-            "09:00",
-            "13:00"
-          ]
-        ],
-        "sun": [
-          [
-            "09:00",
-            "18:00"
-          ]
-        ],
-        "mon": [
-          [
-            "09:00",
-            "18:00"
-          ]
-        ],
-        "tue": [
-          [
-            "09:00",
-            "18:00"
-          ]
-        ],
-        "wed": [
-          [
-            "09:00",
-            "18:00"
-          ]
-        ],
-        "thu": [
-          [
-            "09:00",
-            "18:00"
-          ]
-        ],
-        "fri": []
-      }
-    },
-    {
-      "id": "lab-3",
-      "type": "lab",
-      "name": "معمل النيل للتحاليل والأشعة",
+      "name": "معامل البرج - فرع دمياط",
       "kinds": [
         "تحاليل",
         "أشعة"
       ],
-      "area": "شارع الجيش",
-      "address": "برج النيل، الدور الأول",
-      "phone": "01000000023",
-      "whatsapp": "201000000023",
-      "resultTime": "النتيجة بعد ٢٤ ساعة",
-      "homeVisit": true,
-      "photo": "photo-lab-3.jpg",
-      "tests": [
-        {
-          "name": "صورة دم كاملة",
-          "price": 55
-        },
-        {
-          "name": "تحليل دهون",
-          "price": 80
-        },
-        {
-          "name": "أشعة عادية",
-          "price": 85
-        },
-        {
-          "name": "سونار",
-          "price": 180
-        }
-      ],
+      "area": "",
+      "address": "",
+      "phone": "0572244700",
+      "whatsapp": "20572244700",
+      "price": 0,
+      "priceLabel": "التحليل",
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "resultTime": "",
+      "tests": [],
+      "photo": "",
       "icon": "flask",
-      "lat": 31.4208,
-      "lng": 31.8109,
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": false,
       "hours": {
-        "sat": [
-          [
-            "08:00",
-            "22:00"
-          ]
-        ],
         "sun": [
           [
             "08:00",
-            "22:00"
+            "23:00"
           ]
         ],
         "mon": [
           [
             "08:00",
-            "22:00"
+            "23:00"
           ]
         ],
         "tue": [
           [
             "08:00",
-            "22:00"
+            "23:00"
           ]
         ],
         "wed": [
           [
             "08:00",
-            "22:00"
+            "23:00"
           ]
         ],
         "thu": [
           [
             "08:00",
-            "22:00"
+            "23:00"
           ]
         ],
         "fri": [
           [
-            "12:00",
-            "20:00"
+            "08:00",
+            "23:00"
+          ]
+        ],
+        "sat": [
+          [
+            "08:00",
+            "23:00"
           ]
         ]
-      },
-      "price": 55,
+      }
+    },
+    {
+      "id": "sheet-lab-3",
+      "type": "lab",
+      "name": "معمل المختبر (المختبر - د. ميمنة كامل) - فرع دمياط",
+      "kinds": [
+        "تحاليل"
+      ],
+      "area": "",
+      "address": "",
+      "phone": "0572369150",
+      "whatsapp": "20572369150",
+      "price": 0,
       "priceLabel": "التحليل",
-      "discount": 15,
-      "priceAfter": 47
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "resultTime": "",
+      "tests": [],
+      "photo": "",
+      "icon": "flask",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": false,
+      "hours": {
+        "sun": [
+          [
+            "08:00",
+            "23:00"
+          ]
+        ],
+        "mon": [
+          [
+            "08:00",
+            "23:00"
+          ]
+        ],
+        "tue": [
+          [
+            "08:00",
+            "23:00"
+          ]
+        ],
+        "wed": [
+          [
+            "08:00",
+            "23:00"
+          ]
+        ],
+        "thu": [
+          [
+            "08:00",
+            "23:00"
+          ]
+        ],
+        "fri": [
+          [
+            "08:00",
+            "23:00"
+          ]
+        ],
+        "sat": [
+          [
+            "08:00",
+            "23:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-lab-4",
+      "type": "lab",
+      "name": "معامل ميترا - فرع دمياط",
+      "kinds": [
+        "تحاليل"
+      ],
+      "area": "",
+      "address": "",
+      "phone": "01096011120",
+      "whatsapp": "201096011120",
+      "price": 0,
+      "priceLabel": "التحليل",
+      "discount": null,
+      "discountUnit": null,
+      "priceAfter": null,
+      "status": "موافق عليه",
+      "manualClosed": false,
+      "resultTime": "",
+      "tests": [],
+      "photo": "",
+      "icon": "flask",
+      "lat": null,
+      "lng": null,
+      "hoursUnknown": true,
+      "hours": {
+        "sun": [],
+        "mon": [],
+        "tue": [],
+        "wed": [],
+        "thu": [],
+        "fri": [],
+        "sat": []
+      }
     }
   ]
 }
