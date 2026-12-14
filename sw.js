@@ -1,5 +1,5 @@
 /* مين فاتح؟ — service worker (network-first مع fallback أوفلاين) */
-var CACHE = 'meen-fateh-v36';
+var CACHE = 'meen-fateh-v37';
 var ASSETS = [
   './',
   './index.html',

@@ -2553,3 +2553,74 @@ body{padding-bottom:calc(104px + 1.6em)}
 .tabbar::-webkit-scrollbar {
   display: none;
 }
+
+/* شاشة مراجعة الطلبات جوه التطبيق */
+.rv-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 14px;
+  margin: 0 12px 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+}
+
+.rv-name {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.rv-type {
+  font-size: 13px;
+  color: #1a7f4b;
+  font-weight: 700;
+  margin: 2px 0 8px;
+}
+
+.rv-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: 15px;
+  padding: 3px 0;
+  border-bottom: 1px solid #f0f2f1;
+}
+
+.rv-row:last-of-type {
+  border-bottom: 0;
+}
+
+.rv-row b {
+  color: #5b6b62;
+  font-weight: 600;
+  flex: 0 0 auto;
+}
+
+.rv-row span {
+  flex: 1 1 120px;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.rv-ph {
+  margin: 10px 0 4px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #eef2ef;
+}
+
+.rv-ph img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.rv-acts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.rv-acts .btn {
+  width: 100%;
+  flex: 1 1 auto;
+}

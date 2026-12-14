@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v36 · 2026-12-14 21:28';
+  var BUILD = 'v37 · 2026-12-14 21:31';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -844,6 +844,174 @@
     );
   }
 
+  /* ---------- مراجعة الطلبات ---------- */
+
+  var REVIEW_EXEC = 'https://script.google.com/macros/s/AKfycbwoSgbppIZly4SnwQXQpNul5F6RGrafklyW4QUR6Ny07Bh2ZpwdHfyonF8esY9_hyVSOA/exec';
+  var REVIEW_SEQ = 0;
+
+  function reviewKey() {
+    try {
+      return atob('cnY3cTJrOXgzbTR0');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function reviewJsonp(params) {
+    return new Promise(function (resolve, reject) {
+      var name = 'mf_cb_' + ++REVIEW_SEQ;
+      var sc = document.createElement('script');
+      var done = false;
+      function clean() {
+        try {
+          delete window[name];
+        } catch (e) {
+          window[name] = undefined;
+        }
+        if (sc.parentNode) sc.parentNode.removeChild(sc);
+      }
+      window[name] = function (data) {
+        done = true;
+        clean();
+        resolve(data);
+      };
+      sc.onerror = function () {
+        if (!done) {
+          clean();
+          reject(new Error('net'));
+        }
+      };
+      sc.src = REVIEW_EXEC + '?k=' + encodeURIComponent(reviewKey()) + '&' + params + '&callback=' + name + '&_=' + Date.now();
+      document.body.appendChild(sc);
+      setTimeout(function () {
+        if (!done) {
+          clean();
+          reject(new Error('timeout'));
+        }
+      }, 20000);
+    });
+  }
+
+  function reviewPhoto(v) {
+    var m = String(v || '').match(/[-\w]{25,}/);
+    return m ? 'https://lh3.googleusercontent.com/d/' + m[0] + '=w1200' : '';
+  }
+
+  function reviewCard(it) {
+    function row(label, val) {
+      if (!val) return '';
+      return '<div class="rv-row"><b>' + esc(label) + '</b><span>' + esc(val) + '</span></div>';
+    }
+    var hours = it.opens || it.closes ? (it.opens || '؟') + ' — ' + (it.closes || '؟') : '';
+    var ph = reviewPhoto(it.photo);
+    return (
+      '<div class="rv-card" data-row="' + esc(it.row) + '">' +
+      '<div class="rv-name">' + esc(it.name) + '</div>' +
+      '<div class="rv-type">' + esc(it.typeText || '') + '</div>' +
+      row('التخصص', it.spec) +
+      row('العنوان', it.addr) +
+      row('الموبايل', it.phone) +
+      row('المواعيد', hours) +
+      row('السعر', it.price) +
+      row('الخصم', it.discount) +
+      row('ملاحظات', it.notes) +
+      (ph ? '<div class="rv-ph"><img src="' + ph + '" alt="" loading="lazy" onerror="this.parentNode.style.display=\'none\'"></div>' : '') +
+      '<div class="rv-acts">' +
+      '<button class="btn btn-primary" data-act="rv-approve" data-row="' + esc(it.row) + '">موافق — ينشر</button>' +
+      '<button class="btn btn-outline" data-act="rv-reject" data-row="' + esc(it.row) + '">رفض</button>' +
+      '</div></div>'
+    );
+  }
+
+  function viewReview() {
+    return '<h2 class="sec">مراجعة الطلبات</h2><div id="rvList"><p class="empty">جاري تحميل الطلبات…</p></div>';
+  }
+
+  function loadReview() {
+    var list = $('#rvList');
+    if (!list) return;
+    reviewJsonp('api=list')
+      .then(function (data) {
+        if (!data || data.ok === false) {
+          list.innerHTML = '<p class="empty">' + esc((data && data.error) || 'مش قادرين نجيب الطلبات دلوقتي') + '</p>';
+          return;
+        }
+        var items = data.items || [];
+        if (!items.length) {
+          list.innerHTML = '<p class="empty">مفيش طلبات جديدة للمراجعة</p>';
+          return;
+        }
+        list.innerHTML = items.map(reviewCard).join('');
+      })
+      .catch(function () {
+        list.innerHTML = '<p class="empty">مش قادرين نوصل للطلبات — اتأكد من النت وجرب تاني</p>';
+      });
+  }
+
+  function bindReview() {
+    var list = $('#rvList');
+    if (!list) return;
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-act]');
+      if (!b) return;
+      var act = b.getAttribute('data-act');
+      var row = b.getAttribute('data-row');
+      if (act === 'rv-reject' && !confirm('متأكد إنك عايز ترفض الطلب ده؟')) return;
+      var card = b.closest('.rv-card');
+      var btns = card ? card.querySelectorAll('button') : [];
+      for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
+      b.textContent = act === 'rv-approve' ? 'جاري النشر…' : 'جاري الرفض…';
+      reviewJsonp('api=decide&action=' + (act === 'rv-approve' ? 'approve' : 'reject') + '&row=' + encodeURIComponent(row))
+        .then(function (res) {
+          if (res && res.ok) {
+            toast(act === 'rv-approve' ? 'تم النشر' : 'تم الرفض');
+            if (card && card.parentNode) card.parentNode.removeChild(card);
+            if (list && !list.querySelector('.rv-card')) list.innerHTML = '<p class="empty">مفيش طلبات جديدة للمراجعة</p>';
+          } else {
+            toast((res && res.error) || 'حصلت مشكلة — جرب تاني');
+            for (var j = 0; j < btns.length; j++) btns[j].disabled = false;
+            b.textContent = act === 'rv-approve' ? 'موافق — ينشر' : 'رفض';
+          }
+        })
+        .catch(function () {
+          toast('مش قادرين نوصل للسيرفر — جرب تاني');
+          for (var j = 0; j < btns.length; j++) btns[j].disabled = false;
+          b.textContent = act === 'rv-approve' ? 'موافق — ينشر' : 'رفض';
+        });
+    });
+  }
+
+  function bindAccountReview() {
+    var line = $('#buildLine');
+    var rowEl = $('#accReview');
+    if (!line || !rowEl) return;
+    var unlocked = false;
+    try {
+      unlocked = localStorage.getItem('mf-review') === '1';
+    } catch (e) {}
+    if (unlocked) rowEl.style.display = '';
+    var t = null;
+    function start() {
+      t = setTimeout(function () {
+        try {
+          localStorage.setItem('mf-review', '1');
+        } catch (e) {}
+        rowEl.style.display = '';
+        toast('اتفتح: مراجعة الطلبات');
+      }, 900);
+    }
+    function stop() {
+      if (t) clearTimeout(t);
+      t = null;
+    }
+    line.addEventListener('touchstart', start, { passive: true });
+    line.addEventListener('touchend', stop);
+    line.addEventListener('touchmove', stop);
+    line.addEventListener('mousedown', start);
+    line.addEventListener('mouseup', stop);
+    line.addEventListener('mouseleave', stop);
+  }
+
   /* ---------- الحساب ---------- */
 
   function viewAccount() {
@@ -858,12 +1026,13 @@
       '<a class="row" href="#/add"><span class="ric">' + ic('plus') + '</span><span class="rv">أضف مكانك<small>سجّل عيادتك أو صيدليتك مجانًا</small></span><span class="chev">‹</span></a>' +
       '<a class="row" href="#/bookings"><span class="ric">' + ic('calendar') + '</span><span class="rv">حجوزاتي<small>مفيش حجوزات لسه</small></span><span class="chev">‹</span></a>' +
       '<a class="row" href="#/emergency"><span class="ric" style="background:#fdeaea;color:#dc2626">' + ic('ambulance') + '</span><span class="rv">طوارئ 123<small>خدمة 24 ساعة</small></span><span class="chev">‹</span></a>' +
+      '<a class="row" id="accReview" href="#/review" style="display:none"><span class="ric" style="background:#e8f5ee;color:#12813f">' + ic('flag') + '</span><span class="rv">مراجعة الطلبات<small>الطلبات اللي مستنية موافقتك</small></span><span class="chev">‹</span></a>' +
       '</div>' +
       '<h3 class="sec">عن التطبيق</h3>' +
       '<div class="rows">' +
       '<div class="row"><span class="ric">' + ic('box') + '</span><span class="rv">النسخة<small>' + ar(state.version || '1') + '</small></span></div>' +
       '<div class="row"><span class="ric">' + ic('calendar') + '</span><span class="rv">آخر تحديث للبيانات<small>' + updText(state.updated) + '</small></span></div>' +
-      '<p class="muted small" style="text-align:center;margin:12px 0 6px">نسخة الموقع: ' + BUILD + '</p>' +
+      '<p class="muted small" id="buildLine" style="text-align:center;margin:12px 0 6px">نسخة الموقع: ' + BUILD + '</p>' +
       '<div class="row"><span class="ric">' + ic('offline') + '</span><span class="rv">من غير إنترنت<small>التطبيق بيفتح بعد أول فتحة</small></span></div>' +
       '</div>' +
       '<button class="btn btn-outline" data-act="install" style="width:calc(100% - 24px);margin:14px 12px;justify-content:center">' + ic('download') + ' ثبّت التطبيق على الشاشة</button>' +
@@ -1251,10 +1420,17 @@
       tb = ['page', 'أضف مكانك', '#/account'];
       view = '';
       bindAddPhoto();
+    } else if (hash === '#/review') {
+      app.innerHTML = viewReview();
+      tb = ['page', 'مراجعة الطلبات', '#/account'];
+      view = '';
+      bindReview();
+      loadReview();
     } else if (hash === '#/account') {
       app.innerHTML = viewAccount();
       tb = ['page', 'حسابي', '#/'];
       view = 'account';
+      bindAccountReview();
     } else if (hash === '#/search') {
       app.innerHTML = viewSearch();
       tb = ['page', 'بحث', '#/'];
