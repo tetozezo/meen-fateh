@@ -333,7 +333,6 @@
   function viewHome() {
     if (state.loaded && !state.places.length) {
       return (
-      staleNote() +
         '<div class="card" style="text-align:center;padding:26px 18px">' +
         '<div class="ico-lg">' + ic('folder') + '</div>' +
         '<b style="font-size:20px">مفيش بيانات دلوقتي</b>' +
@@ -394,6 +393,7 @@
     var nowCards = openNow.map(placeCard).join('');
 
     return (
+      staleNote() +
       '<div class="searchbox">' +
       '<input id="q" type="search" inputmode="search" autocomplete="off" placeholder="دور على دكتور، صيدلية، معمل في دمياط..." value="' + esc(state.query) + '">' +
       (micSupported() ? '<button class="mic" id="mic" aria-label="بحث بالصوت">' + ic('mic') + '</button>' : '<span class="mic" aria-hidden="true">' + ic('mic') + '</span>') +
