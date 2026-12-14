@@ -2346,8 +2346,8 @@ body {
 }
 .btn-outline {
   background: #fff;
-  border-color: var(--accent, var(--g1));
-  color: var(--accent, var(--g1));
+  border-color: #12813f;
+  color: #12813f;
 }
 .btn-outline.gray {
   border-color: var(--line);
