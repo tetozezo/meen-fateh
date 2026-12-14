@@ -2628,3 +2628,41 @@ body{padding-bottom:calc(104px + 1.6em)}
   width: 100%;
   flex: 1 1 auto;
 }
+
+/* قسم المنشور في شاشة المراجعة */
+.rv-seg {
+  display: flex;
+  gap: 8px;
+  margin: 0 12px 12px;
+}
+
+.rv-seg-b {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 8px 6px;
+  cursor: pointer;
+}
+
+.rv-seg-b.on {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.rv-off {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #8a5200;
+  background: #fff4e5;
+  border-radius: 10px;
+  padding: 6px 10px;
+}

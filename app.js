@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v40 · 2026-12-14 21:42';
+  var BUILD = 'v41 · 2026-12-14 21:49';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -948,7 +948,51 @@
   }
 
   function viewReview() {
-    return '<h2 class="sec">مراجعة الطلبات</h2><div id="rvList"><p class="empty">جاري تحميل الطلبات…</p></div>';
+    return (
+      '<h2 class="sec">مراجعة الطلبات</h2>' +
+      '<div class="rv-seg">' +
+      '<button class="rv-seg-b on" data-seg="pending">الطلبات المستنية</button>' +
+      '<button class="rv-seg-b" data-seg="pub">المنشور</button>' +
+      '</div>' +
+      '<div id="rvList"><p class="empty">جاري تحميل الطلبات…</p></div>' +
+      '<div id="rvPub" style="display:none"></div>'
+    );
+  }
+
+  function pubCard(it) {
+    return (
+      '<div class="rv-card rv-pub" data-prow="' + esc(it.row) + '">' +
+      '<div class="rv-name">' + esc(it.name) + '</div>' +
+      '<div class="rv-type">' + esc(it.spec || '') + (it.price ? ' · ' + esc(it.price) + ' جنيه' : '') + '</div>' +
+      (it.paused ? '<div class="rv-off">موقوف — مش ظاهر في التطبيق</div>' : '') +
+      '<div class="rv-acts">' +
+      (it.paused
+        ? '<button class="btn btn-primary" data-act="rv-resume" data-row="' + esc(it.row) + '">رجّع</button>'
+        : '<button class="btn btn-outline" data-act="rv-pause" data-row="' + esc(it.row) + '">شيل</button>') +
+      '</div></div>'
+    );
+  }
+
+  function loadPublished() {
+    var box = $('#rvPub');
+    if (!box) return;
+    box.innerHTML = '<p class="empty">جاري تحميل المنشور…</p>';
+    reviewApi('api=published&type=clinic')
+      .then(function (data) {
+        if (!data || data.ok === false) {
+          box.innerHTML = '<p class="empty">' + esc((data && data.error) || 'مش قادرين نجيب المنشور') + '</p>';
+          return;
+        }
+        var items = data.items || [];
+        if (!items.length) {
+          box.innerHTML = '<p class="empty">مفيش حاجة منشورة</p>';
+          return;
+        }
+        box.innerHTML = items.map(pubCard).join('');
+      })
+      .catch(function (err) {
+        box.innerHTML = '<p class="empty">مش قادرين نجيب المنشور (' + esc(err && err.message ? err.message : 'خطأ') + ')</p>';
+      });
   }
 
   function loadReview() {
@@ -979,6 +1023,57 @@
   function bindReview() {
     var list = $('#rvList');
     if (!list) return;
+    var segs = document.querySelectorAll('.rv-seg-b');
+    for (var si = 0; si < segs.length; si++) {
+      segs[si].addEventListener('click', function (e) {
+        var seg = e.currentTarget.getAttribute('data-seg');
+        for (var sj = 0; sj < segs.length; sj++) segs[sj].classList.toggle('on', segs[sj] === e.currentTarget);
+        var pending = $('#rvList');
+        var pub = $('#rvPub');
+        if (seg === 'pub') {
+          pending.style.display = 'none';
+          pub.style.display = '';
+          loadPublished();
+        } else {
+          pub.style.display = 'none';
+          pending.style.display = '';
+        }
+      });
+    }
+    var pubBox = $('#rvPub');
+    if (pubBox) {
+      pubBox.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-act]');
+        if (!b) return;
+        var act = b.getAttribute('data-act');
+        var row = b.getAttribute('data-row');
+        var paused = act === 'rv-pause';
+        if (paused && !confirm('تشيل المكان ده من التطبيق؟')) return;
+        b.disabled = true;
+        b.textContent = paused ? 'جاري الشيل…' : 'جاري الرجوع…';
+        reviewApi('api=' + (paused ? 'pause' : 'resume') + '&type=clinic&row=' + encodeURIComponent(row))
+          .then(function (res) {
+            if (res && res.ok) {
+              toast(paused ? 'اتشال من التطبيق' : 'رجع للتطبيق');
+              if (typeof trySheet === 'function') {
+                setTimeout(function () {
+                  trySheet();
+                }, 300);
+              }
+              loadPublished();
+            } else {
+              toast((res && res.error) || 'حصلت مشكلة — جرب تاني');
+              b.disabled = false;
+              b.textContent = paused ? 'شيل' : 'رجّع';
+            }
+          })
+          .catch(function (err) {
+            toast('مش قادرين نوصل للسيرفر (' + (err && err.message ? err.message : 'خطأ') + ')');
+            b.disabled = false;
+            b.textContent = paused ? 'شيل' : 'رجّع';
+          });
+      });
+    }
     list.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-act]');
       if (!b) return;
