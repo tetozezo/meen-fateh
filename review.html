@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مراجعة الأماكن — مين فاتح؟</title>
+<style>
+body{margin:0;background:#f5f7f6;font-family:system-ui,-apple-system,sans-serif;color:#14231b}
+.b{max-width:520px;margin:0 auto;padding:56px 20px;text-align:center}
+.box{background:#fff;border-radius:18px;padding:26px 20px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+h1{font-size:24px;margin:0 0 10px}
+p{color:#5b6b62;font-size:16px;line-height:1.6;margin:6px 0}
+a.go{display:inline-block;margin-top:14px;background:#16a34a;color:#fff;text-decoration:none;border-radius:14px;padding:14px 22px;font-size:17px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="b"><div class="box">
+<h1>مراجعة الأماكن</h1>
+<p>بنحوّلك على صفحة المراجعة…</p>
+<p>لو مافتحتش لوحدها، دوس الزرار تحت.</p>
+<a class="go" id="go" href="#">افتح صفحة المراجعة</a>
+</div></div>
+<script>
+(function(){
+  var u='https://script.google.com/macros/s/AKfycbwoSgbppIZly4SnwQXQpNul5F6RGrafklyW4QUR6Ny07Bh2ZpwdHfyonF8esY9_hyVSOA/exec?k='+atob('cnY3cTJrOXgzbTR0');
+  var a=document.getElementById('go');
+  a.href=u;
+  a.addEventListener('click',function(e){e.preventDefault();window.location.href=u;});
+  window.location.replace(u);
+})();
+</script>
+</body>
+</html>
