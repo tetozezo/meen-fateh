@@ -295,6 +295,8 @@
     return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
   }
   function bookMsg(p) {
+    if (p.type === 'lab') return 'السلام عليكم، عايز أحجز تحليل عند ' + p.name + ' وأعرف سعر التحليل — من تطبيق مين فاتح؟';
+    if (p.type === 'pharmacy') return 'السلام عليكم، عايز أطلب دوا من ' + p.name + ' — من تطبيق مين فاتح؟';
     return 'السلام عليكم، عايز أحجز دور عند ' + p.name + ' — من تطبيق مين فاتح؟';
   }
   function askMsg(p) {
@@ -730,11 +732,11 @@
 
     var acts =
       '<div class="pd-actions">' +
-      (p.type === 'clinic'
-        ? (waBtn(p, bookMsg(p), 'btn-primary', 'احجز دورك وخد خصمك') ||
-           '<a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' احجز دورك — اتصل</a>')
-        : (waBtn(p, bookMsg(p), 'btn-primary', p.type === 'pharmacy' ? 'اطلب دواء واتساب' : 'كلّمنا واتساب') ||
-           '<a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' اطلب — اتصل</a>')) +
+      (function () {
+        var lbl = p.type === 'clinic' ? 'احجز دورك وخد خصمك' : p.type === 'pharmacy' ? 'اطلب دواء' : 'احجز تحليل';
+        return waBtn(p, bookMsg(p), 'btn-primary', lbl) ||
+          '<a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' ' + lbl + '</a>';
+      })() +
       '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل بالمكان</a>' +
       '</div>';
 
@@ -749,16 +751,19 @@
     if (p.type === 'lab') {
       tests =
         '<h3 class="sec">أسعار التحاليل</h3><div class="card">' +
-        '<p style="margin:0 0 12px;font-weight:800">الأسعار مش معلنة — اسأل المعمل</p>' +
-        (waBtn(p, askMsg(p), 'btn-primary', 'اسأل عن الأسعار واتساب') ||
-          '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل واسأل عن الأسعار</a>') +
+        '<p style="margin:0;font-weight:800">الأسعار مش معلنة — اسأل المعمل</p>' +
         '</div>';
     }
 
 
     return (
       '<div class="place-photo' + (p.photo ? '' : ' noimg') + '">' +
-      (p.photo ? '<img src="' + esc(p.photo) + '" alt="" onerror="this.remove()">' : '<span class="pavatar">' + docAvatar('pav-svg') + '</span>') +
+      (p.photo ? '<img src="' + esc(p.photo) + '" alt="" onerror="this.remove()">'
+        : '<span class="pavatar" style="color:#12813f">' +
+          (p.type === 'clinic'
+            ? docAvatar('pav-svg')
+            : ic(p.type === 'pharmacy' ? 'pill' : p.type === 'radiology' ? 'scan' : 'flask').replace('<svg', '<svg width="54" height="54"')) +
+          '</span>') +
       '</div>' +
       '<h2 class="pd-name">' + esc(p.name) + '</h2>' +
       '<div class="pd-spec">' + ic(specIcon) + esc(specLine) + '</div>' +

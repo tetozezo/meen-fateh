@@ -2323,7 +2323,7 @@ body {
   height: 19px;
 }
 .btn-primary {
-  background: var(--accent, var(--g1));
+  background: #12813f;
   color: #fff;
 }
 .btn-outline {
