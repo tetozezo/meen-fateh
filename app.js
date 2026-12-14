@@ -559,7 +559,9 @@
     var minsNext = st.nextStart != null ? st.nextStart - nowMin : null;
     var soonClose = minsLeft != null && minsLeft > 0 && minsLeft <= 60 ? ' (بعد ' + durText(minsLeft) + ')' : '';
     var soonOpen = minsNext != null && minsNext > 0 && minsNext <= 60 ? ' (بعد ' + durText(minsNext) + ')' : '';
-    var bar = st.open
+    var bar = st.unknown
+      ? '<div class="status-bar unknown">' + ic('alert') + ' مواعيده مش معلنة — اتصل قبل ما تروح</div>'
+      : st.open
       ? '<div class="status-bar">' + ic('clock') + ' فاتح الآن — ' +
         (st.fullDay ? 'شغال ٢٤ ساعة' : 'بيقفل ' + fmtTimeLong(st.end) + soonClose) +
         '</div>'
@@ -569,7 +571,7 @@
 
     var info = [];
     if (p.type === 'clinic') {
-      info.push([
+      if (p.price) info.push([
         ic('money'),
         'سعر الكشف',
         p.discount && p.priceAfter ? ar(p.priceAfter) + ' جنيه' : ar(p.price) + ' جنيه',
@@ -577,7 +579,7 @@
           ? discTag(p) + ' — قبل الخصم ' + ar(p.price) + ' جنيه'
           : ''
       ]);
-      info.push([ic('repeat'), 'الإعادة', p.revisitFree ? 'مجانًا' : (p.price ? ar(p.discount && p.priceAfter ? p.priceAfter : p.price) + ' جنيه' : 'مش متاح'), p.revisitFree ? 'لمدة أسبوع من أول زيارة' : (p.discount && p.priceAfter ? 'بدل ' + ar(p.price) + ' جنيه' : '')]);
+      if (p.price) info.push([ic('repeat'), 'الإعادة', p.revisitFree ? 'مجانًا' : (p.price ? ar(p.discount && p.priceAfter ? p.priceAfter : p.price) + ' جنيه' : 'مش متاح'), p.revisitFree ? 'لمدة أسبوع من أول زيارة' : (p.discount && p.priceAfter ? 'بدل ' + ar(p.price) + ' جنيه' : '')]);
       info.push([ic('house'), 'زيارة البيت', p.homeVisit ? 'أيوه' : 'لأ', p.homeVisit ? 'بيزور البيت' : '']);
       if (p.emergency) info.push([ic('alert'), 'طوارئ', 'أيوه', 'بيستقبل حالات طوارئ']);
     } else if (p.type === 'pharmacy') {
@@ -642,8 +644,12 @@
       '<h2 class="place-title">' + esc(p.name) + '</h2>' +
       '<p class="place-sub" style="margin:0 2px 4px">' + esc(subtitle(p)) + '</p>' +
       (p.type === 'clinic'
-        ? '<button class="btn btn-primary btn-block" data-act="book" data-id="' + p.id + '">' + ic('calendar') + ' احجز دورك</button>'
-        : waBtn(p, bookMsg(p), 'btn-primary btn-block', 'واتساب')) +
+        ? (p.hoursUnknown
+            ? '<a class="btn btn-primary btn-block" href="' + callLink(p) + '">' + ic('phone') + ' اتصل بالعيادة</a>'
+            : '<button class="btn btn-primary btn-block" data-act="book" data-id="' + p.id + '">' + ic('calendar') + ' احجز دورك</button>')
+        : (p.hoursUnknown
+            ? '<a class="btn btn-primary btn-block" href="' + callLink(p) + '">' + ic('phone') + ' اتصل بالمكان</a>'
+            : waBtn(p, bookMsg(p), 'btn-primary btn-block', 'واتساب'))) +
       '<div class="actions">' +
       '<a class="btn ' + (p.type === 'clinic' ? 'btn-outline' : 'btn-primary') + '" href="' + callLink(p) + '">' + ic('phone') + ' ' + (p.type === 'clinic' ? 'اتصل بالعيادة' : 'اتصل بالمكان') + '</a>' +
       '<a class="btn btn-outline" href="' + mapLink(p) + '" target="_blank" rel="noopener">' + ic('pin') + ' الخريطة</a>' +
