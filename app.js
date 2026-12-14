@@ -651,7 +651,8 @@
             ? '<a class="btn btn-primary btn-block" href="' + callLink(p) + '">' + ic('phone') + ' اتصل بالمكان</a>'
             : waBtn(p, bookMsg(p), 'btn-primary btn-block', 'واتساب'))) +
       '<div class="actions">' +
-      '<a class="btn ' + (p.type === 'clinic' ? 'btn-outline' : 'btn-primary') + '" href="' + callLink(p) + '">' + ic('phone') + ' ' + (p.type === 'clinic' ? 'اتصل بالعيادة' : 'اتصل بالمكان') + '</a>' +
+      (p.hoursUnknown ? '' :
+      '<a class="btn ' + (p.type === 'clinic' ? 'btn-outline' : 'btn-primary') + '" href="' + callLink(p) + '">' + ic('phone') + ' ' + (p.type === 'clinic' ? 'اتصل بالعيادة' : 'اتصل بالمكان') + '</a>') +
       '<a class="btn btn-outline" href="' + mapLink(p) + '" target="_blank" rel="noopener">' + ic('pin') + ' الخريطة</a>' +
       '</div>' +
       bar +
