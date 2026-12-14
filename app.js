@@ -839,7 +839,6 @@
   function viewAccount() {
     var myName = 'محمد سعد';
     var myPhone = '01069266865';
-    var adds = store('mf-adds') || [];
     return (
       '<div class="profile">' +
       '<span class="profile-av"><img src="icon-192.png" alt="مين فاتح؟" /></span>' +
@@ -847,7 +846,7 @@
       '</div>' +
       '<div class="rows">' +
       '<a class="row" href="#/add"><span class="ric">' + ic('plus') + '</span><span class="rv">أضف مكانك<small>سجّل عيادتك أو صيدليتك مجانًا</small></span><span class="chev">‹</span></a>' +
-      '<a class="row" href="#/bookings"><span class="ric">' + ic('calendar') + '</span><span class="rv">حجوزاتي<small>' + (adds.length ? ar(adds.length) + ' طلب إضافة' : 'مفيش حجوزات لسه') + '</small></span><span class="chev">‹</span></a>' +
+      '<a class="row" href="#/bookings"><span class="ric">' + ic('calendar') + '</span><span class="rv">حجوزاتي<small>مفيش حجوزات لسه</small></span><span class="chev">‹</span></a>' +
       '<a class="row" href="#/emergency"><span class="ric" style="background:#fdeaea;color:#dc2626">' + ic('ambulance') + '</span><span class="rv">طوارئ 123<small>خدمة 24 ساعة</small></span><span class="chev">‹</span></a>' +
       '</div>' +
       '<h3 class="sec">عن التطبيق</h3>' +
@@ -1346,9 +1345,6 @@
         notes: val('apNotes'),
         at: new Date().toISOString()
       };
-      var adds = store('mf-adds') || [];
-      adds.push(rec);
-      store('mf-adds', adds);
       var lines = [
         'طلب إضافة مكان — مين فاتح؟',
         'النوع: ' + (TYPES[rec.type] ? TYPES[rec.type].label : rec.type),
