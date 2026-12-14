@@ -879,7 +879,7 @@
     );
   }
 
-  var APPS_URL = 'https://script.google.com/macros/s/AKfycbzu0-Lubpx8jxFHYUTynzPWvVJdqbsatldwzLW85sVovtFKQADn2FqdLA0tYe7aBCvXbA/exec';
+  var APPS_URL = 'https://script.google.com/macros/s/AKfycby5AR8EgeoOu6hXfAYgeDMcNIn2iIwrGsW13DQ1_qL2qPcG0pqgUsht23_wcW4l0NMI9w/exec';
   var DAY_LIST = [['sat', 'السبت'], ['sun', 'الأحد'], ['mon', 'الاتنين'], ['tue', 'التلات'], ['wed', 'الأربع'], ['thu', 'الخميس'], ['fri', 'الجمعة']];
   var apDays = null;
 
@@ -1164,6 +1164,10 @@
         'أيام العمل': apDaysText()
       };
       var wa = 'https://wa.me/201069266865?text=' + encodeURIComponent(lines.join('\n'));
+      var stamp = '';
+      try {
+        stamp = new Date().toLocaleString('sv-SE', { timeZone: 'Africa/Cairo' }).slice(0, 16);
+      } catch (e) { stamp = ''; }
       var body = {
         access_key: '23e49f2e-da15-415f-aedb-3ebad14fe65f',
         subject: 'طلب إضافة مكان — مين فاتح؟',
@@ -1179,12 +1183,13 @@
         'الخصم': rec.disc,
         'الصورة': rec.photo,
         'ملاحظات': rec.notes,
-        'أيام العمل': apDaysText()
+        'أيام العمل': apDaysText(),
+        'وقت الإرسال': stamp
       };
+      var confirmed = false;
       try {
-        await fetch(APPS_URL, {
+        var ar = await fetch(APPS_URL, {
           method: 'POST',
-          mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             name: rec.name,
@@ -1198,10 +1203,13 @@
             discount: rec.disc,
             photo: rec.photo,
             notes: rec.notes,
-            days: apDaysText()
+            days: apDaysText(),
+            submitted_at: stamp
           })
         });
-      } catch (e) {}
+        var aj = await ar.json();
+        confirmed = !!(aj && aj.ok);
+      } catch (e) { confirmed = false; }
       var sent = false;
       try {
         var resp = await fetch('https://api.web3forms.com/submit', {
@@ -1215,12 +1223,15 @@
         sent = false;
       }
       openModal(
-        (sent
+        (confirmed
           ? '<h3 class="sheet-h">تم الإرسال</h3>' +
             '<p class="sheet-p">وصلنا طلبك وهنراجعه قبل ما ينشر في التطبيق. لو محتاج تعدّل حاجة كلمنا على 01069266865.</p>'
+          : sent
+          ? '<h3 class="sheet-h">تم الإرسال</h3>' +
+            '<p class="sheet-p">تم الإرسال — لو ماوصلناش هنبلغك.</p>'
           : '<h3 class="sheet-h">مقدرناش نبعت</h3>' +
             '<p class="sheet-p">يمكن النت فصل. جرّب تاني، أو ابعتلنا نفس البيانات على واتساب.</p>') +
-        (sent
+        (confirmed || sent
           ? '<button class="btn btn-primary" data-act="close-modal">تمام</button>'
           : '<a class="btn btn-primary" href="' + wa + '" target="_blank" rel="noopener">إرسال على واتساب</a>' +
             '<button class="btn btn-outline gray" data-act="close-modal" style="margin-top:8px">إغلاق</button>')
