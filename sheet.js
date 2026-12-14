@@ -378,17 +378,9 @@
     return '';
   }
 
-  function sheetId() {
-    try {
-      var ov = new URLSearchParams(location.search).get('sheet');
-      if (ov) return ov;
-    } catch (e) {}
-    return SHEET.id;
-  }
-
   function csvUrl(gid) {
     return (
-      'https://docs.google.com/spreadsheets/d/' + sheetId() + '/gviz/tq?tqx=out:csv&headers=1&gid=' + gid
+      'https://docs.google.com/spreadsheets/d/' + SHEET.id + '/gviz/tq?tqx=out:csv&headers=1&gid=' + gid
     );
   }
 
