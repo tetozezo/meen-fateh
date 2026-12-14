@@ -1063,9 +1063,9 @@
       '</div>' +
       fld('money', 'apPrice', 'سعر الكشف', 'مثال: 150 جنيه', 'type="number" inputmode="numeric"') +
       fld('repeat', 'apDisc', 'الخصم اللي انت تحدده', 'مثال: 20% للطلاب') +
-      '<div class="ap-upload" id="apUp"><input id="apFile" type="file" accept="image/*" hidden>' +
+      '<label class="ap-upload" id="apUp" for="apFile"><input id="apFile" class="ap-file" type="file" accept="image/*">' +
       ic('download') + '<span id="apUpTxt">اضغط لرفع صورة العيادة</span>' +
-      '<small>JPG أو PNG — أقصى حجم 5 ميجا</small></div>' +
+      '<small>JPG أو PNG — أقصى حجم 5 ميجا</small></label>' +
       '<input id="apPhoto" type="hidden"><input id="apNotes" type="hidden">' +
       '<button class="ap-send" data-act="add-save">ابعت وسجّل بلاش</button>' +
       '<p class="ap-note">' + ic('lock') + ' هنراجع بياناتك ونبلغك قبل ما تظهر في التطبيق</p>'
@@ -1075,9 +1075,7 @@
     var up = $('#apUp');
     var file = $('#apFile');
     if (!up || !file) return;
-    up.addEventListener('click', function () {
-      file.click();
-    });
+    // الضغط على الليبل بيفتح مستكشف الملفات من المتصفح نفسه (أضمن على أندرويد من file.click)
     file.addEventListener('change', function () {
       var f = file.files && file.files[0];
       if (!f) return;
