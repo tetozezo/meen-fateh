@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v50 · 2026-12-15 07:15';
+  var BUILD = 'v51 · 2026-12-15 07:25';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -511,10 +511,7 @@
       '<div id="searchOut"></div>' +
       (window.MFAreas && window.MFAreas.centers
         ? '<div class="filters" style="margin:10px 0 2px">' +
-          '<button class="f' + (!state.area ? ' on' : '') + '" data-act="area" data-area="">كل المراكز</button>' +
-          window.MFAreas.centers().map(function (c) {
-            return '<button class="f' + (state.area === c ? ' on' : '') + '" data-act="area" data-area="' + esc(c) + '">' + esc(c) + '</button>';
-          }).join('') +
+          '<button class="f" data-act="pick-area">' + esc(state.area || 'كل المراكز') + ' ▾</button>' +
           '</div>'
         : '') +
       '<div id="homeBody">' +
@@ -546,62 +543,27 @@
       return statusOf(p).open;
     }).length;
 
-    var areaChips = '';
-    if (window.MFAreas && window.MFAreas.centers) {
-      areaChips =
-        '<div class="filters" style="margin-bottom:6px">' +
-        '<button class="f' + (!state.area ? ' on' : '') + '" data-act="area" data-area="">كل المراكز</button>' +
-        window.MFAreas.centers().map(function (c) {
-          return '<button class="f' + (state.area === c ? ' on' : '') + '" data-act="area" data-area="' + esc(c) + '">' + esc(c) + '</button>';
-        }).join('') +
-        '</div>';
-    }
+    var specListAll = window.MFSpecs ? window.MFSpecs.list() : [];
+    var bestOf = function (p) {
+      var val = p.specialty || p.spec || '';
+      var best = '';
+      specListAll.forEach(function (label) {
+        if (window.MFSpecs.match(label, val) && label.length > best.length) best = label;
+      });
+      return best;
+    };
 
-    var filters = '';
-    if (type === 'clinic') {
-      var specList = (window.MFSpecs ? window.MFSpecs.list() : []);
-      var bestOf = function (p) {
-        var val = p.specialty || p.spec || '';
-        var best = '';
-        specList.forEach(function (label) {
-          if (window.MFSpecs.match(label, val) && label.length > best.length) best = label;
-        });
-        return best;
-      };
-      var tally = {};
-      all.forEach(function (p) {
-        var b = bestOf(p);
-        if (b) tally[b] = (tally[b] || 0) + 1;
-      });
-      var withCount = specList
-        .map(function (label) { return { label: label, n: tally[label] || 0 }; })
-        .filter(function (x) { return x.n > 0; })
-        .sort(function (a, b) { return b.n - a.n; });
-      var rest = specList.filter(function (label) {
-        return !withCount.some(function (x) { return x.label === label; });
-      });
-      var shown = state.allSpecs ? withCount.concat(rest.map(function (l) { return { label: l, n: 0 }; })) : withCount;
-      filters =
-        '<div class="filters">' +
-        '<button class="f' + (!state.specLabel && !state.onlyOpen ? ' on' : '') + '" data-act="filter-all">كل التخصصات</button>' +
-        shown
-          .map(function (x) {
-            return '<button class="f' + (state.specLabel === x.label ? ' on' : '') + '" data-act="filter-spec" data-spec="' + esc(x.label) + '">' +
-              esc(x.label) + (x.n ? ' <span class="count-chip" style="margin:0 0 0 4px">' + ar(x.n) + '</span>' : '') + '</button>';
-          })
-          .join('') +
-        (rest.length
-          ? '<button class="f" data-act="more-specs">' + (state.allSpecs ? 'أقل' : 'المزيد (' + ar(rest.length) + ')') + '</button>'
-          : '') +
-        '<button class="f' + (state.onlyOpen ? ' on' : '') + '" data-act="toggle-open"><span class="dotg"></span>فاتح دلوقتي بس</button>' +
-        '</div>';
-    } else if (type === 'pharmacy') {
-      filters =
-        '<div class="filters">' +
-        '<button class="f' + (state.onlyOpen ? ' on' : '') + '" data-act="toggle-open">✓ فاتحة دلوقتي بس</button>' +
-        '<button class="f' + (state.delivery ? ' on' : '') + '" data-act="toggle-delivery">' + ic('truck') + ' فيها توصيل</button>' +
-        '</div>';
-    }
+    var filterRow =
+      '<div class="filters">' +
+      '<button class="f" data-act="pick-area">' + esc(state.area || 'كل المراكز') + ' ▾</button>' +
+      (type === 'clinic'
+        ? '<button class="f" data-act="pick-spec">' + esc(state.specLabel || 'كل التخصصات') + ' ▾</button>'
+        : '') +
+      '<button class="f' + (state.onlyOpen ? ' on' : '') + '" data-act="toggle-open">فاتح دلوقتي بس</button>' +
+      (type === 'pharmacy'
+        ? '<button class="f' + (state.delivery ? ' on' : '') + '" data-act="toggle-delivery">توصيل</button>'
+        : '') +
+      '</div>';
 
     var list = all.filter(function (p) {
       if (state.area && p.center !== state.area) return false;
@@ -620,8 +582,7 @@
     }
 
     return (
-      areaChips +
-      filters +
+      filterRow +
       chip +
       '<div class="list">' + list.map(placeCard).join('') + '</div>' +
       (list.length
@@ -960,6 +921,53 @@
   function closeModal() {
     $('#modalRoot').innerHTML = '';
     document.body.classList.remove('no-scroll');
+  }
+
+  function openPicker(title, opts, current, onPick) {
+    var html =
+      '<div class="sheet-h">' + esc(title) + '</div>' +
+      '<div class="pick-list">' +
+      opts
+        .map(function (o) {
+          var on = o.value === current;
+          return '<button class="pick-row' + (on ? ' on' : '') + '" data-pick="' + esc(o.value) + '">' +
+            '<span>' + esc(o.label) + '</span>' + (on ? '<b class="pick-ok">✓</b>' : '') + '</button>';
+        })
+        .join('') +
+      '</div>';
+    openModal(html);
+    var root = $('#modalRoot');
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pick]');
+      if (!b) return;
+      var v = b.getAttribute('data-pick');
+      closeModal();
+      onPick(v);
+    });
+  }
+
+  function areaOptions() {
+    var opts = [{ value: '', label: 'كل المراكز' }];
+    if (window.MFAreas && window.MFAreas.centers) {
+      window.MFAreas.centers().forEach(function (c) { opts.push({ value: c, label: c }); });
+    }
+    return opts;
+  }
+
+  function specOptions(all) {
+    var opts = [{ value: '', label: 'كل التخصصات' }];
+    var list = window.MFSpecs ? window.MFSpecs.list() : [];
+    list.forEach(function (label) {
+      var n = 0;
+      if (all) {
+        all.forEach(function (p) {
+          var v = p.specialty || p.spec || '';
+          if (window.MFSpecs.match(label, v) && label.length >= v.length - 2) n++;
+        });
+      }
+      opts.push({ value: label, label: label + (n ? ' (' + ar(n) + ')' : '') });
+    });
+    return opts;
   }
   function toast(msg) {
     var t = document.createElement('div');
@@ -1575,6 +1583,21 @@
     if (act === 'toggle-open') {
       state.onlyOpen = !state.onlyOpen;
       route();
+      return;
+    }
+    if (act === 'pick-area') {
+      openPicker('اختار المركز', areaOptions(), state.area, function (v) {
+        state.area = v;
+        route();
+      });
+      return;
+    }
+    if (act === 'pick-spec') {
+      var allClinics = state.places.filter(function (p) { return p.type === 'clinic'; });
+      openPicker('اختار التخصص', specOptions(allClinics), state.specLabel, function (v) {
+        state.specLabel = v;
+        route();
+      });
       return;
     }
     if (act === 'area') {

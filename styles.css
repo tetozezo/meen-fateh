@@ -2670,3 +2670,14 @@ body{padding-bottom:calc(104px + 1.6em)}
 .rv-field { margin: 0 0 10px; }
 .rv-field label { display: block; font-size: 13px; font-weight: 700; color: #5b6b62; margin: 0 0 4px; }
 .rv-field input { width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; border-radius: 12px; border: 1.5px solid #cfd8d2; }
+
+/* قوايم اختيار (bottom sheet) */
+.pick-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.pick-row {
+  display: flex; align-items: center; justify-content: space-between;
+  border: 1px solid #e3eae6; background: #fff; border-radius: 12px;
+  padding: 13px 14px; font: inherit; font-size: 16px; font-weight: 600; color: #14231b;
+  text-align: right; cursor: pointer;
+}
+.pick-row.on { background: #eef7f1; border-color: #1f8a55; color: #14663f; }
+.pick-ok { color: #1f8a55; font-size: 18px; }
