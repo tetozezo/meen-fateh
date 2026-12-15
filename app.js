@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v54 · 2026-12-15 07:55';
+  var BUILD = 'v55 · 2026-12-15 08:00';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -587,7 +587,9 @@
       '<div class="list">' + list.map(placeCard).join('') + '</div>' +
       (list.length
         ? ''
-        : '<p class="empty">' + (state.area ? 'مفيش أماكن مسجلة في ' + esc(state.area) + ' لسه — اختار مركز تاني أو «كل المراكز».' : (state.onlyOpen || state.delivery ? 'مفيش حاجة مطابقة للفلتر ده دلوقتي.' : 'لسه مفيش أماكن مسجلة في القسم ده.')) + '</p>')
+        : '<p class="empty">' + (state.area
+            ? 'مفيش ' + (info.label || 'أماكن') + ' في ' + esc(state.area) + ' لسه — اختار «كل المراكز والمدن» أو مدينة تانية.'
+            : (state.onlyOpen || state.delivery ? 'مفيش حاجة مطابقة للفلتر ده دلوقتي.' : 'لسه مفيش ' + (info.label || 'أماكن') + ' مسجلة في القسم ده.')) + '</p>')
     );
   }
 
@@ -855,7 +857,7 @@
       '<span><b>' + myName + '</b><small dir="ltr">' + myPhone + '</small></span>' +
       '</div>' +
       '<div class="rows">' +
-      '<a class="row" href="#/add"><span class="ric">' + ic('plus') + '</span><span class="rv">أضف مكانك<small>سجّل عيادتك أو صيدليتك مجانًا</small></span><span class="chev">‹</span></a>' +
+      '<a class="row" href="#/add"><span class="ric">' + ic('plus') + '</span><span class="rv">سجل مكانك مجانًا<small>عيادة، صيدلية، معمل أو مركز أشعة</small></span><span class="chev">‹</span></a>' +
       '<a class="row" href="#/bookings"><span class="ric">' + ic('calendar') + '</span><span class="rv">حجوزاتي<small>مفيش حجوزات لسه</small></span><span class="chev">‹</span></a>' +
       '<a class="row" href="#/emergency"><span class="ric" style="background:#fdeaea;color:#dc2626">' + ic('ambulance') + '</span><span class="rv">طوارئ 123<small>خدمة 24 ساعة</small></span><span class="chev">‹</span></a>' +
       '</div>' +
@@ -1094,7 +1096,7 @@
       })
       .join('');
     openModal(
-      '<h3 class="sheet-h">أضف مكانك</h3><p class="sheet-p">املا البيانات وهنبعتلك للإدارة للمراجعة قبل ما تظهر في التطبيق.</p>' +
+      '<h3 class="sheet-h">سجل مكانك مجانًا</h3><p class="sheet-p">املا البيانات وهنبعتلك للإدارة للمراجعة قبل ما تظهر في التطبيق.</p>' +
       '<div class="field"><label>النوع</label><select id="apType">' + opts + '</select></div>' +
       '<div class="field"><label>اسم المكان أو الدكتور</label><input id="apName" type="text" placeholder="مثال: د. أحمد — عيادة أطفال"></div>' +
       '<div class="field"><label>التخصص / النوع</label><input id="apSpec" type="text" placeholder="باطنة / تحاليل"></div>' +
@@ -1150,7 +1152,7 @@
       );
     }
     return (
-      '<div class="ap-head"><h1>سجّل عيادتك بلاش</h1><p>انضم دلوقتي وانت اللي بتحدد الخصم</p></div>' +
+      '<div class="ap-head"><h1>سجل مكانك مجانًا</h1><p>انضم دلوقتي وانت اللي بتحدد الخصم</p></div>' +
       '<div class="ap-field"><span class="fic">' + ic('folder') + '</span><span style="flex:1;min-width:0">' +
       '<label for="apType">النوع</label><select id="apType" style="width:100%;border:0;background:transparent;font:inherit;font-size:15.5px;padding:3px 0">' + opts + '</select></span></div>' +
       '<div class="ap-two">' +
@@ -1377,7 +1379,7 @@
     } else if (hash === '#/add') {
       app.innerHTML = viewAddPlace();
       fillAreaSelect();
-      tb = ['page', 'أضف مكانك', '#/account'];
+      tb = ['page', 'سجل مكانك مجانًا', '#/account'];
       view = '';
       bindAddPhoto();
     } else if (hash === '#/account') {
