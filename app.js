@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v44 · 2026-12-15 02:55';
+  var BUILD = 'v45 · 2026-12-15 06:57';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -71,6 +71,7 @@
   var state = {
     places: [],
     specs: [],
+    area: '',
     center: null,
     query: '',
     spec: null,
@@ -533,6 +534,17 @@
       return statusOf(p).open;
     }).length;
 
+    var areaChips = '';
+    if (window.MFAreas && window.MFAreas.centers) {
+      areaChips =
+        '<div class="filters" style="margin-bottom:6px">' +
+        '<button class="f' + (!state.area ? ' on' : '') + '" data-act="area" data-area="">كل المراكز</button>' +
+        window.MFAreas.centers().map(function (c) {
+          return '<button class="f' + (state.area === c ? ' on' : '') + '" data-act="area" data-area="' + esc(c) + '">' + esc(c) + '</button>';
+        }).join('') +
+        '</div>';
+    }
+
     var filters = '';
     if (type === 'clinic') {
       var specs = state.specs
@@ -567,6 +579,7 @@
     }
 
     var list = all.filter(function (p) {
+      if (state.area && p.center !== state.area) return false;
       if (state.onlyOpen && !statusOf(p).open) return false;
       if (type === 'clinic' && state.specFilter && p.spec !== state.specFilter) return false;
       if (type === 'pharmacy' && state.delivery && !(p.delivery24 || p.delivery)) return false;
@@ -582,6 +595,7 @@
     }
 
     return (
+      areaChips +
       filters +
       chip +
       '<div class="list">' + list.map(placeCard).join('') + '</div>' +
@@ -1064,6 +1078,17 @@
       '<div class="ap-head"><h1>سجّل عيادتك بلاش</h1><p>انضم دلوقتي وانت اللي بتحدد الخصم</p></div>' +
       '<div class="ap-field"><span class="fic">' + ic('folder') + '</span><span style="flex:1;min-width:0">' +
       '<label for="apType">النوع</label><select id="apType" style="width:100%;border:0;background:transparent;font:inherit;font-size:15.5px;padding:3px 0">' + opts + '</select></span></div>' +
+      '<div class="ap-two">' +
+      '<div class="ap-field"><span class="fic">' + ic('pin') + '</span><span style="flex:1;min-width:0">' +
+      '<label for="apCenter">المركز</label>' +
+      '<select id="apCenter" style="width:100%;border:0;background:transparent;font:inherit;font-size:15.5px;padding:3px 0">' +
+      (window.MFAreas ? window.MFAreas.centers().map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('') : '') +
+      '</select></span></div>' +
+      '<div class="ap-field"><span class="fic">' + ic('pin') + '</span><span style="flex:1;min-width:0">' +
+      '<label for="apArea">المدينة / القرية</label>' +
+      '<select id="apArea" style="width:100%;border:0;background:transparent;font:inherit;font-size:15.5px;padding:3px 0"></select>' +
+      '</span></div>' +
+      '</div>' +
       fld('user', 'apName', 'اسم الدكتور', 'مثال: د/ أحمد محمد') +
       fld('stetho', 'apSpec', 'التخصص', 'مثال: باطنة - أسنان - أطفال') +
       fld('phone', 'apPhone', 'رقم الموبايل / واتساب', '01xxxxxxxxx', 'type="tel" inputmode="tel"') +
@@ -1138,6 +1163,15 @@
         onPick(cam);
       });
     }
+  }
+
+  function fillAreaSelect() {
+    var c = $('#apCenter');
+    var a = $('#apArea');
+    if (!c || !a || !window.MFAreas) return;
+    var places = window.MFAreas.placesOf(c.value);
+    a.innerHTML = places.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('');
+    c.onchange = fillAreaSelect;
   }
 
   /* ---------- الراوتر ---------- */
@@ -1248,6 +1282,7 @@
       view = 'bookings';
     } else if (hash === '#/add') {
       app.innerHTML = viewAddPlace();
+      fillAreaSelect();
       tb = ['page', 'أضف مكانك', '#/account'];
       view = '';
       bindAddPhoto();
@@ -1357,11 +1392,16 @@
       function val(id) {
         return (($('#' + id) || {}).value || '').trim();
       }
+      var apCenter = val('apCenter');
+      var apArea = val('apArea');
+      var areaLine = (apCenter || '') + (apArea ? ' - ' + apArea : '');
+      var addrText = val('apAddr');
+      if (areaLine) addrText = areaLine + (addrText ? ' — ' + addrText : '');
       var rec = {
         name: name,
         type: ($('#apType') || {}).value,
         spec: val('apSpec'),
-        addr: val('apAddr'),
+        addr: addrText,
         phone: val('apPhone'),
         open: val('apOpen'),
         close: val('apClose'),
@@ -1505,6 +1545,11 @@
     }
     if (act === 'toggle-open') {
       state.onlyOpen = !state.onlyOpen;
+      route();
+      return;
+    }
+    if (act === 'area') {
+      state.area = el.getAttribute('data-area') || '';
       route();
       return;
     }
