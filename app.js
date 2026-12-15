@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v57 · 2026-12-15 08:10';
+  var BUILD = 'v58 · 2026-12-15 11:05';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -1157,31 +1157,63 @@
       '<label for="apType">النوع</label><select id="apType" style="width:100%;border:0;background:transparent;font:inherit;font-size:15.5px;padding:3px 0">' + opts + '</select></span></div>' +
       '<div class="ap-two">' +
       '<div class="ap-field"><span class="fic">' + ic('pin') + '</span><span style="flex:1;min-width:0">' +
-      '<label for="apCenter">المركز</label>' +
+      '<label for="apCenter">المركز / المدينة</label>' +
       '<select id="apCenter" style="width:100%;border:0;background:transparent;font:inherit;font-size:15.5px;padding:3px 0">' +
       (window.MFAreas ? (window.MFAreas.units ? window.MFAreas.units() : window.MFAreas.centers()).map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('') : '') +
       '</select></span></div>' +
       '<div class="ap-field"><span class="fic">' + ic('pin') + '</span><span style="flex:1;min-width:0">' +
-      '<label for="apArea">المدينة / القرية</label>' +
+      '<label for="apArea">القرية / المنطقة</label>' +
       '<select id="apArea" style="width:100%;border:0;background:transparent;font:inherit;font-size:15.5px;padding:3px 0"></select>' +
       '</span></div>' +
       '</div>' +
-      fld('user', 'apName', 'اسم الدكتور', 'مثال: د/ أحمد محمد') +
+      '<div class="ap-field"><span class="fic">' + ic('user') + '</span><span style="flex:1;min-width:0">' +
+      '<label for="apName" id="apNameLbl">اسم الدكتور</label>' +
+      '<input id="apName" placeholder="مثال: د/ أحمد محمد">' +
+      '</span></div>' +
+      '<div data-g="clinic">' +
       '<datalist id="specList">' + (window.MFSpecs ? window.MFSpecs.list().map(function (x) { return '<option value="' + esc(x) + '"></option>'; }).join('') : '') + '</datalist>' +
       '<div class="ap-field"><span class="fic">' + ic('stetho') + '</span><span style="flex:1;min-width:0">' +
       '<label for="apSpec">التخصص</label>' +
       '<input id="apSpec" list="specList" placeholder="اختار من القايمة أو اكتب">' +
       '</span></div>' +
-      fld('phone', 'apPhone', 'رقم الموبايل / واتساب', '01xxxxxxxxx', 'type="tel" inputmode="tel"') +
-      fld('pin', 'apAddr', 'العنوان', 'مثال: شارع الجلاء، بجوار مستشفى دمياط العام') +
+      '</div>' +
+      '<div data-g="lab">' +
+      '<div class="ap-field"><span class="fic">' + ic('flask') + '</span><span style="flex:1;min-width:0">' +
+      '<label for="apService">نوع الخدمة</label>' +
+      '<select id="apService" style="width:100%;border:0;background:transparent;font:inherit;font-size:15.5px;padding:3px 0">' +
+      '<option value="تحاليل طبية">تحاليل طبية</option>' +
+      '<option value="أشعة">أشعة</option>' +
+      '<option value="تحاليل وأشعة">تحاليل وأشعة</option>' +
+      '</select></span></div>' +
+      '</div>' +
+      '<div data-g="pharmacy">' +
+      '<div class="ap-field"><span class="fic">' + ic('pill') + '</span><span style="flex:1;min-width:0">' +
+      '<label for="apDelivery">فيها توصيل؟</label>' +
+      '<select id="apDelivery" style="width:100%;border:0;background:transparent;font:inherit;font-size:15.5px;padding:3px 0">' +
+      '<option value="">مش متأكد</option>' +
+      '<option value="توصيل">أيوه، فيها توصيل</option>' +
+      '<option value="مفيش توصيل">لأ، مفيش توصيل</option>' +
+      '</select></span></div>' +
+      '</div>' +
+      '<div class="ap-field"><span class="fic">' + ic('phone') + '</span><span style="flex:1;min-width:0">' +
+      '<label for="apPhone" id="apPhoneLbl">رقم الموبايل / واتساب</label>' +
+      '<input id="apPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx">' +
+      '</span></div>' +
+      '<div data-g="clinic pharmacy">' + fld('pin', 'apAddr', 'العنوان', 'مثال: شارع الجلاء، بجوار مستشفى دمياط العام') + '</div>' +
       '<div class="ap-two">' +
       '<div class="ap-field"><span class="fic">' + ic('clock') + '</span><span style="flex:1;min-width:0"><label for="apOpen">بيفتح امتى؟</label><input id="apOpen" type="time" value="09:00"></span></div>' +
       '<div class="ap-field"><span class="fic">' + ic('clock') + '</span><span style="flex:1;min-width:0"><label for="apClose">بيقفل امتى؟</label><input id="apClose" type="time" value="23:00"></span></div>' +
       '</div>' +
-      fld('money', 'apPrice', 'سعر الكشف', 'مثال: 150 جنيه', 'type="number" inputmode="numeric"') +
+      '<div data-g="clinic lab">' +
+      '<div class="ap-field"><span class="fic">' + ic('money') + '</span><span style="flex:1;min-width:0">' +
+      '<label for="apPrice" id="apPriceLbl">سعر الكشف</label>' +
+      '<input id="apPrice" type="number" inputmode="numeric" placeholder="مثال: 150">' +
+      '</span></div>' +
+      '</div>' +
       fld('repeat', 'apDisc', 'الخصم اللي انت تحدده', 'مثال: 20% للطلاب') +
+      '<div data-g="clinic"><div class="ap-days-wrap"><label class="ap-days-lbl">أيام العمل</label><div class="chips" id="apDays">' + dayChips + '</div></div></div>' +
       '<label class="ap-upload" id="apUp" for="apFile"><input id="apFile" class="ap-file" type="file" accept="image/*">' +
-      ic('download') + '<span id="apUpTxt">اضغط لرفع صورة العيادة</span>' +
+      ic('download') + '<span id="apUpTxt">اضغط لرفع صورة المكان</span>' +
       '<small>JPG أو PNG — أقصى حجم 20 ميجا</small></label>' +
       '<label class="ap-cam" for="apCam"><input id="apCam" class="ap-file" type="file" accept="image/*" capture="environment"><span>' + ic('camera') + ' صوّر بالكاميرا</span></label>' +
       '<input id="apPhoto" type="hidden"><input id="apNotes" type="hidden">' +
@@ -1189,6 +1221,24 @@
       '<p class="ap-note">' + ic('lock') + ' هنراجع بياناتك ونبلغك قبل ما تظهر في التطبيق</p>'
     );
   }
+
+  function apSync() {
+    var sel = $('#apType');
+    if (!sel) return;
+    var t = sel.value;
+    var groups = document.querySelectorAll('[data-g]');
+    for (var i = 0; i < groups.length; i++) {
+      var g = groups[i].getAttribute('data-g').split(' ');
+      groups[i].style.display = g.indexOf(t) > -1 ? '' : 'none';
+    }
+    var nl = $('#apNameLbl'), pl = $('#apPhoneLbl'), prl = $('#apPriceLbl');
+    if (nl) nl.textContent = t === 'pharmacy' ? 'اسم الصيدلية' : t === 'lab' ? 'اسم المعمل' : 'اسم الدكتور';
+    if (pl) pl.textContent = t === 'pharmacy' ? 'رقم واتساب الصيدلية' : t === 'lab' ? 'رقم الحجز' : 'رقم الموبايل / واتساب';
+    if (prl) prl.textContent = t === 'lab' ? 'سعر التحليل' : 'سعر الكشف';
+    var nm = $('#apName');
+    if (nm) nm.placeholder = t === 'pharmacy' ? 'مثال: صيدلية النور' : t === 'lab' ? 'مثال: معامل ألفا' : 'مثال: د/ أحمد محمد';
+  }
+
   function bindAddPhoto() {
     var up = $('#apUp');
     var file = $('#apFile');
@@ -1379,6 +1429,9 @@
     } else if (hash === '#/add') {
       app.innerHTML = viewAddPlace();
       fillAreaSelect();
+      apSync();
+      var apTypeEl = $('#apType');
+      if (apTypeEl) apTypeEl.onchange = apSync;
       tb = ['page', 'سجل مكانك مجانًا', '#/account'];
       view = '';
       bindAddPhoto();
@@ -1493,10 +1546,11 @@
       var areaLine = (apCenter || '') + (apArea ? ' - ' + apArea : '');
       var addrText = val('apAddr');
       if (areaLine) addrText = areaLine + (addrText ? ' — ' + addrText : '');
+      var apTypeVal = ($('#apType') || {}).value || 'clinic';
       var rec = {
         name: name,
-        type: ($('#apType') || {}).value,
-        spec: val('apSpec'),
+        type: apTypeVal,
+        spec: apTypeVal === 'lab' ? (val('apService') || val('apSpec')) : val('apSpec'),
         addr: addrText,
         phone: val('apPhone'),
         open: val('apOpen'),
@@ -1522,6 +1576,8 @@
         rec.notes ? 'ملاحظات: ' + rec.notes : '',
         apDaysText() ? 'أيام العمل: ' + apDaysText() : ''
       ].filter(Boolean);
+      var recArea = val('apCenter');
+      var recDelivery = val('apDelivery');
       var payload = {
         _subject: 'طلب إضافة مكان — مين فاتح؟',
         _template: 'table',
@@ -1559,6 +1615,8 @@
         'الصورة': rec.photo,
         'ملاحظات': rec.notes,
         'أيام العمل': apDaysText(),
+        'المنطقة': recArea,
+        'توصيل': recDelivery,
         'وقت الإرسال': stamp
       };
       var confirmed = false;
@@ -1580,6 +1638,8 @@
             photo: rec.photo,
             notes: rec.notes,
             days: apDaysText(),
+            area: recArea,
+            delivery: recDelivery,
             submitted_at: stamp
           })
         });
