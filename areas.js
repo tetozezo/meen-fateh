@@ -19,7 +19,7 @@
     },
     {
       name: 'الزرقا',
-      towns: ['الزرقا'],
+      towns: ['الزرقا', 'السرو'],
       villages: ['الباز', 'الزعاترة', 'السلام', 'الكاشف الجديد', 'دقهلة', 'سيف الدين', 'شرمساح',
         'عزبة فرج سالم', 'كفر المياسرة', 'كفر تقي', 'ميت الخولي عبد الله']
     },
@@ -37,6 +37,31 @@
       villages: ['أم الرضا الجديدة', 'البساتين', 'الركابية', 'الرياض', 'السواحل', 'العوامر', 'الهواشم', 'كحيل']
     }
   ];
+
+  var UNIT_ORDER = ['دمياط', 'دمياط الجديدة', 'رأس البر', 'عزبة البرج', 'السرو',
+    'فارسكور', 'الزرقا', 'كفر سعد', 'كفر البطيخ'];
+
+  function centerOf(name) {
+    for (var i = 0; i < AREAS.length; i++) {
+      if (AREAS[i].name === name) return AREAS[i];
+      if (AREAS[i].towns.indexOf(name) > -1) return AREAS[i];
+    }
+    return null;
+  }
+
+  function units() {
+    var out = [];
+    UNIT_ORDER.forEach(function (n) {
+      if (centerOf(n)) out.push(n);
+    });
+    AREAS.forEach(function (a) {
+      if (out.indexOf(a.name) < 0) out.push(a.name);
+      a.towns.forEach(function (t) {
+        if (out.indexOf(t) < 0) out.push(t);
+      });
+    });
+    return out;
+  }
 
   function centers() {
     return AREAS.map(function (a) {
@@ -63,5 +88,5 @@
     return v;
   }
 
-  root.MFAreas = { list: AREAS, centers: centers, find: find, placesOf: placesOf, villageCount: count };
+  root.MFAreas = { list: AREAS, centers: centers, units: units, centerOf: centerOf, find: find, placesOf: placesOf, villageCount: count };
 })(window);

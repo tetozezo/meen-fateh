@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v53 · 2026-12-15 07:50';
+  var BUILD = 'v54 · 2026-12-15 07:55';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -511,7 +511,7 @@
       '<div id="searchOut"></div>' +
       (window.MFAreas && window.MFAreas.centers
         ? '<div class="filters" style="margin:10px 0 2px">' +
-          '<button class="f" data-act="pick-area">' + esc(state.area || 'كل المراكز') + ' ▾</button>' +
+          '<button class="f" data-act="pick-area">' + esc(state.area || 'كل المراكز والمدن') + ' ▾</button>' +
           '</div>'
         : '') +
       '<div id="homeBody">' +
@@ -555,7 +555,7 @@
 
     var filterRow =
       '<div class="filters">' +
-      '<button class="f" data-act="pick-area">' + esc(state.area || 'كل المراكز') + ' ▾</button>' +
+      '<button class="f" data-act="pick-area">' + esc(state.area || 'كل المراكز والمدن') + ' ▾</button>' +
       (type === 'clinic'
         ? '<button class="f" data-act="pick-spec">' + esc(state.specLabel || 'كل التخصصات') + ' ▾</button>'
         : '') +
@@ -987,8 +987,10 @@
   }
 
   function areaOptions() {
-    var opts = [{ value: '', label: 'كل المراكز' }];
-    if (window.MFAreas && window.MFAreas.centers) {
+    var opts = [{ value: '', label: 'كل المراكز والمدن' }];
+    if (window.MFAreas && window.MFAreas.units) {
+      window.MFAreas.units().forEach(function (c) { opts.push({ value: c, label: c }); });
+    } else if (window.MFAreas && window.MFAreas.centers) {
       window.MFAreas.centers().forEach(function (c) { opts.push({ value: c, label: c }); });
     }
     return opts;
@@ -1155,7 +1157,7 @@
       '<div class="ap-field"><span class="fic">' + ic('pin') + '</span><span style="flex:1;min-width:0">' +
       '<label for="apCenter">المركز</label>' +
       '<select id="apCenter" style="width:100%;border:0;background:transparent;font:inherit;font-size:15.5px;padding:3px 0">' +
-      (window.MFAreas ? window.MFAreas.centers().map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('') : '') +
+      (window.MFAreas ? (window.MFAreas.units ? window.MFAreas.units() : window.MFAreas.centers()).map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('') : '') +
       '</select></span></div>' +
       '<div class="ap-field"><span class="fic">' + ic('pin') + '</span><span style="flex:1;min-width:0">' +
       '<label for="apArea">المدينة / القرية</label>' +
@@ -1246,7 +1248,8 @@
     var c = $('#apCenter');
     var a = $('#apArea');
     if (!c || !a || !window.MFAreas) return;
-    var places = window.MFAreas.placesOf(c.value);
+    var owner = window.MFAreas.centerOf ? window.MFAreas.centerOf(c.value) : null;
+    var places = window.MFAreas.placesOf(owner ? owner.name : c.value);
     a.innerHTML = places.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('');
     c.onchange = fillAreaSelect;
   }
