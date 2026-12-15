@@ -2,10 +2,9 @@
 (function (root) {
   'use strict';
 
-  var SHEET = {
-    id: '1Yi4d0UMTq3NlVDOAAKCjI93IEp4XjRks9xxYsfnZiU0',
-    gids: { clinic: '749817920', pharmacy: '1951428046', lab: '1624838660' }
-  };
+  /* البيانات بتيجي من السيرفر (أماكن موافق عليها بس)، والشيت نفسه مش عام */
+  var API = 'https://script.google.com/macros/s/AKfycbwoSgbppIZly4SnwQXQpNul5F6RGrafklyW4QUR6Ny07Bh2ZpwdHfyonF8esY9_hyVSOA/exec';
+  var SHEET = { id: '1Yi4d0UMTq3NlVDOAAKCjI93IEp4XjRks9xxYsfnZiU0' };
 
   var DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
   var DAY_MATCH = [
@@ -396,14 +395,12 @@
     return '';
   }
 
-  function csvUrl(gid) {
-    return (
-      'https://docs.google.com/spreadsheets/d/' + SHEET.id + '/gviz/tq?tqx=out:csv&headers=1&gid=' + gid
-    );
+  function csvUrl(type) {
+    return API + '?api=csv&type=' + encodeURIComponent(type) + '&_=' + Date.now();
   }
 
-  function fetchTab(gid) {
-    return fetch(csvUrl(gid), { cache: 'no-store' })
+  function fetchTab(type) {
+    return fetch(csvUrl(type), { cache: 'no-store' })
       .then(function (r) {
         if (!r.ok) throw new Error('http ' + r.status);
         return r.text();
@@ -415,13 +412,13 @@
 
   function load() {
     return Promise.all([
-      fetchTab(SHEET.gids.clinic).catch(function () {
+      fetchTab('clinic').catch(function () {
         return null;
       }),
-      fetchTab(SHEET.gids.pharmacy).catch(function () {
+      fetchTab('pharmacy').catch(function () {
         return null;
       }),
-      fetchTab(SHEET.gids.lab).catch(function () {
+      fetchTab('lab').catch(function () {
         return null;
       })
     ]).then(function (res) {
