@@ -68,24 +68,68 @@
   var tmr;
   function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tmr); tmr = setTimeout(function () { t.classList.remove('on'); }, 2400); }
 
+  function fetchJson(params) {
+    return new Promise(function (resolve, reject) {
+      var ctrl = ('AbortController' in window) ? new AbortController() : null;
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+        reject(new Error('fetch timeout 25s'));
+      }, 25000);
+      var url = EXEC + '?t=' + encodeURIComponent(TOKEN) + '&' + params + '&_=' + Date.now();
+      fetch(url, { cache: 'no-store', redirect: 'follow', signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.text();
+        })
+        .then(function (t) {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          var d;
+          try { d = JSON.parse(t); } catch (e) { reject(new Error('رد غير JSON')); return; }
+          resolve(d);
+        })
+        .catch(function (e) {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          reject(new Error('fetch: ' + (e && e.message ? e.message : 'فشل')));
+        });
+    });
+  }
+
   function jsonp(params) {
     return new Promise(function (resolve, reject) {
-      if (!TOKEN) { reject(new Error('no-token')); return; }
       var name = 'mfctl_' + (++seq) + '_' + Date.now();
       var sc = document.createElement('script');
       var done = false;
       function clean() { try { delete window[name]; } catch (e) { window[name] = undefined; } if (sc.parentNode) sc.parentNode.removeChild(sc); }
-      var timer = setTimeout(function () { if (done) return; done = true; clean(); reject(new Error('timeout')); }, 20000);
+      var timer = setTimeout(function () { if (done) return; done = true; clean(); reject(new Error('jsonp timeout 25s')); }, 25000);
       window[name] = function (data) { if (done) return; done = true; clearTimeout(timer); clean(); resolve(data); };
-      sc.onerror = function () { if (done) return; done = true; clearTimeout(timer); clean(); reject(new Error('net')); };
+      sc.onerror = function () { if (done) return; done = true; clearTimeout(timer); clean(); reject(new Error('jsonp: السكربت مفتحش')); };
       sc.src = EXEC + '?t=' + encodeURIComponent(TOKEN) + '&callback=' + name + '&' + params + '&_=' + Date.now();
       document.body.appendChild(sc);
     });
   }
 
+  function api(params) {
+    return new Promise(function (resolve, reject) {
+      if (!TOKEN) { reject(new Error('no-token')); return; }
+      fetchJson(params).then(resolve).catch(function (e1) {
+        jsonp(params).then(resolve).catch(function (e2) {
+          reject(new Error((e1 && e1.message ? e1.message : 'fetch فشل') + ' • ' + (e2 && e2.message ? e2.message : 'jsonp فشل')));
+        });
+      });
+    });
+  }
+
   function fail(box, e) {
-    var msg = e && e.message === 'no-token' ? 'اللينك ناقص التوكن.' : (e && e.message === 'timeout' ? 'السيرفر ماردّش.' : 'مش قادرين نوصل للسيرفر.');
-    box.innerHTML = '<div class="warn">' + esc(msg) + '</div>';
+    var msg = e && e.message === 'no-token' ? 'اللينك ناقص التوكن.' : ((e && e.message) || 'خطأ غير معروف');
+    box.innerHTML = '<div class="warn"><b>مش قادرين نوصل للسيرفر.</b><br><small style="word-break:break-all;opacity:.8">' + esc(msg) + '</small>' +
+      '<div style="margin-top:10px"><button class="save" data-act="retry" style="max-width:180px">جرّب تاني</button></div></div>';
   }
 
   function rowHtml(it) {
@@ -106,7 +150,7 @@
   function loadPending() {
     var l = $('#secPending');
     l.innerHTML = '<div class="empty">بتحميل…</div>';
-    jsonp('api=list').then(function (r) {
+    api('api=list').then(function (r) {
       if (!r || !r.ok) { l.innerHTML = '<div class="warn">' + esc((r && r.error === 'forbidden') ? 'ممنوع: التوكن غلط.' : ((r && r.error) || 'خطأ في التحميل')) + '</div>'; return; }
       if (!r.items.length) { l.innerHTML = '<div class="empty">مفيش طلبات مستنية</div>'; return; }
       l.innerHTML = r.items.map(function (it) {
@@ -120,7 +164,7 @@
   function loadPub() {
     var l = $('#pubList');
     l.innerHTML = '<div class="empty">بتحميل…</div>';
-    jsonp('api=published&type=' + encodeURIComponent(state.pubType)).then(function (r) {
+    api('api=published&type=' + encodeURIComponent(state.pubType)).then(function (r) {
       if (!r || !r.ok) { l.innerHTML = '<div class="warn">' + esc((r && r.error === 'forbidden') ? 'ممنوع: التوكن غلط.' : ((r && r.error) || 'خطأ')) + '</div>'; return; }
       if (!r.items.length) { l.innerHTML = '<div class="empty">مفيش أماكن منشورة في القسم ده</div>'; return; }
       l.innerHTML = r.items.map(function (it) {
@@ -135,7 +179,7 @@
   function loadEditList() {
     var l = $('#editPick');
     l.innerHTML = '<div class="empty">بتحميل…</div>';
-    jsonp('api=published&type=' + encodeURIComponent(state.editType)).then(function (r) {
+    api('api=published&type=' + encodeURIComponent(state.editType)).then(function (r) {
       if (!r || !r.ok) { l.innerHTML = '<div class="warn">' + esc((r && r.error === 'forbidden') ? 'ممنوع: التوكن غلط.' : ((r && r.error) || 'خطأ')) + '</div>'; return; }
       if (!r.items.length) { l.innerHTML = '<div class="empty">مفيش أماكن</div>'; return; }
       l.innerHTML = r.items.map(function (it) {
@@ -167,7 +211,7 @@
       '&name=' + encodeURIComponent(f.name) + '&spec=' + encodeURIComponent(f.spec) +
       '&price=' + encodeURIComponent(f.price) + '&phone=' + encodeURIComponent(f.phone) +
       '&opens=' + encodeURIComponent(f.opens) + '&closes=' + encodeURIComponent(f.closes);
-    jsonp(q).then(function (r) {
+    api(q).then(function (r) {
       b.disabled = false; b.textContent = 'حفظ التعديل';
       if (!r || !r.ok) { toast((r && r.error) || 'مقدرناش نحفظ'); return; }
       toast('اتحفظ'); $('#editForm').innerHTML = ''; loadEditList();
@@ -177,6 +221,7 @@
   document.addEventListener('click', function (e) {
     var t = e.target.closest('button');
     if (!t) return;
+    if (t.getAttribute('data-act') === 'retry') { loadPending(); return; }
     if (t.getAttribute('data-tab')) {
       var n = t.getAttribute('data-tab');
       ['pending', 'published', 'edit'].forEach(function (k) {
@@ -203,7 +248,7 @@
     if (t.getAttribute('data-pause')) {
       var pr = Number(t.getAttribute('data-row')), pz = t.getAttribute('data-pause') === '1';
       t.disabled = true;
-      jsonp('api=' + (pz ? 'pause' : 'resume') + '&type=' + encodeURIComponent(state.pubType) + '&row=' + pr).then(function (r) {
+      api('api=' + (pz ? 'pause' : 'resume') + '&type=' + encodeURIComponent(state.pubType) + '&row=' + pr).then(function (r) {
         if (!r || !r.ok) { toast((r && r.error) || 'مقدرناش'); t.disabled = false; return; }
         toast(pz ? 'اتشال' : 'رجع'); loadPub();
       }).catch(function () { t.disabled = false; toast('مش قادرين نوصل'); });
@@ -211,7 +256,7 @@
     }
     if (t.getAttribute('data-editrow')) {
       var er = Number(t.getAttribute('data-editrow'));
-      jsonp('api=published&type=' + encodeURIComponent(state.editType)).then(function (r) {
+      api('api=published&type=' + encodeURIComponent(state.editType)).then(function (r) {
         if (!r || !r.ok) { toast('مقدرناش نحمّل المكان'); return; }
         var it = null;
         for (var i2 = 0; i2 < r.items.length; i2++) if (r.items[i2].row === er) { it = r.items[i2]; break; }
@@ -222,7 +267,7 @@
     if (t.getAttribute('data-row') && t.getAttribute('data-act')) {
       var row = Number(t.getAttribute('data-row')), act = t.getAttribute('data-act');
       t.disabled = true; var old = t.textContent; t.textContent = '…';
-      jsonp('api=decide&action=' + (act === 'approve' ? 'approve' : 'reject') + '&row=' + row).then(function (r) {
+      api('api=decide&action=' + (act === 'approve' ? 'approve' : 'reject') + '&row=' + row).then(function (r) {
         if (!r || !r.ok) { toast((r && r.error) || 'مقدرناش'); t.disabled = false; t.textContent = old; return; }
         toast(act === 'approve' ? ('اتنشر في ' + (r.target || 'التطبيق')) : 'اترفض'); loadPending();
       }).catch(function () { t.disabled = false; t.textContent = old; toast('مش قادرين نوصل'); });
