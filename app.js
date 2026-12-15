@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v51 · 2026-12-15 07:25';
+  var BUILD = 'v52 · 2026-12-15 07:45';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -908,6 +908,9 @@
 
   /* ---------- مودالات ---------- */
 
+  var modalEntries = 0;
+  var skipPop = 0;
+
   function openModal(html) {
     var root = $('#modalRoot');
     root.innerHTML =
@@ -917,10 +920,18 @@
       if (e.target === ov) closeModal();
     });
     document.body.classList.add('no-scroll');
+    if (!modalEntries) {
+      modalEntries = 1;
+      try { history.pushState({ mf: 'modal' }, '', location.hash || '#/'); } catch (err) {}
+    }
   }
-  function closeModal() {
+  function closeModal(noBack) {
     $('#modalRoot').innerHTML = '';
     document.body.classList.remove('no-scroll');
+    if (modalEntries) {
+      modalEntries = 0;
+      if (!noBack) { skipPop = 1; try { history.back(); } catch (err) {} }
+    }
   }
 
   function openPicker(title, opts, current, onPick) {
@@ -1266,6 +1277,20 @@
     if (mic && micSupported()) mic.addEventListener('click', startVoice);
   }
 
+  function currentHash() { return location.hash || '#/'; }
+
+  function navigate(h) {
+    if (!h) return;
+    if (modalEntries) {
+      $('#modalRoot').innerHTML = '';
+      document.body.classList.remove('no-scroll');
+      modalEntries = 0;
+    }
+    if (h === currentHash()) { route(); return; }
+    try { history.pushState({ mf: 'nav' }, '', h); } catch (err) { location.hash = h; return; }
+    route();
+  }
+
   function route() {
     var hash = location.hash || '#/';
     var app = $('#app');
@@ -1402,7 +1427,7 @@
       return;
     }
     if (act === 'add-place') {
-      location.hash = '#/add';
+      navigate('#/add');
       return;
     }
     if (act === 'day-toggle') {
@@ -1773,9 +1798,22 @@
       el.innerHTML = ic(el.getAttribute('data-icon'));
     });
     document.addEventListener('click', onClick);
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest ? e.target.closest('a[href^="#/"]') : null;
+      if (!a) return;
+      var h = a.getAttribute('href');
+      if (!h) return;
+      e.preventDefault();
+      navigate(h);
+    });
+    try { history.replaceState({ mf: 'nav' }, '', currentHash()); } catch (err) {}
+    window.addEventListener('popstate', function () {
+      if (skipPop > 0) { skipPop--; return; }
+      if (modalEntries) { closeModal(true); return; }
+      route();
+    });
     window.addEventListener('hashchange', function () {
-      state.query = '';
-      state.onlyOpen = false;
       route();
     });
     window.addEventListener('offline', function () {

@@ -88,6 +88,9 @@
   var TOKEN = (location.hash || '').replace(/^#/, '').trim();
   var seq = 0;
   var state = { pubType: 'clinic', editType: 'clinic', editRow: 0, photoUrl: '', photoClear: false };
+  var navStack = ['pending'];
+  var formOpen = false;
+  var skipPop = 0;
 
   function $(s) { return document.querySelector(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -263,6 +266,19 @@
     else { img.removeAttribute('src'); img.style.display = 'none'; em.style.display = 'flex'; }
   }
 
+  function pushState_(kind) { navStack.push(kind); try { history.pushState({ mf: kind }, '', location.href); } catch (e) {} }
+
+  function showTab(n, push) {
+    ['pending', 'published', 'edit'].forEach(function (k) {
+      var el = document.getElementById('sec' + k.charAt(0).toUpperCase() + k.slice(1));
+      if (el) el.style.display = (k === n ? '' : 'none');
+    });
+    var bs = document.querySelectorAll('.seg button');
+    for (var i = 0; i < bs.length; i++) bs[i].className = (bs[i].getAttribute('data-tab') === n ? 'on' : '');
+    if (push) { pushState_('tab:' + n); }
+    if (n === 'pending') loadPending(); else if (n === 'published') loadPub(); else loadEditList();
+  }
+
   function openForm(row, item) {
     state.editRow = row;
     state.photoUrl = item.photo || '';
@@ -282,6 +298,8 @@
       '<label>أو لينك صورة</label><input id="fPhoto" value="' + esc(item.photo || '') + '" placeholder="https://..." inputmode="url">' +
       '<button class="save" id="saveBtn">حفظ التعديل</button></div>';
     renderPhoto();
+    formOpen = true;
+    pushState_('form');
     $('#saveBtn').onclick = save;
     $('#phPick').onclick = function () { $('#phFile').click(); };
     $('#phDel').onclick = function () {
@@ -333,7 +351,9 @@
     api(q).then(function (r) {
       b.disabled = false; b.textContent = 'حفظ التعديل';
       if (!r || !r.ok) { toast((r && r.error) || 'مقدرناش نحفظ'); return; }
-      toast('اتحفظ'); $('#editForm').innerHTML = ''; loadEditList();
+      toast('اتحفظ'); $('#editForm').innerHTML = ''; formOpen = false;
+      if (navStack[navStack.length - 1] === 'form') { navStack.pop(); skipPop = 1; try { history.back(); } catch (e) {} }
+      loadEditList();
     }).catch(function () { b.disabled = false; b.textContent = 'حفظ التعديل'; toast('مش قادرين نوصل'); });
   }
 
@@ -342,14 +362,7 @@
     if (!t) return;
     if (t.getAttribute('data-act') === 'retry') { loadPending(); return; }
     if (t.getAttribute('data-tab')) {
-      var n = t.getAttribute('data-tab');
-      ['pending', 'published', 'edit'].forEach(function (k) {
-        var el = document.getElementById('sec' + k.charAt(0).toUpperCase() + k.slice(1));
-        if (el) el.style.display = (k === n ? '' : 'none');
-      });
-      var bs = document.querySelectorAll('.seg button');
-      for (var i = 0; i < bs.length; i++) bs[i].className = (bs[i].getAttribute('data-tab') === n ? 'on' : '');
-      if (n === 'pending') loadPending(); else if (n === 'published') loadPub(); else loadEditList();
+      showTab(t.getAttribute('data-tab'), true);
       return;
     }
     if (t.parentNode && t.parentNode.id === 'pickPub') {
@@ -362,7 +375,7 @@
       state.editType = t.getAttribute('data-t');
       var b2 = t.parentNode.querySelectorAll('button');
       for (var k2 = 0; k2 < b2.length; k2++) b2[k2].className = (b2[k2] === t ? 'on' : '');
-      $('#editForm').innerHTML = ''; loadEditList(); return;
+      $('#editForm').innerHTML = ''; formOpen = false; loadEditList(); return;
     }
     if (t.getAttribute('data-pause')) {
       var pr = Number(t.getAttribute('data-row')), pz = t.getAttribute('data-pause') === '1';
@@ -397,6 +410,20 @@
   if (!TOKEN) {
     $('#secPending').innerHTML = '<div class="warn">اللينك ناقص التوكن. افتح اللينك اللي فيه # وبعده التوكن.</div>';
   } else {
+    try { history.replaceState({ mf: 'tab' }, '', location.href); } catch (e) {}
+    window.addEventListener('popstate', function () {
+      if (skipPop > 0) { skipPop--; return; }
+      if (navStack.length <= 1) return;
+      var last = navStack.pop();
+      if (last === 'form') {
+        formOpen = false;
+        $('#editForm').innerHTML = '';
+        return;
+      }
+      var top = navStack[navStack.length - 1];
+      showTab(top.indexOf('tab:') === 0 ? top.slice(4) : 'pending', false);
+      // في أول تاب ومفيش حاجة مفتوحة: نسيب المتصفح يتصرف (يخرج من الصفحة)
+    });
     loadPending();
   }
 })();
