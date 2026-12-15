@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v45 · 2026-12-15 06:57';
+  var BUILD = 'v46 · 2026-12-15 07:00';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -601,7 +601,7 @@
       '<div class="list">' + list.map(placeCard).join('') + '</div>' +
       (list.length
         ? ''
-        : '<p class="empty">' + (state.onlyOpen || state.delivery ? 'مفيش حاجة مطابقة للفلتر ده دلوقتي.' : 'لسه مفيش أماكن مسجلة في القسم ده.') + '</p>')
+        : '<p class="empty">' + (state.area ? 'مفيش أماكن مسجلة في ' + esc(state.area) + ' لسه — اختار مركز تاني أو «كل المراكز».' : (state.onlyOpen || state.delivery ? 'مفيش حاجة مطابقة للفلتر ده دلوقتي.' : 'لسه مفيش أماكن مسجلة في القسم ده.')) + '</p>')
     );
   }
 
