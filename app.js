@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v60 · 2026-12-15 11:33';
+  var BUILD = 'v61 · 2026-12-15 11:49';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -394,7 +394,7 @@
         : '<span class="pstat soon">' + ic('clock') + 'قافلة' + (st.nextStart != null ? ' - بتفتح ' + fmtTime(st.nextStart) : '') + '</span>';
     var deliv = p.delivery24 || p.delivery
       ? '<span class="deliv">' + ic('truck') + (p.delivery24 ? 'توصيل 24 ساعة' : 'فيها توصيل') + '</span>'
-      : '<span class="deliv off">' + ic('truck') + 'لا يوجد توصيل</span>';
+      : '<span class="deliv off">' + ic('offline') + 'لا يوجد توصيل</span>';
     var disc = p.discount ? '<span class="pdisc">' + esc(discTag(p)) + '</span>' : '';
     var wa = waBtn(p, 'السلام عليكم، عايز أستفسر عن دوا — من تطبيق مين فاتح؟', 'btn-primary', 'اطلب واتساب');
     return (
