@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v48 · 2026-12-15 07:12';
+  var BUILD = 'v49 · 2026-12-15 07:14';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -72,6 +72,8 @@
     places: [],
     specs: [],
     area: '',
+    specLabel: '',
+    allSpecs: false,
     center: null,
     query: '',
     spec: null,
@@ -557,27 +559,30 @@
 
     var filters = '';
     if (type === 'clinic') {
-      var specs = state.specs
-        .map(function (s) {
-          var n = all.filter(function (p) {
-            return p.spec === s.key;
-          }).length;
-          return n ? { key: s.key, label: s.label, n: n } : null;
+      var specList = (window.MFSpecs ? window.MFSpecs.list() : []);
+      var withCount = specList
+        .map(function (label) {
+          var n = all.filter(function (p) { return window.MFSpecs.match(label, p.specialty || p.spec || ''); }).length;
+          return { label: label, n: n };
         })
-        .filter(Boolean)
-        .sort(function (a, b) {
-          return b.n - a.n;
-        })
-        .slice(0, 8);
-      var specOn = state.specFilter || '';
+        .filter(function (x) { return x.n > 0; })
+        .sort(function (a, b) { return b.n - a.n; });
+      var rest = specList.filter(function (label) {
+        return !withCount.some(function (x) { return x.label === label; });
+      });
+      var shown = state.allSpecs ? withCount.concat(rest.map(function (l) { return { label: l, n: 0 }; })) : withCount;
       filters =
         '<div class="filters">' +
-        '<button class="f' + (!specOn && !state.onlyOpen ? ' on' : '') + '" data-act="filter-all">الكل</button>' +
-        specs
-          .map(function (s) {
-            return '<button class="f' + (specOn === s.key ? ' on' : '') + '" data-act="filter-spec" data-spec="' + s.key + '">' + esc(s.label) + '</button>';
+        '<button class="f' + (!state.specLabel && !state.onlyOpen ? ' on' : '') + '" data-act="filter-all">كل التخصصات</button>' +
+        shown
+          .map(function (x) {
+            return '<button class="f' + (state.specLabel === x.label ? ' on' : '') + '" data-act="filter-spec" data-spec="' + esc(x.label) + '">' +
+              esc(x.label) + (x.n ? ' <span class="count-chip" style="margin:0 0 0 4px">' + ar(x.n) + '</span>' : '') + '</button>';
           })
           .join('') +
+        (rest.length
+          ? '<button class="f" data-act="more-specs">' + (state.allSpecs ? 'أقل' : 'المزيد (' + ar(rest.length) + ')') + '</button>'
+          : '') +
         '<button class="f' + (state.onlyOpen ? ' on' : '') + '" data-act="toggle-open"><span class="dotg"></span>فاتح دلوقتي بس</button>' +
         '</div>';
     } else if (type === 'pharmacy') {
@@ -591,7 +596,7 @@
     var list = all.filter(function (p) {
       if (state.area && p.center !== state.area) return false;
       if (state.onlyOpen && !statusOf(p).open) return false;
-      if (type === 'clinic' && state.specFilter && p.spec !== state.specFilter) return false;
+      if (type === 'clinic' && state.specLabel && !(window.MFSpecs && window.MFSpecs.match(state.specLabel, p.specialty || p.spec || ''))) return false;
       if (type === 'pharmacy' && state.delivery && !(p.delivery24 || p.delivery)) return false;
       return true;
     });
@@ -1100,7 +1105,11 @@
       '</span></div>' +
       '</div>' +
       fld('user', 'apName', 'اسم الدكتور', 'مثال: د/ أحمد محمد') +
-      fld('stetho', 'apSpec', 'التخصص', 'مثال: باطنة - أسنان - أطفال') +
+      '<datalist id="specList">' + (window.MFSpecs ? window.MFSpecs.list().map(function (x) { return '<option value="' + esc(x) + '"></option>'; }).join('') : '') + '</datalist>' +
+      '<div class="ap-field"><span class="fic">' + ic('stetho') + '</span><span style="flex:1;min-width:0">' +
+      '<label for="apSpec">التخصص</label>' +
+      '<input id="apSpec" list="specList" placeholder="اختار من القايمة أو اكتب">' +
+      '</span></div>' +
       fld('phone', 'apPhone', 'رقم الموبايل / واتساب', '01xxxxxxxxx', 'type="tel" inputmode="tel"') +
       fld('pin', 'apAddr', 'العنوان', 'مثال: شارع الجلاء، بجوار مستشفى دمياط العام') +
       '<div class="ap-two">' +
@@ -1565,13 +1574,20 @@
     }
     if (act === 'filter-all') {
       state.specFilter = '';
+      state.specLabel = '';
       state.onlyOpen = false;
       route();
       return;
     }
     if (act === 'filter-spec') {
       var sk = el.getAttribute('data-spec');
-      state.specFilter = state.specFilter === sk ? '' : sk;
+      state.specLabel = state.specLabel === sk ? '' : sk;
+      state.specFilter = '';
+      route();
+      return;
+    }
+    if (act === 'more-specs') {
+      state.allSpecs = !state.allSpecs;
       route();
       return;
     }
