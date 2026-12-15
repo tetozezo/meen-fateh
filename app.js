@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v58 · 2026-12-15 11:05';
+  var BUILD = 'v59 · 2026-12-15 11:10';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -1152,7 +1152,7 @@
       );
     }
     return (
-      '<div class="ap-head"><h1>سجل مكانك مجانًا</h1><p>انضم دلوقتي وانت اللي بتحدد الخصم</p></div>' +
+      '<div class="ap-head"><p>انضم دلوقتي وانت اللي بتحدد الخصم</p></div>' +
       '<div class="ap-field"><span class="fic">' + ic('folder') + '</span><span style="flex:1;min-width:0">' +
       '<label for="apType">النوع</label><select id="apType" style="width:100%;border:0;background:transparent;font:inherit;font-size:15.5px;padding:3px 0">' + opts + '</select></span></div>' +
       '<div class="ap-two">' +
