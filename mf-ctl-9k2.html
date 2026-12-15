@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>مراجعة الأماكن</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f2f5f3;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#14231b}
+  .top{background:#1f8a55;color:#fff;padding:14px 16px}
+  .top h1{margin:0;font-size:20px}
+  .top p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .wrap{max-width:640px;margin:0 auto;padding:12px 12px 40px}
+  .seg{display:flex;gap:6px;background:#fff;border-radius:12px;padding:5px;margin:10px 0 14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .seg button{flex:1;border:0;background:transparent;padding:10px 6px;border-radius:9px;font-size:15px;font-weight:700;color:#4b5d53;font-family:inherit}
+  .seg button.on{background:#1f8a55;color:#fff}
+  .card{background:#fff;border-radius:14px;padding:12px 14px;margin:0 0 10px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+  .nm{font-size:17px;font-weight:800;margin:0 0 2px}
+  .meta{font-size:14px;color:#546a5d;line-height:1.6;margin:2px 0}
+  .meta b{color:#14231b}
+  .btns{display:flex;gap:8px;margin-top:10px}
+  .btns button{flex:1;border:0;border-radius:10px;padding:12px 8px;font-size:15px;font-weight:800;font-family:inherit}
+  .ok{background:#1f8a55;color:#fff}.no{background:#f0f2f1;color:#5a6b61}
+  .badge{display:inline-block;font-size:12px;background:#eef4f0;color:#1f6b45;border-radius:8px;padding:3px 8px;margin-inline-start:6px}
+  .empty{background:#fff;border-radius:12px;padding:26px 14px;text-align:center;color:#6b7d73;font-size:15px}
+  .pick{display:flex;gap:6px;margin-bottom:10px}
+  .pick button{flex:1;border:1px solid #d6e0da;background:#fff;border-radius:10px;padding:9px 4px;font-size:14px;font-weight:700;color:#3d5148;font-family:inherit}
+  .pick button.on{background:#1f8a55;border-color:#1f8a55;color:#fff}
+  label{display:block;font-size:13px;color:#5a6b61;margin:10px 0 4px;font-weight:700}
+  input{width:100%;border:1px solid #d6e0da;border-radius:10px;padding:11px 12px;font-size:15px;font-family:inherit}
+  .save{width:100%;margin-top:14px;border:0;border-radius:11px;padding:13px;font-size:16px;font-weight:800;background:#1f8a55;color:#fff;font-family:inherit}
+  .toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:90%;background:#14231b;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.on{opacity:1}
+  .warn{background:#fff4e5;color:#7a4a00;border-radius:12px;padding:14px;font-size:15px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="top"><h1>مراجعة الأماكن</h1><p>خاص بالمالك — اللينك لوحده هو المفتاح</p></div>
+<div class="wrap">
+  <div class="seg">
+    <button data-tab="pending" class="on">الطلبات</button>
+    <button data-tab="published">المنشور</button>
+    <button data-tab="edit">تعديل</button>
+  </div>
+  <div id="secPending"></div>
+  <div id="secPublished" style="display:none">
+    <div class="pick" id="pickPub"><button data-t="clinic" class="on">عيادات</button><button data-t="pharmacy">صيدليات</button><button data-t="lab">معامل</button></div>
+    <div id="pubList"></div>
+  </div>
+  <div id="secEdit" style="display:none">
+    <div class="pick" id="pickEdit"><button data-t="clinic" class="on">عيادات</button><button data-t="pharmacy">صيدليات</button><button data-t="lab">معامل</button></div>
+    <div id="editPick"></div>
+    <div id="editForm"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  'use strict';
+  var EXEC = 'https://script.google.com/macros/s/AKfycbwoSgbppIZly4SnwQXQpNul5F6RGrafklyW4QUR6Ny07Bh2ZpwdHfyonF8esY9_hyVSOA/exec';
+  var TOKEN = (location.hash || '').replace(/^#/, '').trim();
+  var seq = 0;
+  var state = { pubType: 'clinic', editType: 'clinic', editRow: 0 };
+
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var tmr;
+  function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tmr); tmr = setTimeout(function () { t.classList.remove('on'); }, 2400); }
+
+  function jsonp(params) {
+    return new Promise(function (resolve, reject) {
+      if (!TOKEN) { reject(new Error('no-token')); return; }
+      var name = 'mfctl_' + (++seq) + '_' + Date.now();
+      var sc = document.createElement('script');
+      var done = false;
+      function clean() { try { delete window[name]; } catch (e) { window[name] = undefined; } if (sc.parentNode) sc.parentNode.removeChild(sc); }
+      var timer = setTimeout(function () { if (done) return; done = true; clean(); reject(new Error('timeout')); }, 20000);
+      window[name] = function (data) { if (done) return; done = true; clearTimeout(timer); clean(); resolve(data); };
+      sc.onerror = function () { if (done) return; done = true; clearTimeout(timer); clean(); reject(new Error('net')); };
+      sc.src = EXEC + '?t=' + encodeURIComponent(TOKEN) + '&callback=' + name + '&' + params + '&_=' + Date.now();
+      document.body.appendChild(sc);
+    });
+  }
+
+  function fail(box, e) {
+    var msg = e && e.message === 'no-token' ? 'اللينك ناقص التوكن.' : (e && e.message === 'timeout' ? 'السيرفر ماردّش.' : 'مش قادرين نوصل للسيرفر.');
+    box.innerHTML = '<div class="warn">' + esc(msg) + '</div>';
+  }
+
+  function rowHtml(it) {
+    var m = [];
+    if (it.typeText) m.push('النوع: <b>' + esc(it.typeText) + '</b>');
+    if (it.spec) m.push('التخصص: ' + esc(it.spec));
+    if (it.addr) m.push('العنوان: ' + esc(it.addr));
+    if (it.phone) m.push('الموبايل: <b>' + esc(it.phone) + '</b>');
+    if (it.opens || it.closes) m.push('المواعيد: ' + esc(it.opens || '?') + ' - ' + esc(it.closes || '?'));
+    if (it.price) m.push('السعر: ' + esc(it.price));
+    if (it.discount) m.push('الخصم: ' + esc(it.discount));
+    if (it.days) m.push('الأيام: ' + esc(it.days));
+    if (it.at) m.push('اتسجل: ' + esc(it.at));
+    if (it.notes) m.push('ملاحظات: ' + esc(it.notes));
+    return m.map(function (x) { return '<p class="meta">' + x + '</p>'; }).join('');
+  }
+
+  function loadPending() {
+    var l = $('#secPending');
+    l.innerHTML = '<div class="empty">بتحميل…</div>';
+    jsonp('api=list').then(function (r) {
+      if (!r || !r.ok) { l.innerHTML = '<div class="warn">' + esc((r && r.error === 'forbidden') ? 'ممنوع: التوكن غلط.' : ((r && r.error) || 'خطأ في التحميل')) + '</div>'; return; }
+      if (!r.items.length) { l.innerHTML = '<div class="empty">مفيش طلبات مستنية</div>'; return; }
+      l.innerHTML = r.items.map(function (it) {
+        return '<div class="card"><p class="nm">' + esc(it.name) + '</p>' + rowHtml(it) +
+          '<div class="btns"><button class="ok" data-row="' + it.row + '" data-act="approve">موافق — ينشر</button>' +
+          '<button class="no" data-row="' + it.row + '" data-act="reject">ارفض</button></div></div>';
+      }).join('');
+    }).catch(function (e) { fail(l, e); });
+  }
+
+  function loadPub() {
+    var l = $('#pubList');
+    l.innerHTML = '<div class="empty">بتحميل…</div>';
+    jsonp('api=published&type=' + encodeURIComponent(state.pubType)).then(function (r) {
+      if (!r || !r.ok) { l.innerHTML = '<div class="warn">' + esc((r && r.error === 'forbidden') ? 'ممنوع: التوكن غلط.' : ((r && r.error) || 'خطأ')) + '</div>'; return; }
+      if (!r.items.length) { l.innerHTML = '<div class="empty">مفيش أماكن منشورة في القسم ده</div>'; return; }
+      l.innerHTML = r.items.map(function (it) {
+        return '<div class="card"><p class="nm">' + esc(it.name) + (it.paused ? '<span class="badge">موقوف</span>' : '') + '</p>' +
+          (it.spec ? '<p class="meta">' + esc(it.spec) + '</p>' : '') +
+          (it.price ? '<p class="meta">السعر: ' + esc(it.price) + '</p>' : '') +
+          '<div class="btns"><button class="' + (it.paused ? 'ok' : 'no') + '" data-row="' + it.row + '" data-pause="' + (it.paused ? '0' : '1') + '">' + (it.paused ? 'رجّع' : 'شيل') + '</button></div></div>';
+      }).join('');
+    }).catch(function (e) { fail(l, e); });
+  }
+
+  function loadEditList() {
+    var l = $('#editPick');
+    l.innerHTML = '<div class="empty">بتحميل…</div>';
+    jsonp('api=published&type=' + encodeURIComponent(state.editType)).then(function (r) {
+      if (!r || !r.ok) { l.innerHTML = '<div class="warn">' + esc((r && r.error === 'forbidden') ? 'ممنوع: التوكن غلط.' : ((r && r.error) || 'خطأ')) + '</div>'; return; }
+      if (!r.items.length) { l.innerHTML = '<div class="empty">مفيش أماكن</div>'; return; }
+      l.innerHTML = r.items.map(function (it) {
+        return '<div class="card"><p class="nm">' + esc(it.name) + '</p><div class="btns"><button class="ok" data-editrow="' + it.row + '">تعديل البيانات</button></div></div>';
+      }).join('');
+    }).catch(function (e) { fail(l, e); });
+  }
+
+  function openForm(row, item) {
+    state.editRow = row;
+    $('#editForm').innerHTML = '<div class="card"><p class="nm">تعديل: ' + esc(item.name) + '</p>' +
+      '<label>الاسم</label><input id="fName" value="' + esc(item.name) + '">' +
+      '<label>التخصص</label><input id="fSpec" value="' + esc(item.spec || '') + '">' +
+      '<label>السعر</label><input id="fPrice" value="' + esc(item.price || '') + '" inputmode="numeric">' +
+      '<label>الموبايل</label><input id="fPhone" inputmode="tel" placeholder="اتركه فاضي لو مش عايز تغيره">' +
+      '<label>يفتح</label><input id="fOpens" placeholder="مثال: 4 م">' +
+      '<label>يقفل</label><input id="fCloses" placeholder="مثال: 11 م">' +
+      '<button class="save" id="saveBtn">حفظ التعديل</button></div>';
+    $('#saveBtn').onclick = save;
+  }
+
+  function save() {
+    var f = {
+      name: $('#fName').value, spec: $('#fSpec').value, price: $('#fPrice').value,
+      phone: $('#fPhone').value, opens: $('#fOpens').value, closes: $('#fCloses').value
+    };
+    var b = $('#saveBtn'); b.disabled = true; b.textContent = 'بيحفظ…';
+    var q = 'api=update&type=' + encodeURIComponent(state.editType) + '&row=' + state.editRow +
+      '&name=' + encodeURIComponent(f.name) + '&spec=' + encodeURIComponent(f.spec) +
+      '&price=' + encodeURIComponent(f.price) + '&phone=' + encodeURIComponent(f.phone) +
+      '&opens=' + encodeURIComponent(f.opens) + '&closes=' + encodeURIComponent(f.closes);
+    jsonp(q).then(function (r) {
+      b.disabled = false; b.textContent = 'حفظ التعديل';
+      if (!r || !r.ok) { toast((r && r.error) || 'مقدرناش نحفظ'); return; }
+      toast('اتحفظ'); $('#editForm').innerHTML = ''; loadEditList();
+    }).catch(function () { b.disabled = false; b.textContent = 'حفظ التعديل'; toast('مش قادرين نوصل'); });
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button');
+    if (!t) return;
+    if (t.getAttribute('data-tab')) {
+      var n = t.getAttribute('data-tab');
+      ['pending', 'published', 'edit'].forEach(function (k) {
+        var el = document.getElementById('sec' + k.charAt(0).toUpperCase() + k.slice(1));
+        if (el) el.style.display = (k === n ? '' : 'none');
+      });
+      var bs = document.querySelectorAll('.seg button');
+      for (var i = 0; i < bs.length; i++) bs[i].className = (bs[i].getAttribute('data-tab') === n ? 'on' : '');
+      if (n === 'pending') loadPending(); else if (n === 'published') loadPub(); else loadEditList();
+      return;
+    }
+    if (t.parentNode && t.parentNode.id === 'pickPub') {
+      state.pubType = t.getAttribute('data-t');
+      var b1 = t.parentNode.querySelectorAll('button');
+      for (var j = 0; j < b1.length; j++) b1[j].className = (b1[j] === t ? 'on' : '');
+      loadPub(); return;
+    }
+    if (t.parentNode && t.parentNode.id === 'pickEdit') {
+      state.editType = t.getAttribute('data-t');
+      var b2 = t.parentNode.querySelectorAll('button');
+      for (var k2 = 0; k2 < b2.length; k2++) b2[k2].className = (b2[k2] === t ? 'on' : '');
+      $('#editForm').innerHTML = ''; loadEditList(); return;
+    }
+    if (t.getAttribute('data-pause')) {
+      var pr = Number(t.getAttribute('data-row')), pz = t.getAttribute('data-pause') === '1';
+      t.disabled = true;
+      jsonp('api=' + (pz ? 'pause' : 'resume') + '&type=' + encodeURIComponent(state.pubType) + '&row=' + pr).then(function (r) {
+        if (!r || !r.ok) { toast((r && r.error) || 'مقدرناش'); t.disabled = false; return; }
+        toast(pz ? 'اتشال' : 'رجع'); loadPub();
+      }).catch(function () { t.disabled = false; toast('مش قادرين نوصل'); });
+      return;
+    }
+    if (t.getAttribute('data-editrow')) {
+      var er = Number(t.getAttribute('data-editrow'));
+      jsonp('api=published&type=' + encodeURIComponent(state.editType)).then(function (r) {
+        if (!r || !r.ok) { toast('مقدرناش نحمّل المكان'); return; }
+        var it = null;
+        for (var i2 = 0; i2 < r.items.length; i2++) if (r.items[i2].row === er) { it = r.items[i2]; break; }
+        if (it) openForm(er, it);
+      });
+      return;
+    }
+    if (t.getAttribute('data-row') && t.getAttribute('data-act')) {
+      var row = Number(t.getAttribute('data-row')), act = t.getAttribute('data-act');
+      t.disabled = true; var old = t.textContent; t.textContent = '…';
+      jsonp('api=decide&action=' + (act === 'approve' ? 'approve' : 'reject') + '&row=' + row).then(function (r) {
+        if (!r || !r.ok) { toast((r && r.error) || 'مقدرناش'); t.disabled = false; t.textContent = old; return; }
+        toast(act === 'approve' ? ('اتنشر في ' + (r.target || 'التطبيق')) : 'اترفض'); loadPending();
+      }).catch(function () { t.disabled = false; t.textContent = old; toast('مش قادرين نوصل'); });
+      return;
+    }
+  });
+
+  if (!TOKEN) {
+    $('#secPending').innerHTML = '<div class="warn">اللينك ناقص التوكن. افتح اللينك اللي فيه # وبعده التوكن.</div>';
+  } else {
+    loadPending();
+  }
+})();
+</script>
+</body>
+</html>
