@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v55 · 2026-12-15 08:00';
+  var BUILD = 'v56 · 2026-12-15 08:05';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -857,7 +857,7 @@
       '<span><b>' + myName + '</b><small dir="ltr">' + myPhone + '</small></span>' +
       '</div>' +
       '<div class="rows">' +
-      '<a class="row" href="#/add"><span class="ric">' + ic('plus') + '</span><span class="rv">سجل مكانك مجانًا<small>عيادة، صيدلية، معمل أو مركز أشعة</small></span><span class="chev">‹</span></a>' +
+      '<a class="row" href="#/add"><span class="ric">' + ic('plus') + '</span><span class="rv">سجل مكانك<small>انضم مجانًا</small></span><span class="chev">‹</span></a>' +
       '<a class="row" href="#/bookings"><span class="ric">' + ic('calendar') + '</span><span class="rv">حجوزاتي<small>مفيش حجوزات لسه</small></span><span class="chev">‹</span></a>' +
       '<a class="row" href="#/emergency"><span class="ric" style="background:#fdeaea;color:#dc2626">' + ic('ambulance') + '</span><span class="rv">طوارئ 123<small>خدمة 24 ساعة</small></span><span class="chev">‹</span></a>' +
       '</div>' +
