@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v52 · 2026-12-15 07:45';
+  var BUILD = 'v53 · 2026-12-15 07:50';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -911,14 +911,43 @@
   var modalEntries = 0;
   var skipPop = 0;
 
+  function bindSwipe(sheet) {
+    if (!sheet) return;
+    var y0 = 0, y1 = 0, dragging = false;
+    sheet.addEventListener('touchstart', function (e) {
+      if (!e.touches || !e.touches.length) return;
+      if (sheet.scrollTop > 0) { dragging = false; return; }
+      dragging = true;
+      y0 = e.touches[0].clientY;
+      y1 = y0;
+    }, { passive: true });
+    sheet.addEventListener('touchmove', function (e) {
+      if (!dragging || !e.touches || !e.touches.length) return;
+      y1 = e.touches[0].clientY;
+      var dy = y1 - y0;
+      if (dy > 0) sheet.style.transform = 'translateY(' + Math.min(dy, 160) + 'px)';
+    }, { passive: true });
+    sheet.addEventListener('touchend', function () {
+      if (!dragging) return;
+      dragging = false;
+      var dy = y1 - y0;
+      sheet.style.transform = '';
+      if (dy > 80) closeModal();
+    });
+  }
+
   function openModal(html) {
     var root = $('#modalRoot');
     root.innerHTML =
-      '<div class="overlay"><div class="sheet" role="dialog" aria-modal="true">' + html + '</div></div>';
+      '<div class="overlay"><div class="sheet" role="dialog" aria-modal="true">' +
+      '<div class="sheet-grab"></div>' +
+      '<button class="sheet-x" data-act="close-modal" aria-label="قفل">✕</button>' +
+      html + '</div></div>';
     var ov = root.querySelector('.overlay');
     ov.addEventListener('click', function (e) {
       if (e.target === ov) closeModal();
     });
+    bindSwipe(root.querySelector('.sheet'));
     document.body.classList.add('no-scroll');
     if (!modalEntries) {
       modalEntries = 1;
