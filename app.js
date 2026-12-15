@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v46 · 2026-12-15 07:00';
+  var BUILD = 'v47 · 2026-12-15 07:10';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -509,7 +509,8 @@
       '<div id="homeBody">' +
       '<div class="grid6">' + grid + '</div>' +
       '<a class="cta" href="#/open">مين فاتح دلوقتي؟</a>' +
-      '</div>'
+      '</div>' +
+      '<p class="muted small" style="text-align:center;margin:16px 0 4px">نسخة التطبيق: ' + BUILD + '</p>'
     );
   }
 
