@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v49 · 2026-12-15 07:14';
+  var BUILD = 'v50 · 2026-12-15 07:15';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -560,11 +560,21 @@
     var filters = '';
     if (type === 'clinic') {
       var specList = (window.MFSpecs ? window.MFSpecs.list() : []);
+      var bestOf = function (p) {
+        var val = p.specialty || p.spec || '';
+        var best = '';
+        specList.forEach(function (label) {
+          if (window.MFSpecs.match(label, val) && label.length > best.length) best = label;
+        });
+        return best;
+      };
+      var tally = {};
+      all.forEach(function (p) {
+        var b = bestOf(p);
+        if (b) tally[b] = (tally[b] || 0) + 1;
+      });
       var withCount = specList
-        .map(function (label) {
-          var n = all.filter(function (p) { return window.MFSpecs.match(label, p.specialty || p.spec || ''); }).length;
-          return { label: label, n: n };
-        })
+        .map(function (label) { return { label: label, n: tally[label] || 0 }; })
         .filter(function (x) { return x.n > 0; })
         .sort(function (a, b) { return b.n - a.n; });
       var rest = specList.filter(function (label) {
@@ -596,7 +606,7 @@
     var list = all.filter(function (p) {
       if (state.area && p.center !== state.area) return false;
       if (state.onlyOpen && !statusOf(p).open) return false;
-      if (type === 'clinic' && state.specLabel && !(window.MFSpecs && window.MFSpecs.match(state.specLabel, p.specialty || p.spec || ''))) return false;
+      if (type === 'clinic' && state.specLabel && bestOf(p) !== state.specLabel) return false;
       if (type === 'pharmacy' && state.delivery && !(p.delivery24 || p.delivery)) return false;
       return true;
     });
