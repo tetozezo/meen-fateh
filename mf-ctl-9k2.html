@@ -50,6 +50,10 @@
   .phBtn.ghost{border-color:var(--line);color:#5a6a7a}
   .phBtn[disabled]{opacity:.55}
   .thumb{width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid var(--line);display:block}
+  .overlay{position:fixed;inset:0;background:rgba(10,22,36,.5);display:flex;align-items:flex-end;justify-content:center;z-index:60}
+  .sheet{position:relative;background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto}
+  .grab{width:46px;height:5px;border-radius:3px;background:#d7dee6;margin:-6px auto 8px}
+  .x{position:absolute;inset-inline-start:10px;top:10px;width:38px;height:38px;border:0;border-radius:50%;background:#e9eef4;color:#1b3a5c;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:2;font-family:inherit}
 </style>
 </head>
 <body>
@@ -80,6 +84,7 @@
     <div id="editForm"></div>
   </div>
 </div>
+<div id="modalRoot"></div>
 <div class="toast" id="toast"></div>
 <script>
 (function () {
@@ -279,11 +284,61 @@
     if (n === 'pending') loadPending(); else if (n === 'published') loadPub(); else loadEditList();
   }
 
+  function closeSheet(noBack) {
+    var r = document.getElementById('modalRoot');
+    if (r) r.innerHTML = '';
+    document.body.classList.remove('no-scroll');
+    if (formOpen) {
+      formOpen = false;
+      if (navStack[navStack.length - 1] === 'form') navStack.pop();
+      if (!noBack) { skipPop = 1; try { history.back(); } catch (e) {} }
+    }
+  }
+
+  function bindSheetSwipe(sh) {
+    if (!sh) return;
+    var y0 = 0, y1 = 0, drag = false;
+    sh.addEventListener('touchstart', function (e) {
+      if (!e.touches || !e.touches.length) return;
+      if (sh.scrollTop > 0) { drag = false; return; }
+      drag = true; y0 = e.touches[0].clientY; y1 = y0;
+    }, { passive: true });
+    sh.addEventListener('touchmove', function (e) {
+      if (!drag || !e.touches || !e.touches.length) return;
+      y1 = e.touches[0].clientY;
+      var dy = y1 - y0;
+      if (dy > 0) sh.style.transform = 'translateY(' + Math.min(dy, 160) + 'px)';
+    }, { passive: true });
+    sh.addEventListener('touchend', function () {
+      if (!drag) return;
+      drag = false;
+      var dy = y1 - y0;
+      sh.style.transform = '';
+      if (dy > 80) closeSheet();
+    });
+  }
+
   function openForm(row, item) {
     state.editRow = row;
     state.photoUrl = item.photo || '';
     state.photoClear = false;
-    $('#editForm').innerHTML = '<div class="card"><p class="nm">تعديل: ' + esc(item.name) + '</p>' +
+    var root = document.getElementById('modalRoot');
+    root.innerHTML = '<div class="overlay"><div class="sheet"><div class="grab"></div>' +
+      '<button class="x" id="mClose" aria-label="قفل">✕</button>' + buildForm(item) + '</div></div>';
+    var ov = root.querySelector('.overlay');
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeSheet(); });
+    bindSheetSwipe(root.querySelector('.sheet'));
+    document.body.classList.add('no-scroll');
+    $('#mClose').onclick = function () { closeSheet(); };
+    formOpen = true;
+    pushState_('form');
+    renderPhoto();
+    $('#saveBtn').onclick = save;
+    bindPhotoUi();
+  }
+
+  function buildForm(item) {
+    return '<div class="card" style="box-shadow:none;padding:0"><p class="nm">تعديل: ' + esc(item.name) + '</p>' +
       '<label>الاسم</label><input id="fName" value="' + esc(item.name) + '">' +
       '<label>التخصص</label><input id="fSpec" value="' + esc(item.spec || '') + '">' +
       '<label>السعر</label><input id="fPrice" value="' + esc(item.price || '') + '" inputmode="numeric">' +
@@ -297,10 +352,9 @@
       '<input type="file" id="phFile" accept="image/*" style="display:none">' +
       '<label>أو لينك صورة</label><input id="fPhoto" value="' + esc(item.photo || '') + '" placeholder="https://..." inputmode="url">' +
       '<button class="save" id="saveBtn">حفظ التعديل</button></div>';
-    renderPhoto();
-    formOpen = true;
-    pushState_('form');
-    $('#saveBtn').onclick = save;
+  }
+
+  function bindPhotoUi() {
     $('#phPick').onclick = function () { $('#phFile').click(); };
     $('#phDel').onclick = function () {
       state.photoUrl = ''; state.photoClear = true;
@@ -351,9 +405,7 @@
     api(q).then(function (r) {
       b.disabled = false; b.textContent = 'حفظ التعديل';
       if (!r || !r.ok) { toast((r && r.error) || 'مقدرناش نحفظ'); return; }
-      toast('اتحفظ'); $('#editForm').innerHTML = ''; formOpen = false;
-      if (navStack[navStack.length - 1] === 'form') { navStack.pop(); skipPop = 1; try { history.back(); } catch (e) {} }
-      loadEditList();
+      toast('اتحفظ'); closeSheet(true); loadEditList();
     }).catch(function () { b.disabled = false; b.textContent = 'حفظ التعديل'; toast('مش قادرين نوصل'); });
   }
 
@@ -417,7 +469,9 @@
       var last = navStack.pop();
       if (last === 'form') {
         formOpen = false;
-        $('#editForm').innerHTML = '';
+        var r0 = document.getElementById('modalRoot');
+        if (r0) r0.innerHTML = '';
+        document.body.classList.remove('no-scroll');
         return;
       }
       var top = navStack[navStack.length - 1];
