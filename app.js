@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v56 · 2026-12-15 08:05';
+  var BUILD = 'v57 · 2026-12-15 08:10';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -481,7 +481,7 @@
           ? sub(counts.radiology, 'مركز', 'مراكز', opens.radiology, 'فاتح', 'فاتحة')
           : { txt: 'قريب — بنجمّع البيانات', muted: true }
       },
-      { href: '#/add', icon: 'house', cls: '', label: 'سجل عيادتك بلاش', s: { txt: 'انضم الآن مجانًا', muted: false }, plus: true },
+      { href: '#/add', icon: 'house', cls: '', label: 'سجل مكانك', s: { txt: 'انضم مجانًا', muted: false }, plus: true },
       { href: '#/emergency', icon: 'ambulance', cls: 'red', label: 'طوارئ 123', s: { txt: 'خدمة 24 ساعة', muted: false, red: true } }
     ];
 
