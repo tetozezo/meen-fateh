@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v47 · 2026-12-15 07:10';
+  var BUILD = 'v48 · 2026-12-15 07:12';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -455,6 +455,7 @@
     var opens = { clinic: 0, pharmacy: 0, lab: 0, radiology: 0 };
     state.places.forEach(function (p) {
       if (counts[p.type] == null) return;
+      if (state.area && p.center !== state.area) return;
       counts[p.type]++;
       if (statusOf(p).open) opens[p.type]++;
     });
@@ -506,6 +507,14 @@
       (micSupported() ? '<button class="mic" id="mic" aria-label="بحث بالصوت">' + ic('mic') + '</button>' : '') +
       '</div>' +
       '<div id="searchOut"></div>' +
+      (window.MFAreas && window.MFAreas.centers
+        ? '<div class="filters" style="margin:10px 0 2px">' +
+          '<button class="f' + (!state.area ? ' on' : '') + '" data-act="area" data-area="">كل المراكز</button>' +
+          window.MFAreas.centers().map(function (c) {
+            return '<button class="f' + (state.area === c ? ' on' : '') + '" data-act="area" data-area="' + esc(c) + '">' + esc(c) + '</button>';
+          }).join('') +
+          '</div>'
+        : '') +
       '<div id="homeBody">' +
       '<div class="grid6">' + grid + '</div>' +
       '<a class="cta" href="#/open">مين فاتح دلوقتي؟</a>' +
