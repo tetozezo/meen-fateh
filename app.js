@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v62 · 2026-12-18 21:03';
+  var BUILD = 'v63 · 2026-12-18 21:06';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -1594,7 +1594,7 @@
         'ملاحظات': rec.notes,
         'أيام العمل': apDaysText()
       };
-      var wa = 'https://wa.me/201069266865?text=' + encodeURIComponent(lines.join('\n'));
+      var wa = 'https://wa.me/201106160179?text=' + encodeURIComponent(lines.join('\n'));
       var stamp = '';
       try {
         stamp = new Date().toLocaleString('sv-SE', { timeZone: 'Africa/Cairo' }).slice(0, 16);
@@ -1661,7 +1661,7 @@
       openModal(
         (confirmed
           ? '<h3 class="sheet-h">تم الإرسال</h3>' +
-            '<p class="sheet-p">وصلنا طلبك وهنراجعه قبل ما ينشر في التطبيق. لو محتاج تعدّل حاجة كلمنا على 01069266865.</p>'
+            '<p class="sheet-p">وصلنا طلبك وهنراجعه قبل ما ينشر في التطبيق. لو محتاج تعدّل حاجة كلمنا على 01106160179.</p>'
           : sent
           ? '<h3 class="sheet-h">تم الإرسال</h3>' +
             '<p class="sheet-p">تم الإرسال — لو ماوصلناش هنبلغك.</p>'
