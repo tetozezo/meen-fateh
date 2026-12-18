@@ -78,6 +78,9 @@
   /* الحالة دلوقتي: {open, end, nextStart, today, fullDay} */
   function getStatus(place, now) {
     var t = now || cairoNow();
+    if (place && place.daysDeclared && place.daysDeclared.length && place.daysDeclared.indexOf(DAY_KEYS[t.day]) < 0) {
+      return { open: false, unknown: true, partial: true, nextStart: null, today: t.day, fullDay: false };
+    }
     var nowAbs = t.day * 1440 + t.minutes;
     var iv = weekIntervals(place && place.hours);
     var i, s, e;
@@ -109,6 +112,7 @@
 
   /* نص المواعيد اليومية: «٤ م — ٩ م» أو «قافل» */
   function sessionsText(place, dayKey) {
+    if (place && place.daysDeclared && place.daysDeclared.length && place.daysDeclared.indexOf(dayKey) < 0) return 'مش معلن';
     var sessions = (place && place.hours && place.hours[dayKey]) || [];
     if (!sessions.length) return 'قافل';
     return sessions

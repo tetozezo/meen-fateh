@@ -231,9 +231,35 @@
     return hours;
   }
 
+  function hoursCell(o) {
+    return {
+      from: parseClock(pick(o, ['يفتح', 'بتفتح', 'بيفتح', 'من الساعة', 'من الساعه', 'من'])),
+      to: parseClock(pick(o, ['يقفل', 'بتقفل', 'بيقفل', 'الى الساعة', 'الي الساعة', 'الى', 'الي']))
+    };
+  }
+
+  /* «٢٤ ساعة» مكتوبة كملاحظة في الدليل — إعلان مش تأكيد من المكان */
+  function hoursClaim24(o) {
+    var h = hoursCell(o);
+    if (h.from !== 0 || !(h.to === 0 || h.to === 1440)) return false;
+    var notes = norm(pick(o, ['ملاحظات', 'ملاحظة', 'notes']));
+    return /24|٢٤/.test(notes);
+  }
+
+  /* الأيام المكتوبة صراحة في عمود أيام العمل (null = كل الأسبوع) */
+  function declaredDays(o) {
+    var raw = pick(o, ['ايام العمل', 'الايام', 'ايام']);
+    if (!norm(raw)) return null;
+    var days = parseDays(raw);
+    return days && days.length ? days : null;
+  }
+
   function hoursUnknown(o) {
     var s = norm(pick(o, ['يفتح', 'بتفتح', 'بيفتح'])) + ' ' + norm(pick(o, ['يقفل', 'بتقفل', 'بيقفل']));
-    return /غير معلن|مش معلن|مش معروف|غير متاح/.test(s);
+    if (/غير معلن|مش معلن|مش معروف|غير متاح/.test(s)) return true;
+    var h = hoursCell(o);
+    if (h.from === 0 && (h.to === 0 || h.to === 1440) && !hoursClaim24(o)) return true;
+    return false;
   }
 
   function hoursFrom(o) {
@@ -317,6 +343,8 @@
       lat: null,
       lng: null,
       hoursUnknown: hoursUnknown(o),
+      daysDeclared: declaredDays(o),
+      hours24: hoursClaim24(o),
       hours: hoursFrom(o)
     };
   }
@@ -336,6 +364,7 @@
       phone: phone,
       whatsapp: normWa(pick(o, ['رقم واتساب', 'واتساب']), phone),
       delivery24: yesNo(pick(o, ['فيها توصيل', 'توصيل ٢٤ ساعة', 'توصيل'])),
+      deliveryKnown: !!norm(pick(o, ['فيها توصيل', 'توصيل ٢٤ ساعة', 'توصيل'])),
       discount: d.discount,
       discountUnit: d.discountUnit,
       priceAfter: null,
@@ -346,6 +375,8 @@
       lat: null,
       lng: null,
       hoursUnknown: hoursUnknown(o),
+      daysDeclared: declaredDays(o),
+      hours24: hoursClaim24(o),
       hours: hoursFrom(o)
     };
   }
@@ -381,6 +412,8 @@
       lat: null,
       lng: null,
       hoursUnknown: hoursUnknown(o),
+      daysDeclared: declaredDays(o),
+      hours24: hoursClaim24(o),
       hours: hoursFrom(o)
     };
   }

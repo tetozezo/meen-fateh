@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v63 · 2026-12-18 21:06';
+  var BUILD = 'v65 · 2026-12-18 22:12';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -392,9 +392,11 @@
       : open
         ? '<span class="pstat open">' + ic('clock') + (st.fullDay ? 'فاتحة 24 ساعة' : 'فاتحة' + (st.end != null ? ' - بتقفل ' + fmtTime(st.end) : '')) + '</span>'
         : '<span class="pstat soon">' + ic('clock') + 'قافلة' + (st.nextStart != null ? ' - بتفتح ' + fmtTime(st.nextStart) : '') + '</span>';
-    var deliv = p.delivery24 || p.delivery
-      ? '<span class="deliv">' + ic('truck') + (p.delivery24 ? 'توصيل 24 ساعة' : 'فيها توصيل') + '</span>'
-      : '<span class="deliv off">' + ic('offline') + 'لا يوجد توصيل</span>';
+    var deliv = p.deliveryKnown === false
+      ? '<span class="deliv off">' + ic('clock') + 'التوصيل مش معلن</span>'
+      : p.delivery24 || p.delivery
+        ? '<span class="deliv">' + ic('truck') + (p.delivery24 ? 'توصيل ٢٤ ساعة' : 'فيها توصيل') + '</span>'
+        : '<span class="deliv off">' + ic('offline') + 'مفيش توصيل</span>';
     var disc = p.discount ? '<span class="pdisc">' + esc(discTag(p)) + '</span>' : '';
     var wa = waBtn(p, 'السلام عليكم، عايز أستفسر عن دوا — من تطبيق مين فاتح؟', 'btn-primary', 'اطلب واتساب');
     return (
@@ -443,6 +445,15 @@
   /* ---------- الرئيسية ---------- */
 
   function viewHome() {
+    if (!state.loaded) {
+      return (
+        '<div class="card" style="text-align:center;padding:26px 18px">' +
+        '<div class="ico-lg">' + ic('clock') + '</div>' +
+        '<b style="font-size:18px">بنجهّز بيانات الأماكن…</b>' +
+        '<p class="muted small" style="margin:6px 0 0">ثانية واحدة وهتلاقي كل حاجة.</p>' +
+        '</div>'
+      );
+    }
     if (state.loaded && !state.places.length) {
       return (
         '<div class="card" style="text-align:center;padding:26px 18px">' +
@@ -500,7 +511,7 @@
     return (
       '<div class="hero"><div class="hero-card">' +
       '<div class="hero-logo"><img src="logo-full.png" alt="مين فاتح؟ في دمياط" /></div>' +
-      '<p>اعرف مين فاتح دلوقتي واحجز وخد خصمك</p>' +
+      '<p>اعرف مين فاتح دلوقتي — احجز على واتساب أو اتصل على طول</p>' +
       '</div></div>' +
       staleNote() +
       '<div class="searchbox">' +
@@ -647,6 +658,22 @@
       index[key].days.push(k);
     });
     var todayKey = H.DAY_KEYS[H.cairoNow().day];
+    var undeclared = [];
+    if (p.daysDeclared && p.daysDeclared.length) {
+      undeclared = H.DAY_KEYS.filter(function (k) {
+        return p.daysDeclared.indexOf(k) < 0;
+      });
+    }
+    groups = groups
+      .map(function (g) {
+        g.days = g.days.filter(function (k) {
+          return undeclared.indexOf(k) < 0;
+        });
+        return g;
+      })
+      .filter(function (g) {
+        return g.days.length;
+      });
     var openGroups = groups.filter(function (g) {
       return g.sessions.length;
     });
@@ -686,6 +713,9 @@
       var label =
         openGroups.length === 1 && closedGroup.days.length > 2 ? 'باقي الأيام' : names(closedGroup.days);
       rows.push('<tr class="offrow"><th class="off">' + label + ': قافل</th></tr>');
+    }
+    if (undeclared.length) {
+      rows.push('<tr class="offrow"><th class="off">' + names(undeclared) + ': مش معلن — أكد بالتليفون</th></tr>');
     }
     return rows.join('');
   }
@@ -745,9 +775,12 @@
     var acts =
       '<div class="pd-actions">' +
       (function () {
-        var lbl = p.type === 'clinic' ? 'احجز دورك وخد خصمك' : p.type === 'pharmacy' ? 'اطلب دواء' : 'احجز تحليل';
+        var lbl = p.type === 'clinic'
+          ? (p.discount && p.priceAfter ? 'احجز دورك وخد خصمك' : 'احجز دورك على واتساب')
+          : p.type === 'pharmacy' ? 'اطلب على واتساب' : 'احجز تحليل على واتساب';
+        var callLbl = p.type === 'pharmacy' ? 'اتصل واطلب' : 'اتصل واحجز';
         return waBtn(p, bookMsg(p), 'btn-primary', lbl) ||
-          '<a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' ' + lbl + '</a>';
+          '<a class="btn btn-primary" href="' + callLink(p) + '">' + ic('phone') + ' ' + callLbl + '</a>';
       })() +
       '<a class="btn btn-outline" href="' + callLink(p) + '">' + ic('phone') + ' اتصل بالمكان</a>' +
       '</div>';
@@ -755,6 +788,7 @@
     var hours = p.hoursUnknown
       ? '<h3 class="sec">المواعيد</h3><div class="card"><p class="hours-unknown">مواعيد المكان مش معلنة عندنا لسه — اتصل قبل ما تروح.</p></div>'
       : '<h3 class="sec">مواعيد العمل</h3><div class="card"><table class="hours"><tbody>' + hoursRows(p) + '</tbody></table>' +
+        (p.hours24 ? '<p class="muted small" style="margin:10px 0 0">المواعيد دي إعلان من الدليل — اتصل تأكد قبل ما تروح.</p>' : '') +
         '</div>';
 
     var about = p.notes ? '<h3 class="sec">عن المكان</h3><div class="card"><p style="margin:0;font-weight:600;line-height:1.8">' + esc(p.notes) + '</p></div>' : '';
@@ -1794,7 +1828,6 @@
     state.center = json.center || { lat: 31.4185, lng: 31.8135, label: 'وسط دمياط' };
     state.updated = json.updated || '';
     state.version = json.version || '';
-    state.loaded = true;
   }
 
   function loadData() {
@@ -1813,14 +1846,9 @@
       })
       .then(function (json) {
         applyData(json);
-        if (!state.places.length) route();
         return trySheet();
       })
       .catch(function () {
-        if (!state.places.length) {
-          state.loaded = true;
-          route();
-        }
         return trySheet();
       });
   }
@@ -1828,11 +1856,20 @@
   /* بيانات الشيت لو متاحة، وإلا آخر نسخة محفوظة، وإلا data.json */
   function trySheet() {
     if (!window.SheetData || !window.SheetData.load) {
+      state.loaded = true;
+      route();
       askLocation();
       return Promise.resolve();
     }
     return window.SheetData
       .load()
+      .catch(function () {
+        return new Promise(function (res) {
+          setTimeout(res, 1200);
+        }).then(function () {
+          return window.SheetData.load();
+        });
+      })
       .then(function (res) {
         if (!res || !res.places) return;
         if (res.places.length) {
