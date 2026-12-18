@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v65 · 2026-12-18 22:12';
+  var BUILD = 'v66 · 2026-12-18 22:24';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -1831,7 +1831,10 @@
   }
 
   function loadData() {
-    var cachedSheet = store('mf-sheet');
+    try {
+      if (localStorage.getItem('mf-sheet')) localStorage.removeItem('mf-sheet');
+    } catch (e) {}
+    var cachedSheet = store('mf-sheet-v66');
     if (cachedSheet && cachedSheet.places && cachedSheet.places.length) {
       state.places = cachedSheet.places;
       state.source = 'cache';
@@ -1877,14 +1880,14 @@
           state.source = 'sheet';
           state.updated = arDate(Date.now());
           state.loaded = true;
-          store('mf-sheet', { places: res.places, ts: Date.now() });
+          store('mf-sheet-v66', { places: res.places, ts: Date.now() });
           route();
         }
       })
       .catch(function () {})
       .then(function () {
         if (!state.places.length) {
-          var cached = store('mf-sheet');
+          var cached = store('mf-sheet-v66');
           if (cached && cached.places && cached.places.length) {
             state.places = cached.places;
             state.source = 'cache';
