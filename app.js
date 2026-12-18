@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v61 · 2026-12-15 11:49';
+  var BUILD = 'v62 · 2026-12-18 21:03';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -849,12 +849,12 @@
   /* ---------- الحساب ---------- */
 
   function viewAccount() {
-    var myName = 'محمد سعد';
-    var myPhone = '01069266865';
+    var myName = 'مين فاتح؟';
+    var myPhone = 'دليلك الصحي في دمياط';
     return (
       '<div class="profile">' +
       '<span class="profile-av"><img src="icon-192.png" alt="مين فاتح؟" /></span>' +
-      '<span><b>' + myName + '</b><small dir="ltr">' + myPhone + '</small></span>' +
+      '<span><b>' + myName + '</b><small>' + myPhone + '</small></span>' +
       '</div>' +
       '<div class="rows">' +
       '<a class="row" href="#/add"><span class="ric">' + ic('plus') + '</span><span class="rv">سجل مكانك<small>انضم مجانًا</small></span><span class="chev">‹</span></a>' +
