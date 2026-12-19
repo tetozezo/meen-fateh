@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v67 · 2026-12-19 07:36';
+  var BUILD = 'v68 · 2026-12-19 16:10';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -444,6 +444,17 @@
 
   /* ---------- الرئيسية ---------- */
 
+  function emptySection() {
+    return (
+      '<div class="card" style="text-align:center;padding:26px 18px">' +
+      '<div class="ico-lg">' + ic('clock') + '</div>' +
+      '<b style="font-size:19px">لسه بنضيف أماكن مؤكدة</b>' +
+      '<p class="muted small" style="margin:8px 0 16px">مش بننشر أي مكان غير لما نتأكد منه بنفسنا. لو عندك عيادة أو صيدلية أو معمل في دمياط، سجّله وهنراجعه وننشره.</p>' +
+      '<a class="btn btn-primary" href="#/add">سجل مكانك</a>' +
+      '</div>'
+    );
+  }
+
   function viewHome() {
     if (!state.loaded) {
       return (
@@ -454,7 +465,7 @@
         '</div>'
       );
     }
-    if (state.loaded && !state.places.length) {
+    if (state.loaded && !state.places.length && state.source === 'error') {
       return (
         '<div class="card" style="text-align:center;padding:26px 18px">' +
         '<div class="ico-lg">' + ic('folder') + '</div>' +
@@ -474,7 +485,7 @@
     });
 
     function sub(n, one, many, openN, openOne, openMany) {
-      if (!n) return { txt: 'لسه مفيش مسجلين', muted: true };
+      if (!n) return { txt: 'لسه بنضيف أماكن مؤكدة', muted: true };
       if (!openN) return { txt: ar(n) + ' ' + one, muted: false };
       return { txt: ar(n) + ' ' + one + ' • ' + ar(openN) + ' ' + (openN === 1 ? openOne : openMany), muted: false };
     }
@@ -526,6 +537,12 @@
           '</div>'
         : '') +
       '<div id="homeBody">' +
+      (!state.places.length
+        ? '<div class="card" style="text-align:center;padding:22px 18px;margin:0 0 12px">' +
+          '<b style="font-size:18px">لسه بنضيف أماكن مؤكدة</b>' +
+          '<p class="muted small" style="margin:8px 0 0">مش بننشر أي مكان غير لما نتأكد منه بنفسنا. عيادات وصيدليات ومعامل دمياط بتتضاف واحدة واحدة.</p>' +
+          '</div>'
+        : '') +
       '<div class="grid6">' + grid + '</div>' +
       '<a class="cta" href="#/open">مين فاتح دلوقتي؟</a>' +
       '</div>' +
@@ -592,6 +609,7 @@
       chip = '<span class="count-chip">' + ar(list.length) + '/' + ar(all.length) + '</span>';
     }
 
+    if (!all.length) return emptySection();
     return (
       filterRow +
       chip +
@@ -636,6 +654,7 @@
     var list = state.places.filter(function (p) {
       return statusOf(p).open;
     });
+    if (!state.places.length) return emptySection();
     return (
       '<p class="page-sub">' + ar(list.length) + ' مكان فاتح حالًا</p>' +
       '<div class="list">' + list.map(placeCard).join('') + '</div>' +
@@ -872,10 +891,11 @@
       '<div class="emg-head"><p>أقرب دكاترة طوارئ فاتحين دلوقتي</p></div>' +
       '<p class="muted small center">الترتيب ' + esc(state.locNote || 'من وسط دمياط') + '</p>' +
       '<div class="list">' +
-      (emg.length ? emg.map(row).join('') : '<p class="empty">مفيش دكتور طوارئ فاتح دلوقتي — اتصل بالإسعاف ١٢٣.</p>') +
+      (emg.length ? emg.map(row).join('') : '<p class="empty">مفيش دكتور طوارئ مسجل عندنا لسه — اتصل بالإسعاف ١٢٣.</p>') +
       '</div>' +
       '<h2 class="sec">أقرب صيدلية ٢٤ ساعة</h2>' +
-      '<div class="list">' + (pharm.length ? pharm.map(row).join('') : '<p class="empty">مفيش صيدلية ٢٤ ساعة فاتحة دلوقتي.</p>') + '</div>' +
+      '<div class="list">' + (pharm.length ? pharm.map(row).join('') : '<p class="empty">مفيش صيدلية ٢٤ ساعة مسجلة عندنا لسه.</p>') + '</div>' +
+      (state.places.length ? '' : '<div style="text-align:center;margin:16px 0 0"><a class="btn btn-outline" href="#/add">سجل مكانك</a></div>') +
       '<p class="demo">المسافات تقديرية.</p>'
     );
   }
@@ -930,6 +950,7 @@
         '<p class="empty">اكتب اسم دكتور أو تخصص أو منطقة.<br><span class="small">مثال: أطفال، باطنة، الأعصر</span></p>'
       );
     }
+    if (!state.places.length) return head + emptySection();
     var nq = norm(q);
     var hits = state.places.filter(function (p) {
       var hay = norm([p.name, p.specialty, p.area, p.address, (p.kinds || []).join(' '), TYPES[p.type].label].join(' '));
@@ -1834,8 +1855,9 @@
   function loadData() {
     try {
       if (localStorage.getItem('mf-sheet')) localStorage.removeItem('mf-sheet');
+      if (localStorage.getItem('mf-sheet-v66')) localStorage.removeItem('mf-sheet-v66');
     } catch (e) {}
-    var cachedSheet = store('mf-sheet-v66');
+    var cachedSheet = store('mf-sheet-v68');
     if (cachedSheet && cachedSheet.places && cachedSheet.places.length) {
       state.places = cachedSheet.places;
       state.source = 'cache';
@@ -1865,6 +1887,7 @@
       askLocation();
       return Promise.resolve();
     }
+    var ok = false;
     return window.SheetData
       .load()
       .catch(function () {
@@ -1876,25 +1899,26 @@
       })
       .then(function (res) {
         if (!res || !res.places) return;
+        ok = true;
         if (res.places.length) {
           state.places = res.places;
           state.source = 'sheet';
           state.updated = arDate(Date.now());
           state.loaded = true;
-          store('mf-sheet-v66', { places: res.places, ts: Date.now() });
+          store('mf-sheet-v68', { places: res.places, ts: Date.now() });
           route();
         }
       })
       .catch(function () {})
       .then(function () {
         if (!state.places.length) {
-          var cached = store('mf-sheet-v66');
+          var cached = store('mf-sheet-v68');
           if (cached && cached.places && cached.places.length) {
             state.places = cached.places;
             state.source = 'cache';
             state.updated = cached.ts ? arDate(cached.ts) : '';
           } else {
-            state.source = 'empty';
+            state.source = ok ? 'empty' : 'error';
           }
           state.loaded = true;
           route();
