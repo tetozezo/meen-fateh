@@ -3,7 +3,7 @@
   'use strict';
 
   var H = window.Hours;
-  var BUILD = 'v66 · 2026-12-18 22:24';
+  var BUILD = 'v67 · 2026-12-19 07:36';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var TYPES = {
     clinic: { label: 'عيادات', one: 'دكتور', icon: 'stetho', route: '#/clinics' },
@@ -892,6 +892,7 @@
       '</div>' +
       '<div class="rows">' +
       '<a class="row" href="#/add"><span class="ric">' + ic('plus') + '</span><span class="rv">سجل مكانك<small>انضم مجانًا</small></span><span class="chev">‹</span></a>' +
+      '<a class="row" href="https://wa.me/201106160179" target="_blank" rel="noopener" aria-label="مساعدة على واتساب"><span class="ric" style="background:#e7f7ef;color:#128c7e">' + ic('whatsapp') + '</span><span class="rv">مساعدة على واتساب<small>كلّمنا لو محتاج حاجة</small></span><span class="chev">‹</span></a>' +
       '<a class="row" href="#/bookings"><span class="ric">' + ic('calendar') + '</span><span class="rv">حجوزاتي<small>مفيش حجوزات لسه</small></span><span class="chev">‹</span></a>' +
       '<a class="row" href="#/emergency"><span class="ric" style="background:#fdeaea;color:#dc2626">' + ic('ambulance') + '</span><span class="rv">طوارئ 123<small>خدمة 24 ساعة</small></span><span class="chev">‹</span></a>' +
       '</div>' +
